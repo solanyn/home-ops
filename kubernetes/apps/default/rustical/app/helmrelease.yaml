@@ -9,13 +9,6 @@ spec:
     kind: OCIRepository
     name: rustical
   interval: 1h
-  install:
-    remediation:
-      retries: -1
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
   values:
     controllers:
       rustical:
@@ -83,6 +76,9 @@ spec:
                 memory: 512Mi
     defaultPodOptions:
       enableServiceLinks: false
+      labels:
+        ingress.home.arpa/gateway-external: allow
+        egress.home.arpa/gateway-external: allow
       securityContext:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
@@ -91,20 +87,9 @@ spec:
         runAsUser: 1000
         seccompProfile: { type: RuntimeDefault }
     persistence:
+      tmp:
+        type: emptyDir
       data:
         existingClaim: "{{ .Release.Name }}"
         globalMounts:
           - path: /var/lib/rustical
-    route:
-      app:
-        hostnames:
-          - "{{ .Release.Name }}.goyangi.io"
-        parentRefs:
-          - name: envoy-external
-            namespace: network
-            sectionName: https
-    service:
-      app:
-        ports:
-          http:
-            port: *port
