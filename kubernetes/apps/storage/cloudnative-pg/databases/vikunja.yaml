@@ -1,0 +1,86 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: vikunja-postgres-owner
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  target:
+    name: vikunja-postgres-owner
+    creationPolicy: Owner
+    template:
+      type: kubernetes.io/basic-auth
+      data:
+        username: vikunja_owner
+        password: "{{ .VIKUNJA_POSTGRES_OWNER_PASSWORD }}"
+  data:
+    - secretKey: VIKUNJA_POSTGRES_OWNER_PASSWORD
+      remoteRef:
+        key: generated/vikunja
+        property: VIKUNJA_POSTGRES_OWNER_PASSWORD
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: vikunja-postgres-app
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  target:
+    name: vikunja-postgres-app
+    creationPolicy: Owner
+    template:
+      type: kubernetes.io/basic-auth
+      data:
+        username: vikunja
+        password: "{{ .VIKUNJA_POSTGRES_PASSWORD }}"
+  data:
+    - secretKey: VIKUNJA_POSTGRES_PASSWORD
+      remoteRef:
+        key: generated/vikunja
+        property: VIKUNJA_POSTGRES_PASSWORD
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: vikunja-owner
+spec:
+  cluster:
+    name: postgres
+  name: vikunja_owner
+  login: true
+  createrole: true
+  createdb: true
+  passwordSecret:
+    name: vikunja-postgres-owner
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: vikunja-app
+spec:
+  cluster:
+    name: postgres
+  name: vikunja
+  login: true
+  inRoles:
+    - vikunja_owner
+  passwordSecret:
+    name: vikunja-postgres-app
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: vikunja
+spec:
+  cluster:
+    name: postgres
+  name: vikunja
+  owner: vikunja_owner

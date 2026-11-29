@@ -6,3 +6,4 @@ resources:
   - ./floppy.yaml
   - ./lidarr.yaml
   - ./silo.yaml
+  - ./vikunja.yaml

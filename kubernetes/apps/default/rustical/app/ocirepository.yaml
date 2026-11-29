@@ -1,0 +1,11 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/source.toolkit.fluxcd.io/ocirepository_v1.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: rustical
+spec:
+  interval: 1h
+  ref:
+    tag: 0.20.1
+  url: oci://ghcr.io/lennart-k/rustical
