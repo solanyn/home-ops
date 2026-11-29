@@ -31,7 +31,7 @@ spec:
               RUSTICAL_OIDC__CLIENT_SECRET:
                 valueFrom:
                   secretKeyRef:
-                    name: rustical-secret
+                    name: rustical-oidc
                     key: client_secret
               RUSTICAL_OIDC__CLAIM_USERID: preferred_username
               RUSTICAL_OIDC__SCOPES: '["openid", "profile", "email"]'
