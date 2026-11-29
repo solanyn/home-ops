@@ -86,6 +86,12 @@ spec:
         runAsNonRoot: true
         runAsUser: 1000
         seccompProfile: { type: RuntimeDefault }
+    service:
+      app:
+        controller: rustical
+        ports:
+          http:
+            port: 4000
     persistence:
       tmp:
         type: emptyDir
