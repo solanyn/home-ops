@@ -11,6 +11,9 @@ spec:
       app.kubernetes.io/name: vikunja
   components:
     - ../../../../components/kopiur
+  dependsOn:
+    - name: pocket-id-resources
+      namespace: default
   interval: 1h
   path: ./kubernetes/apps/default/vikunja/app
   postBuild:

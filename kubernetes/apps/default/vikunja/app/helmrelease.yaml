@@ -41,6 +41,18 @@ spec:
               VIKUNJA_SERVICE_PUBLICURL: https://vikunja.goyangi.io
               VIKUNJA_SERVICE_TIMEZONE: Australia/Sydney
               VIKUNJA_SERVICE_ENABLEREGISTRATION: "false"
+              VIKUNJA_AUTH_OPENID_ENABLED: "true"
+              VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_NAME: "Pocket ID"
+              VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_AUTHURL: "https://id.goyangi.io"
+              VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_CLIENTID: "vikunja"
+              VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_CLIENTSECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: vikunja-oidc
+                    key: client_secret
+              VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_SCOPE: "openid profile email"
+              VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_FORCEUSERINFO: "false"
+              VIKUNJA_AUTH_LOCAL_ENABLED: "false"
               VIKUNJA_FILES_BASEPATH: /app/vikunja/files
             probes:
               liveness: &probes
