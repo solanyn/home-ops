@@ -34,7 +34,7 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-    image: ghcr.io/kimdre/doco-cd:0.137.0@sha256:0846e2d0af76aa1d73ff517ff9a570f3ced9350cf5be052f013a7fe084a517bd
+    image: ghcr.io/kimdre/doco-cd:0.139.0@sha256:a897235a813f0d5cc9324d06724a1e2dea0bede9e3e149dac7702207449df7c4
     ports:
       - 8080:8080
       - 9120:9120
