@@ -6,13 +6,14 @@ metadata:
 spec:
   clientID: radarr
   callbackUrls:
-    - https://radarr.goyangi.io/oauth2/callback
+    - https://radarr.goyangi.io/signin-oidc
   logoutCallbackUrls:
-    - https://radarr.goyangi.io
+    - https://radarr.goyangi.io/signout-callback-oidc
   allowedUserGroups:
-    - name: admin
     - name: admin
   secret:
     name: radarr-oidc
     keys:
-      clientSecret: client-secret
+      clientID: OIDC_CLIENT_ID
+      clientSecret: OIDC_CLIENT_SECRET
+      issuerUrl: OIDC_ISSUER_URL
