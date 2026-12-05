@@ -171,19 +171,6 @@ spec:
   tcpKeepalive: {}
   tls:
     minVersion: "1.2"
-    ciphers:
-      - ECDHE-ECDSA-AES256-GCM-SHA384
-      - ECDHE-ECDSA-CHACHA20-POLY1305
-      - ECDHE-RSA-AES256-GCM-SHA384
-    ecdhCurves:
-      - MLKEM1024
-      - X25519MLKEM768
-      - X25519
-      - P-384
-      - P-256
-    signatureAlgorithms:
-      - ecdsa_secp384r1_sha384
-      - rsa_pss_rsae_sha384
     alpnProtocols:
       - h2
       - http/1.1
