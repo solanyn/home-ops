@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: ghcr.io/blizzhacker/romarr
-              tag: 1.21.0
+              tag: 1.24.0
             envFrom:
               - secretRef:
                   name: romarr-secret
