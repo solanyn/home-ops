@@ -51,6 +51,7 @@ resources:
   - ./koito/ks.yaml
   - ./slskd/ks.yaml
   - ./navidrome/ks.yaml
+  - ./norish/ks.yaml
   - ./octo/ks.yaml
   - ./lidarr/ks.yaml
   - ./radarr/ks.yaml

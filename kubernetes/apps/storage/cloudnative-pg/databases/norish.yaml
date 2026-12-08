@@ -1,0 +1,83 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: norish-postgres-owner
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  target:
+    name: norish-postgres-owner
+    creationPolicy: Owner
+    template:
+      type: kubernetes.io/basic-auth
+      data:
+        username: norish_owner
+        password: "{{ .MEALIE_POSTGRES_PASSWORD }}"
+  dataFrom:
+    - extract:
+        key: mealie
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: norish-postgres-app
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  target:
+    name: norish-postgres-app
+    creationPolicy: Owner
+    template:
+      type: kubernetes.io/basic-auth
+      data:
+        username: norish
+        password: "{{ .MEALIE_POSTGRES_PASSWORD }}"
+  dataFrom:
+    - extract:
+        key: mealie
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: norish-owner
+spec:
+  cluster:
+    name: postgres
+  name: norish_owner
+  login: true
+  createrole: true
+  createdb: true
+  passwordSecret:
+    name: norish-postgres-owner
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: norish-app
+spec:
+  cluster:
+    name: postgres
+  name: norish
+  login: true
+  inRoles:
+    - norish_owner
+  passwordSecret:
+    name: norish-postgres-app
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: norish
+spec:
+  cluster:
+    name: postgres
+  name: norish
+  owner: norish_owner
+  databaseReclaimPolicy: retain
