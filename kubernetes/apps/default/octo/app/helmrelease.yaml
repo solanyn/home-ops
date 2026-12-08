@@ -82,7 +82,7 @@ spec:
           app:
             image:
               repository: ghcr.io/winters27/octo-yt-dlp-shim
-              tag: 2026.11.15@sha256:1a7c445b50e3f7e30306026288f193bee93e3431de85f197e21077696bc695e1
+              tag: 2026.12.05@sha256:0812214ce6097fbf4f4472649eb953a0fb8377dfdb1be097d1535407871de91c
             env:
               SHIM_THREADS: "128"
               MAX_CONCURRENT_YTDLP: "5"
