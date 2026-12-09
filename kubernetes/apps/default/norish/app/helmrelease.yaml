@@ -23,6 +23,11 @@ spec:
               PORT: &port 3000
               NODE_ENV: production
               UPLOADS_DIR: /app/uploads
+              OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: norish-oidc
+                    key: client_secret
             envFrom: &envFrom
               - secretRef:
                   name: norish-secret
