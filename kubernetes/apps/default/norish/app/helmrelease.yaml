@@ -1,0 +1,110 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: norish
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: norish
+  interval: 10m
+  values:
+    controllers:
+      norish:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: norishapp/norish
+              tag: v0.28.0-beta@sha256:ad4fe4dce32c028353563adcdf1933814bada0596d5cbde7c01bae1466497d8c
+            env:
+              PORT: &port 3000
+              NODE_ENV: production
+              UPLOADS_DIR: /app/uploads
+            envFrom: &envFrom
+              - secretRef:
+                  name: norish-secret
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health/live
+                    port: *port
+                  initialDelaySeconds: 30
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 6
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health/ready
+                    port: *port
+                  initialDelaySeconds: 30
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 6
+            resources:
+              requests:
+                cpu: 25m
+                memory: 512Mi
+              limits:
+                memory: 2Gi
+        pod:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile: { type: RuntimeDefault }
+      valkey:
+        containers:
+          app:
+            image:
+              repository: docker.io/valkey/valkey
+              tag: 9
+            args: ["--save", "60", "1"]
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+    service:
+      app:
+        controller: norish
+        ports:
+          http:
+            port: *port
+      valkey:
+        controller: valkey
+        ports:
+          tcp:
+            port: 6379
+    route:
+      app:
+        rules:
+          - backendRefs:
+              - identifier: app
+        hostnames:
+          - "{{ .Release.Name }}.goyangi.io"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+            sectionName: https
+    persistence:
+      uploads:
+        existingClaim: "{{ .Release.Name }}"
+        globalMounts:
+          - path: /app/uploads
+      valkey-data:
+        type: emptyDir
+        advancedMounts:
+          valkey:
+            app:
+              - path: /data

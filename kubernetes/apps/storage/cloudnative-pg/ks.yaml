@@ -104,3 +104,15 @@ spec:
       kind: DatabaseRole
       name: silo-app
       namespace: storage
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      name: norish
+      namespace: storage
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: DatabaseRole
+      name: norish-owner
+      namespace: storage
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: DatabaseRole
+      name: norish-app
+      namespace: storage

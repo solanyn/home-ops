@@ -1,0 +1,17 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: norish
+spec:
+  clientID: norish
+  callbackUrls:
+    - https://norish.goyangi.io/api/auth/callback/oidc
+  logoutCallbackUrls:
+    - https://norish.goyangi.io
+  allowedUserGroups:
+    - name: user
+  secret:
+    name: norish-oidc
+    keys:
+      clientSecret: client_secret
