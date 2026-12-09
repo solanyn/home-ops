@@ -15,10 +15,12 @@ spec:
       type: kubernetes.io/basic-auth
       data:
         username: norish_owner
-        password: "{{ .MEALIE_POSTGRES_PASSWORD }}"
-  dataFrom:
-    - extract:
-        key: mealie
+        password: "{{ .NORISH_POSTGRES_OWNER_PASSWORD }}"
+  data:
+    - secretKey: NORISH_POSTGRES_OWNER_PASSWORD
+      remoteRef:
+        key: norish
+        property: NORISH_POSTGRES_OWNER_PASSWORD
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
 apiVersion: external-secrets.io/v1
@@ -36,10 +38,12 @@ spec:
       type: kubernetes.io/basic-auth
       data:
         username: norish
-        password: "{{ .MEALIE_POSTGRES_PASSWORD }}"
-  dataFrom:
-    - extract:
-        key: mealie
+        password: "{{ .NORISH_POSTGRES_PASSWORD }}"
+  data:
+    - secretKey: NORISH_POSTGRES_PASSWORD
+      remoteRef:
+        key: norish
+        property: NORISH_POSTGRES_PASSWORD
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
