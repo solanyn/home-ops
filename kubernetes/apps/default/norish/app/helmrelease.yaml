@@ -105,8 +105,10 @@ spec:
     persistence:
       uploads:
         existingClaim: "{{ .Release.Name }}"
-        globalMounts:
-          - path: /app/uploads
+        advancedMounts:
+          norish:
+            app:
+              - path: /app/uploads
       valkey-data:
         type: emptyDir
         advancedMounts:
