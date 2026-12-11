@@ -5,7 +5,7 @@ metadata:
   name: sonarr
 spec:
   clientID: sonarr
-  description: Sonarr administration
+  notes: Sonarr administration
   callbackUrls:
     - https://sonarr.goyangi.io/oauth2/callback
   logoutCallbackUrls:

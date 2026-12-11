@@ -4,7 +4,7 @@ kind: PocketIDInstance
 metadata:
   name: pocket-id
 spec:
-  image: ghcr.io/pocket-id/pocket-id:v2.19.3-distroless
+  image: ghcr.io/pocket-id/pocket-id:v3@sha256:1245337d448f53626d7dad60babd8971360ffc1feef7950a49664b6ba69d7002
   appUrl: https://id.goyangi.io
   encryptionKey:
     valueFrom:
