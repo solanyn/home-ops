@@ -5,7 +5,7 @@ metadata:
   name: bao
 spec:
   clientID: bao
-  description: OpenBao administration
+  notes: OpenBao administration
   # The UI flow needs /ui/vault/auth/<mount>/oidc/callback; the CLI flow uses a
   # loopback listener. Both must be registered or one of the two logins fails.
   callbackUrls:
