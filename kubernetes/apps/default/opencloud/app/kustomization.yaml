@@ -7,3 +7,9 @@ resources:
   - ./helmrelease.yaml
   - ./ocirepository.yaml
   - ./oidc.yaml
+configMapGenerator:
+  - name: opencloud-proxy-config
+    files:
+      - proxy.yaml
+generatorOptions:
+  disableNameSuffixHash: true

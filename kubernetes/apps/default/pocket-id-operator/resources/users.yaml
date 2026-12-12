@@ -34,3 +34,20 @@ spec:
     value: Shmawow
   displayName:
     value: Hawow
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/pocketid.internal/pocketiduser_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUser
+metadata:
+  name: sophie-he
+spec:
+  username:
+    value: sophieyhe@gmail.com
+  email:
+    value: sophieyhe@gmail.com
+  firstName:
+    value: Sophie
+  lastName:
+    value: He
+  displayName:
+    value: Sophie He

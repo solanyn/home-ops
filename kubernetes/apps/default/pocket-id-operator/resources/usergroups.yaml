@@ -31,3 +31,13 @@ spec:
     userRefs:
       - name: ac
       - name: ph
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: storage
+spec:
+  friendlyName: Storage users
+  users:
+    userRefs:
+      - name: sophie-he
