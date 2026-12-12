@@ -19,18 +19,17 @@ spec:
         passkeys:
           enabled: false
         providers:
-          oidc:
+          pocket-id:
             type: oidc
             name: Pocket ID
             issuer: https://id.goyangi.io
             client_id: umpteenth
-            client_secret: ""
             primary: true
             allowed_groups:
-              - Administrators
+              - admin
             groups_claim: groups
             admin_groups:
-              - Administrators
+              - admin
     # One replica until the scheduler migration needs high availability.
     replicaCount: 1
     # Runs on the shared CloudNativePG cluster rather than a second Postgres.
