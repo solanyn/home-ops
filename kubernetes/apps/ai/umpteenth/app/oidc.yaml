@@ -14,9 +14,6 @@ spec:
   allowedUserGroups:
     - namespace: default
       name: admin
-  clientSecretRef:
-    name: umpteenth-oidc
-    key: client-secret
   secret:
     name: umpteenth-oidc
     keys:
