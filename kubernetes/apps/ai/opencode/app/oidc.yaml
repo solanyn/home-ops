@@ -5,7 +5,7 @@ metadata:
   name: opencode
 spec:
   clientID: opencode
-  description: OpenCode browser login
+  notes: OpenCode browser login
   callbackUrls:
     - https://opencode.goyangi.io/oauth2/callback
   logoutCallbackUrls:

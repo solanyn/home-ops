@@ -2,16 +2,16 @@
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDOIDCClient
 metadata:
-  name: mealie
+  name: norish
 spec:
-  clientID: mealie
+  clientID: norish
   callbackUrls:
-    - https://mealie.goyangi.io/login
+    - https://norish.goyangi.io/api/auth/callback/oidc
   logoutCallbackUrls:
-    - https://mealie.goyangi.io
+    - https://norish.goyangi.io
   allowedUserGroups:
     - name: user
   secret:
-    name: mealie-oidc
+    name: norish-oidc
     keys:
       clientSecret: client_secret

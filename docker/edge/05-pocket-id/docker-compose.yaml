@@ -3,11 +3,11 @@ name: pocket-id
 services:
   pocket-id:
     container_name: pocket-id
-    image: ghcr.io/pocket-id/pocket-id:v2.19.3
+    image: ghcr.io/pocket-id/pocket-id:v3.0.0
     restart: unless-stopped
     environment:
       APP_URL: https://id.goyangi.io
-      DB_CONNECTION_STRING: /app/data/pocket-id.db
+      DB_CONNECTION_STRING: /app/data
       ENCRYPTION_KEY: ${POCKET_ID_ENCRYPTION_KEY:?POCKET_ID_ENCRYPTION_KEY is required}
       TRUST_PROXY: "true"
       UPDATE_CHECK_DISABLED: "true"

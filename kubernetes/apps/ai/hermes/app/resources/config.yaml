@@ -108,6 +108,9 @@ platforms:
       chat_id: "!qzpGQlLccdKjOL3t8tXC3Ehnyjt8Xva7MjSCxiswr-0"
       name: 🔔 notifications
       user_id: "@andrew:goyangi.io"
+matrix:
+  session_scope: room
+  auto_thread: true
 gateway:
   multiplex_profiles: true
 plugins:

@@ -5,7 +5,7 @@ metadata:
   name: vikunja
 spec:
   clientID: vikunja
-  description: Vikunja task management
+  notes: Vikunja task management
   callbackUrls:
     - https://vikunja.goyangi.io/auth/openid/pocketid
   logoutCallbackUrls:

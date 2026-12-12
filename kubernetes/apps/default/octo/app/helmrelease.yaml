@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: ghcr.io/winters27/octo
-              tag: 2026.11.15@sha256:6b611939cc93105e0e7bb02168fcd5c229675b10d63650f2e601fd9224d8d523
+              tag: 2026.12.05@sha256:bd1bc073d0a64b52a9ef9098ebfd6f1e061b2957f1f3ab067656323633a3ed72
             env:
               ASPNETCORE_ENVIRONMENT: Production
               TZ: Australia/Sydney
@@ -82,7 +82,7 @@ spec:
           app:
             image:
               repository: ghcr.io/winters27/octo-yt-dlp-shim
-              tag: 2026.11.15@sha256:1a7c445b50e3f7e30306026288f193bee93e3431de85f197e21077696bc695e1
+              tag: 2026.12.05@sha256:0812214ce6097fbf4f4472649eb953a0fb8377dfdb1be097d1535407871de91c
             env:
               SHIM_THREADS: "128"
               MAX_CONCURRENT_YTDLP: "5"
@@ -122,7 +122,7 @@ spec:
           app:
             image:
               repository: ghcr.io/winters27/octo-sonic
-              tag: 2026.11.15@sha256:4dbc9c8003ac569773c7e2e0b397f7ce2e731ad32d24322493e808b815a0cdd5
+              tag: 2026.12.05@sha256:5ccdcaec63117883ecf5ac3267f9b730b8dcc4ae3583bf721d1bf95b93dad2f6
             env:
               MUSIC_ROOT: /media/music
               ANALYSE_CONCURRENCY: "1"
