@@ -45,6 +45,41 @@ services:
     networks:
       - edge
 
+  # Offsite backup job. Doco-CD schedules an ephemeral `one_off` container per
+  # run (never on deployment): Raft snapshot -> age -> B2 `goyangi-edge`.
+  # The AppRole secret ID is a Compose secret on the host; the B2 key is read
+  # from OpenBao at run time, so neither is stored here.
+  openbao-backup:
+    container_name: openbao-backup
+    image: alpine:3.21
+    restart: "no"
+    entrypoint: ["/bin/sh", "/usr/local/bin/openbao-backup.sh"]
+    environment:
+      BAO_ADDR: http://openbao:8200
+      # Non-secret role identifier; login also requires the secret ID file and
+      # is restricted to the `edge` network CIDR by the AppRole.
+      BAO_ROLE_ID: 4d593c28-c944-28a3-9d67-7042a8658198
+      BAO_SECRET_ID_FILE: /run/secrets/openbao_backup_secret_id
+      B2_ENDPOINT: https://s3.us-east-005.backblazeb2.com
+      B2_BUCKET: goyangi-edge
+      BACKUP_PREFIX: openbao
+      # Public age recipient only; the identity stays in 1Password.
+      AGE_RECIPIENT: age1yq7xwc03yg7gp2ew9k3jehrz6ctlmuwsffypwvskvl27e26frqmqa5d7de
+      LOG_FILE: /var/log/openbao-backup/backup.log
+    volumes:
+      - ./scripts/openbao-backup.sh:/usr/local/bin/openbao-backup.sh:ro
+      - /opt/openbao/backup/logs:/var/log/openbao-backup
+    secrets:
+      - openbao_backup_secret_id
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      cd.doco.job.enabled: "true"
+      cd.doco.job.schedule: "17 3 * * *"
+      cd.doco.job.execution_mode: one_off
+    networks:
+      - edge
+
 configs:
   openbao_config:
     file: ./config/config.hcl
@@ -53,3 +88,8 @@ networks:
   edge:
     external: true
     name: edge
+
+secrets:
+  # Written by `mise run //docker/edge:openbao-backup-provision`; mode 0600 root.
+  openbao_backup_secret_id:
+    file: /opt/openbao/backup/secret-id

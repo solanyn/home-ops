@@ -43,3 +43,21 @@ echo "Watch with: mise run //docker/edge:openbao-status"
 [tasks.openbao-bootstrap]
 description = "Apply the ESO wiring (KV mount, eso-read policy, JWT role) to OpenBao; idempotent"
 run = "python3 06-openbao/bootstrap.py"
+
+[tasks.openbao-backup-provision]
+description = "Create the backup secret-ID directory on the VPS and install a rotated AppRole secret ID"
+run = "06-openbao/scripts/provision-backup.sh 06-openbao/scripts/ssh-edge.sh"
+
+[tasks.openbao-backup-test]
+description = "Run the offsite backup job once on the VPS instead of waiting for the Doco-CD schedule"
+run = '''
+06-openbao/scripts/ssh-edge.sh 'rm -rf /tmp/ob-backup-test && mkdir -p /tmp/ob-backup-test/config /tmp/ob-backup-test/scripts'
+06-openbao/scripts/scp-edge.sh 06-openbao/docker-compose.yaml /tmp/ob-backup-test/docker-compose.yaml
+06-openbao/scripts/scp-edge.sh 06-openbao/config/config.hcl /tmp/ob-backup-test/config/config.hcl
+06-openbao/scripts/scp-edge.sh 06-openbao/scripts/openbao-backup.sh /tmp/ob-backup-test/scripts/openbao-backup.sh
+06-openbao/scripts/ssh-edge.sh 'cd /tmp/ob-backup-test && OPENBAO_STATIC_SEAL_KEY=$(openssl rand -hex 32) docker compose run --rm --no-TTY openbao-backup; rc=$?; rm -rf /tmp/ob-backup-test; exit $rc'
+'''
+
+[tasks.openbao-backup-log]
+description = "Show the tail of the last backup run log from the VPS"
+run = "06-openbao/scripts/ssh-edge.sh 'sudo tail -n 25 /opt/openbao/backup/logs/backup.log'"

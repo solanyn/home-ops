@@ -174,10 +174,35 @@ to the `bao-admin` policy.
   in `~/.openbao-init.json` on the Mac mini (mode 0600) because the available
   service-account token is read-only. Add `OPENBAO_ROOT_TOKEN` and
   `OPENBAO_RECOVERY_KEY` to the `openbao` item, then delete the file.
-- Backups are intentionally **not** implemented here. Planned follow-up: Doco-CD
-  scheduled job running a native Raft snapshot + KV export, age-encrypted to
-  `op://kubernetes/age/AGE_PUBLIC_KEY`, uploaded to the `goyangi-edge` B2 bucket,
-  with an explicit retention rule and a rehearsed restore.
+
+## Offsite backups
+
+`openbao-backup` is a Doco-CD scheduled job (`17 3 * * *`, `one_off`) that takes a
+native Raft snapshot, encrypts it with the age recipient in `AGE_RECIPIENT`, and
+uploads it to `goyangi-edge/openbao/` over the S3 API. Retention is a B2 lifecycle
+rule on that prefix: hide after 30 days, delete 30 days after hiding.
+
+- The job authenticates with the dedicated `openbao-backup` AppRole, which may only
+  read `sys/storage/raft/snapshot` and `kv/data/backblaze`. It cannot write, delete,
+  or restore, and its secret ID is bound to the `172.18.0.0/16` edge network.
+- The AppRole secret ID lives in a Compose secret at
+  `/opt/openbao/backup/secret-id` (0600 root), not in the repository. Rotate it with
+  `mise run //docker/edge:openbao-backup-provision`.
+- The B2 upload credential is read from `kv/backblaze` at run time; the S3 key is
+  not written into the compose file. Note that this key is an account-wide key, so
+  it can reach every bucket in the account; a bucket/prefix-scoped key would reduce
+  that blast radius.
+- The age identity stays in 1Password (`op://kubernetes/age/AGE_PRIVATE_KEY`) and is
+  never on the VPS. Restoring therefore requires 1Password access.
+- `one_off` containers are removed after each run, so results land in
+  `/opt/openbao/backup/logs/backup.log` (`mise run //docker/edge:openbao-backup-log`).
+- A snapshot alone is not a restore: the cluster also needs its static seal key
+  (`OPENBAO_STATIC_SEAL_KEY`) to unseal after restoring. Verify both together.
+- Verified on 2026-12-12: a real run produced
+  `openbao/openbao-20261212T133012Z.snapshot.gz.age` (208,672 B), which decrypted
+  with the 1Password age identity to a valid snapshot tar
+  (`meta.json`, `state.bin`, `SHA256SUMS`) at Raft index 800951. A rehearsed
+  `raft snapshot restore` into a throwaway instance is still outstanding.
 - No secrets, additional policies or consumers exist in OpenBao yet; 1Password
   Connect is untouched.
 - Doco-CD's OpenBao secret provider is not used; the edge stack still uses its
