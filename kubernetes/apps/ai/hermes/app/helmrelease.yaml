@@ -158,6 +158,9 @@ spec:
               PATH: /opt/data/homebrew/.linuxbrew/bin:/opt/data/homebrew/.linuxbrew/sbin:/opt/hermes/bin:/usr/local/bin:/usr/bin:/bin
               S6_YES_I_WANT_A_WORLD_WRITABLE_RUN_BECAUSE_KUBERNETES: "1"
               HONCHO_BASE_URL: http://honcho.ai.svc.cluster.local
+              MATRIX_AUTO_THREAD: "true"
+              MATRIX_DM_AUTO_THREAD: "true"
+              MATRIX_SESSION_SCOPE: thread
               HERMES_GATEWAY_LOCK_DIR: /run/hermes/gateway-locks
               HERMES_GATEWAY_HANDOFF_DIR: /run/hermes/gateway-handoff
               HERMES_GATEWAY_RESTART_MARKER: /run/hermes/gateway-restarting
