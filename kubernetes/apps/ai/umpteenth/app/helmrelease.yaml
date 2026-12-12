@@ -44,10 +44,6 @@ spec:
       port: 8080
     ingress:
       enabled: false
-    # Pods scheduled on k8s-1 cannot connect to postgres-rw (context deadline
-    # exceeded) while libpq from the same node can; pin until that is diagnosed.
-    nodeSelector:
-      kubernetes.io/hostname: k8s-2
     resources:
       requests:
         cpu: 100m
