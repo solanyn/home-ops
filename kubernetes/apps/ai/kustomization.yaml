@@ -11,6 +11,7 @@ resources:
   - ./namespace.yaml
   - ./deeptutor/ks.yaml
   - ./hermes/ks.yaml
+  - ./hermes/rbac-ks.yaml
   - ./honcho/ks.yaml
   - ./litellm-operator/ks.yaml
   - ./litellm/ks.yaml
