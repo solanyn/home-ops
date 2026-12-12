@@ -30,7 +30,6 @@ spec:
       clusterRanges:
         - 10.42.0.0/16
         - 10.43.0.0/16
-      runtimeClass: gvisor
       # No in-cluster registry yet, so jobs cannot build images from a Dockerfile.
       buildkit:
         enabled: false
