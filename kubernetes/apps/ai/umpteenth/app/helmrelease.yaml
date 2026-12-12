@@ -25,6 +25,9 @@ spec:
     sandbox:
       namespace: umpteenth-sandboxes
       createNamespace: true
+      # Sandboxes go through the egress proxy, so the startup check reaches the
+      # broker under the restricted policy.
+      allowUnrestrictedNetwork: false
       # Pod and Service networks; the egress proxy refuses these even when a
       # job asks for the private network.
       clusterRanges:
@@ -41,6 +44,10 @@ spec:
       port: 8080
     ingress:
       enabled: false
+    # Pods scheduled on k8s-1 cannot connect to postgres-rw (context deadline
+    # exceeded) while libpq from the same node can; pin until that is diagnosed.
+    nodeSelector:
+      kubernetes.io/hostname: k8s-2
     resources:
       requests:
         cpu: 100m
