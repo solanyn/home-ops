@@ -29,21 +29,20 @@ spec:
           app:
             image:
               repository: forgejo.ellis.link/continuwuation/continuwuity
-              tag: main-maxperf
+              tag: v26.11.1@sha256:85e6ebbd27532cc71c7be3cd41357fb13c03ddf8cffce348eda396caf45e2fc2
+              pullPolicy: IfNotPresent
             env:
               CONTINUWUITY_CONFIG: /config/continuwuity.toml
               CONTINUWUITY_SERVER_NAME: goyangi.io
               CONTINUWUITY_PORT: &port 6167
-              CONTINUWUITY_DATABASE_BACKEND: rocksdb
               CONTINUWUITY_DATABASE_PATH: /data/db
               CONTINUWUITY_ALLOW_REGISTRATION: "false"
               CONTINUWUITY_ALLOW_ENCRYPTION: "true"
               CONTINUWUITY_ALLOW_FEDERATION: "true"
-              CONTINUWUITY_ALLOW_CHECK_FOR_UPDATES: "false"
-              CONTINUWUITY_TRUSTED_SERVERS: '["matrix.org"]'
+              CONTINUWUITY_TRUSTED_SERVERS: '["continuwuity.org","continuwuity.rocks","matrix.org"]'
               CONTINUWUITY_ADDRESS: 0.0.0.0
               CONTINUWUITY_MAX_REQUEST_SIZE: "20000000"
-              CONTINUWUITY_LOG: warn,continuwuity=info
+              CONTINUWUITY_LOG: warn,conduwuit=info
               CONTINUWUITY_WELL_KNOWN__CLIENT: https://matrix.goyangi.io
               CONTINUWUITY_WELL_KNOWN__SERVER: matrix.goyangi.io:443
               CONTINUWUITY_OAUTH__OIDC__DISCOVERY_URL: https://id.goyangi.io
