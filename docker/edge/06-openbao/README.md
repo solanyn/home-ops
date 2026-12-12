@@ -198,11 +198,14 @@ rule on that prefix: hide after 30 days, delete 30 days after hiding.
   `/opt/openbao/backup/logs/backup.log` (`mise run //docker/edge:openbao-backup-log`).
 - A snapshot alone is not a restore: the cluster also needs its static seal key
   (`OPENBAO_STATIC_SEAL_KEY`) to unseal after restoring. Verify both together.
-- Verified on 2026-12-12: a real run produced
-  `openbao/openbao-20261212T133012Z.snapshot.gz.age` (208,672 B), which decrypted
-  with the 1Password age identity to a valid snapshot tar
-  (`meta.json`, `state.bin`, `SHA256SUMS`) at Raft index 800951. A rehearsed
-  `raft snapshot restore` into a throwaway instance is still outstanding.
+- Verified on 2026-12-12: a scheduled-shaped run uploaded
+  `openbao/openbao-20261212T133418Z.snapshot.gz.age` (207,648 B). Decrypting it
+  with the 1Password age identity gave a valid snapshot tar. A rehearsed
+  `bao operator raft snapshot restore` into a throwaway container on the same
+  host (same static seal key, no network, separate data dir) restored the `kv`
+  mount with 89 top-level paths including `backblaze`, and autopilot reported
+  the restored cluster healthy. The throwaway instance and all plaintext
+  artifacts were destroyed afterwards.
 - No secrets, additional policies or consumers exist in OpenBao yet; 1Password
   Connect is untouched.
 - Doco-CD's OpenBao secret provider is not used; the edge stack still uses its
