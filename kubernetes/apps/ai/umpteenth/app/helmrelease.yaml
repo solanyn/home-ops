@@ -22,17 +22,15 @@ spec:
           oidc:
             type: oidc
             name: Pocket ID
-            discovery_url: https://id.goyangi.io/.well-known/openid-configuration
+            issuer: https://id.goyangi.io
             client_id: umpteenth
+            client_secret: ""
             primary: true
-            pkce: true
-            username_field: preferred_username
-    extraEnv:
-      - name: AUTH_PROVIDERS_OIDC_CLIENT_SECRET
-        valueFrom:
-          secretKeyRef:
-            name: umpteenth-oidc
-            key: client_secret
+            allowed_groups:
+              - Administrators
+            groups_claim: groups
+            admin_groups:
+              - Administrators
     # One replica until the scheduler migration needs high availability.
     replicaCount: 1
     # Runs on the shared CloudNativePG cluster rather than a second Postgres.
