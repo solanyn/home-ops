@@ -109,7 +109,7 @@ platforms:
       name: 🔔 notifications
       user_id: "@andrew:goyangi.io"
 matrix:
-  session_scope: room
+  session_scope: thread
   auto_thread: true
 gateway:
   multiplex_profiles: true
