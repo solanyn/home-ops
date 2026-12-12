@@ -16,5 +16,6 @@ spec:
       name: admin
   secret:
     name: umpteenth-oidc
+    storeClientSecret: true
     keys:
-      clientSecret: client-secret
+      clientSecret: client_secret
