@@ -35,10 +35,10 @@ metadata:
 spec:
   targetNamespace: ai
   dependsOn:
-    - name: pocket-id-operator
-      namespace: default
     - name: cloudnative-pg-cluster
       namespace: storage
+    - name: pocket-id-resources
+      namespace: default
   interval: 1h
   timeout: 5m
   path: ./kubernetes/apps/ai/umpteenth/db
