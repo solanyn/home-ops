@@ -5,6 +5,8 @@ kind: Role
 metadata:
   name: hermes-matter-diagnostics
   namespace: default
+  annotations:
+    kustomize.toolkit.fluxcd.io/ssa: Merge
 rules:
   - apiGroups: [""]
     resources: [pods/exec]
