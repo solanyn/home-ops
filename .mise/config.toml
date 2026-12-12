@@ -30,6 +30,37 @@ eval "args=(${usage_args:-})"
 minijinja-cli "$usage_file" "${args[@]}" | op inject
 '''
 
+[tasks.truenas-pool-reimport]
+description = "Ensure the world pool is imported and mounted"
+run = '''
+key="$(mktemp)"
+trap 'rm -f "$key"' EXIT
+op read 'op://kubernetes/truenas/TRUENAS_SSH_PRIVATE_KEY' >"$key"
+chmod 600 "$key"
+nas() {
+    ssh -i "$key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+        "${TRUENAS_USER:-truenas_admin}@${TRUENAS_HOST:-nas.internal}" "$@"
+}
+pools="$(nas 'sudo -n midclt call pool.query')"
+id="$(jq -r '.[] | select(.name == "world") | .id' <<<"$pools")"
+status="$(jq -r '.[] | select(.name == "world") | .status' <<<"$pools")"
+[[ -n "$id" ]] || { echo "world pool not found" >&2; exit 1; }
+
+if [[ "$status" == "OFFLINE" ]]; then
+    echo "reimporting world..."
+    nas "sudo -n midclt call pool.reimport $id"
+    status="$(nas 'sudo -n midclt call pool.query' | jq -r '.[] | select(.name == "world") | .status')"
+elif [[ "$status" != "ONLINE" ]]; then
+    echo "world is $status; not attempting reimport" >&2
+    exit 1
+fi
+
+echo "world: $status (id $id)"
+nas 'test -d /mnt/world/media' || { echo "mount: /mnt/world/media missing" >&2; exit 1; }
+echo "mount: /mnt/world/media present"
+nas 'sudo -n midclt call docker.status'
+'''
+
 [task_config]
 cascade = true
 shell = "bash -euo pipefail -c"

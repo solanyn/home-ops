@@ -24,6 +24,20 @@ The TrueNAS API key is sourced from the `TRUENAS_API_KEY` field in the `truenas`
 
 `truenas_secret` contains the TrueNAS SSH credentials, the Connect credentials JSON and Connect token, plus the TrueNAS API key and Doco-CD webhook secret. The Connect credentials, token and API key are written to TrueNAS or consumed by the tofu-controller, so remote tofu-controller state must be encrypted and access-controlled.
 
+## Pool recovery
+
+Middlewared imports `world` once at boot. If the disk is not ready in time the
+import fails and the pool stays offline, which also leaves NFS, S3 and the
+Docker applications down. Use the recovery tasks:
+
+```text
+mise run //:truenas-pool-reimport
+```
+
+The task is idempotent: it does nothing when `world` is online and mounted, and
+otherwise calls `pool.reimport` to re-run the import, mount and service setup.
+It is a manual runbook step; it does not run automatically at boot.
+
 ## Off-site Kopiur replication
 
 `cloudsync.tf` mirrors the Kopiur kopia repository to Backblaze B2 bucket

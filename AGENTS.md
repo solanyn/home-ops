@@ -634,6 +634,7 @@ mise run //kubernetes:browse-pvc <namespace> <claim>  # Mount PVC to temp contai
 mise run //kubernetes:prune-pods                  # Delete failed/pending/succeeded pods
 mise run //kubernetes:sync-es                     # Sync ExternalSecrets
 mise run //kubernetes:cnpg-backup                 # Backup CNPG cluster
+mise run //:truenas-pool-reimport                 # Re-import the world pool after a failed boot import
 ```
 
 Kopiur snapshots are driven by each application's `SnapshotSchedule`. Inspect or trigger Kopiur resources directly; VolSync is retired and has no workspace tasks.
