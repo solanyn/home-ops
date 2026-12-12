@@ -1,0 +1,153 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: itsaplan
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: itsaplan
+  interval: 1h
+  values:
+    controllers:
+      api:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        initContainers:
+          migrate:
+            image:
+              repository: ghcr.io/croffasia/itsaplan-api
+              tag: 1.15.0@sha256:438d004358791a5ed2fb8e1b9caf04a8eedb75efa4e7f0b1905073472356461e
+            command: ["bun", "run", "packages/db/src/migrate.ts"]
+            env:
+              # CNPG takes the backups, so the pre-migration dump is redundant.
+              SKIP_PRE_MIGRATION_BACKUP: "1"
+            envFrom: &envFrom
+              - secretRef:
+                  name: itsaplan-secret
+        containers:
+          app:
+            image:
+              repository: ghcr.io/croffasia/itsaplan-api
+              tag: 1.15.0@sha256:438d004358791a5ed2fb8e1b9caf04a8eedb75efa4e7f0b1905073472356461e
+            env:
+              TZ: &tz Australia/Sydney
+              NODE_ENV: production
+              API_PORT: &apiPort 3000
+              API_URL: https://plan.goyangi.io/api
+              APP_URL: https://plan.goyangi.io
+              # Uploads stay disabled until an S3 endpoint and bucket exist.
+              TELEMETRY_DISABLED: "1"
+            envFrom: *envFrom
+            probes:
+              liveness: &apiProbes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: *apiPort
+                  initialDelaySeconds: 30
+                  periodSeconds: 15
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *apiProbes
+            resources:
+              requests:
+                cpu: 50m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+      worker:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/croffasia/itsaplan-worker
+              tag: 1.15.0@sha256:c6cbe44d1a546cc6caaf6f21b7df32276436269a3af7dfa64e3988115c91002d
+            env:
+              TZ: *tz
+              NODE_ENV: production
+              TELEMETRY_DISABLED: "1"
+              DO_NOT_TRACK: "1"
+            envFrom: *envFrom
+            resources:
+              requests:
+                cpu: 25m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+      bot:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        replicas: 1
+        containers:
+          app:
+            image:
+              repository: ghcr.io/croffasia/itsaplan-bot
+              tag: 1.15.0@sha256:cd152317fe628030cfe46af66c9e0b04b6bb8e802f4ec4e121b6286e948b8757
+            env:
+              TZ: *tz
+              NODE_ENV: production
+            envFrom: *envFrom
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+      web:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/croffasia/itsaplan-web
+              tag: 1.15.0@sha256:79bad0db0a226ed522ecb0ab5c49972cdf66c0c118c5e2787141e36125927269
+            env:
+              TZ: *tz
+              NODE_ENV: production
+              PORT: &webPort 3001
+              HOSTNAME: 0.0.0.0
+              API_URL: https://plan.goyangi.io/api
+            probes:
+              liveness: &webProbes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /login
+                    port: *webPort
+                  initialDelaySeconds: 20
+                  periodSeconds: 15
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *webProbes
+            resources:
+              requests:
+                cpu: 25m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    service:
+      api:
+        controller: api
+        ports:
+          http:
+            port: *apiPort
+      web:
+        controller: web
+        ports:
+          http:
+            port: *webPort

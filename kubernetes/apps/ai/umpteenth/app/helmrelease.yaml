@@ -1,0 +1,50 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: umpteenth
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: umpteenth
+  interval: 1h
+  values:
+    app:
+      url: https://umpteenth.goyangi.io
+      encryptionKey:
+        existingSecret: umpteenth-secrets
+    # One replica until the scheduler migration needs high availability.
+    replicaCount: 1
+    # Runs on the shared CloudNativePG cluster rather than a second Postgres.
+    postgresql:
+      enabled: false
+    database:
+      existingSecret: umpteenth-database
+      existingSecretKey: connection-string
+    sandbox:
+      namespace: umpteenth-sandboxes
+      createNamespace: true
+      # Pod and Service networks; the egress proxy refuses these even when a
+      # job asks for the private network.
+      clusterRanges:
+        - 10.42.0.0/16
+        - 10.43.0.0/16
+      runtimeClass: gvisor
+      # No in-cluster registry yet, so jobs cannot build images from a Dockerfile.
+      buildkit:
+        enabled: false
+    networkPolicy:
+      enabled: true
+      server:
+        enabled: true
+    service:
+      port: 8080
+    ingress:
+      enabled: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 1Gi
