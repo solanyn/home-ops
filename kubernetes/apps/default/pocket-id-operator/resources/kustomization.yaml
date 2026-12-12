@@ -10,4 +10,4 @@ resources:
   - ./oidc-sonarr.yaml
   - ./oidc-bao.yaml
   - ./oidc-vikunja.yaml
-  - ./oidc-itsaplan-umpteenth.yaml
+  - ./oidc-itsaplan.yaml

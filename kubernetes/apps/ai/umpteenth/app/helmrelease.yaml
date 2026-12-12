@@ -19,19 +19,16 @@ spec:
         passkeys:
           enabled: false
         providers:
-          pocket-id:
+          oidc:
             type: oidc
             name: Pocket ID
-            issuer: https://id.goyangi.io
+            discovery_url: https://id.goyangi.io/.well-known/openid-configuration
             client_id: umpteenth
             primary: true
-            allowed_groups:
-              - Administrators
-            groups_claim: groups
-            admin_groups:
-              - Administrators
+            pkce: true
+            username_field: preferred_username
     extraEnv:
-      - name: AUTH_PROVIDERS_POCKET_ID_CLIENT_SECRET
+      - name: AUTH_PROVIDERS_OIDC_CLIENT_SECRET
         valueFrom:
           secretKeyRef:
             name: umpteenth-secrets

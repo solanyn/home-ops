@@ -1,0 +1,17 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: itsaplan
+spec:
+  clientID: itsaplan
+  callbackUrls:
+    - https://plan.goyangi.io/api/auth/oauth2/callback/oidc
+  logoutCallbackUrls:
+    - https://plan.goyangi.io
+  allowedUserGroups:
+    - name: admin
+  secret:
+    name: itsaplan-oidc
+    keys:
+      clientSecret: client-secret

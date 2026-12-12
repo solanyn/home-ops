@@ -35,6 +35,8 @@ metadata:
 spec:
   targetNamespace: ai
   dependsOn:
+    - name: pocket-id-operator
+      namespace: default
     - name: cloudnative-pg-cluster
       namespace: storage
   interval: 1h

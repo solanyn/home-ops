@@ -1,0 +1,23 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: umpteenth
+  namespace: ai
+spec:
+  clientID: umpteenth
+  pkceEnabled: true
+  callbackUrls:
+    - https://umpteenth.goyangi.io/api/auth/callback/oidc
+  logoutCallbackUrls:
+    - https://umpteenth.goyangi.io
+  allowedUserGroups:
+    - namespace: default
+      name: admin
+  clientSecretRef:
+    name: umpteenth-oidc
+    key: client-secret
+  secret:
+    name: umpteenth-oidc
+    keys:
+      clientSecret: client-secret
