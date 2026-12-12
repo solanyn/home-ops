@@ -37,7 +37,6 @@ resources:
   - ./livekit/ks.yaml
   - ./matter-server/ks.yaml
   - ./otbr/ks.yaml
-  - ./mealie/ks.yaml
   - ./mangarr/ks.yaml
   - ./opencloud/ks.yaml
   - ./lake/ks.yaml
