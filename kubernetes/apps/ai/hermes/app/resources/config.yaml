@@ -111,7 +111,6 @@ platforms:
 matrix:
   session_scope: thread
   auto_thread: true
-  dm_auto_thread: true
 gateway:
   multiplex_profiles: true
 plugins:
