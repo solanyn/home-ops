@@ -11,6 +11,8 @@ resources:
   - ./rolebinding.yaml
   - ./clusterrole.yaml
   - ./clusterrolebinding.yaml
+  - ./matter-diagnostics-role.yaml
+  - ./matter-diagnostics-rolebinding.yaml
 configMapGenerator:
   - name: hermes-config
     files:
