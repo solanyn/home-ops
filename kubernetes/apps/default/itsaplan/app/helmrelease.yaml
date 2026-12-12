@@ -67,7 +67,7 @@ spec:
           wait-for-schema:
             image:
               repository: postgres
-              tag: 17-alpine
+              tag: 19-alpine
             command: ["sh", "-c"]
             args:
               - until psql "$DATABASE_URL" -tAc "select to_regclass('public.app_setting')" | grep -q app_setting; do sleep 2; done
@@ -98,7 +98,7 @@ spec:
           wait-for-schema:
             image:
               repository: postgres
-              tag: 17-alpine
+              tag: 19-alpine
             command: ["sh", "-c"]
             args:
               - until psql "$DATABASE_URL" -tAc "select to_regclass('public.app_setting')" | grep -q app_setting; do sleep 2; done
