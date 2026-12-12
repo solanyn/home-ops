@@ -14,6 +14,28 @@ spec:
       url: https://umpteenth.goyangi.io
       encryptionKey:
         existingSecret: umpteenth-secrets
+    config:
+      auth:
+        passkeys:
+          enabled: false
+        providers:
+          pocket-id:
+            type: oidc
+            name: Pocket ID
+            issuer: https://id.goyangi.io
+            client_id: umpteenth
+            primary: true
+            allowed_groups:
+              - Administrators
+            groups_claim: groups
+            admin_groups:
+              - Administrators
+    extraEnv:
+      - name: AUTH_PROVIDERS_POCKET_ID_CLIENT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: umpteenth-secrets
+            key: AUTH_PROVIDERS_POCKET_ID_CLIENT_SECRET
     # One replica until the scheduler migration needs high availability.
     replicaCount: 1
     # Runs on the shared CloudNativePG cluster rather than a second Postgres.
