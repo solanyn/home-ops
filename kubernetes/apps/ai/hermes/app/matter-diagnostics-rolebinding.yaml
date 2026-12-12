@@ -5,6 +5,8 @@ kind: RoleBinding
 metadata:
   name: hermes-matter-diagnostics
   namespace: default
+  annotations:
+    kustomize.toolkit.fluxcd.io/ssa: Merge
 subjects:
   - kind: ServiceAccount
     name: hermes
