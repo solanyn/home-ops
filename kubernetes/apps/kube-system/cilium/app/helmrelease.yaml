@@ -22,6 +22,8 @@ spec:
       hostLegacyRouting: false
       masquerade: true
       preallocateMaps: true
+      vlanBypass:
+        - 70
     bpfClockProbe: true
     bgpControlPlane:
       enabled: true
