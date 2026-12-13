@@ -61,6 +61,7 @@ resources:
   - ./silo/ks.yaml
   - ./sabnzbd/ks.yaml
   - ./sonarr/ks.yaml
+  - ./sportarr/ks.yaml
   - ./suwayomi/ks.yaml
   - ./thelounge/ks.yaml
   - ./zigbee/ks.yaml

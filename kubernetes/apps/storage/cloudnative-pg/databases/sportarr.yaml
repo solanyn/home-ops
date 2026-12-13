@@ -1,0 +1,86 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: sportarr-postgres-owner
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  target:
+    name: sportarr-postgres-owner
+    creationPolicy: Owner
+    template:
+      type: kubernetes.io/basic-auth
+      data:
+        username: sportarr_owner
+        password: "{{ .SPORTARR_POSTGRES_OWNER_PASSWORD }}"
+  dataFrom:
+    - extract:
+        key: sportarr
+    - extract:
+        key: cloudnative-pg
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: sportarr-postgres-app
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  target:
+    name: sportarr-postgres-app
+    creationPolicy: Owner
+    template:
+      type: kubernetes.io/basic-auth
+      data:
+        username: sportarr
+        password: "{{ .SPORTARR_POSTGRES_PASSWORD }}"
+  dataFrom:
+    - extract:
+        key: sportarr
+    - extract:
+        key: cloudnative-pg
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: sportarr-owner
+spec:
+  cluster:
+    name: postgres
+  name: sportarr_owner
+  login: true
+  createrole: true
+  createdb: true
+  passwordSecret:
+    name: sportarr-postgres-owner
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: sportarr-app
+spec:
+  cluster:
+    name: postgres
+  name: sportarr
+  login: true
+  inRoles:
+    - sportarr_owner
+  passwordSecret:
+    name: sportarr-postgres-app
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: sportarr
+spec:
+  cluster:
+    name: postgres
+  name: sportarr
+  owner: sportarr_owner
