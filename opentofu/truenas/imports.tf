@@ -9,11 +9,6 @@ import {
 }
 
 import {
-  to = truenas_dataset.onepassword_connect_data
-  id = "world/doco-cd/1password-connect/data"
-}
-
-import {
   to = truenas_dataset.opencloud
   id = "world/opencloud"
 }
