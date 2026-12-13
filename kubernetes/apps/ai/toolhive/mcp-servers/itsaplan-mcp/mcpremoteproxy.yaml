@@ -8,7 +8,10 @@ kind: MCPRemoteProxy
 metadata:
   name: itsaplan-mcp
 spec:
-  remoteUrl: http://itsaplan-api.default.svc.cluster.local:3000/mcp
+  # ?tools=catalog lists 13 tools instead of 248 and keeps the rest reachable
+  # through discover/execute_*, so every consumer of the shared gateway stops
+  # paying ~150k tokens for the It's a Plan schema on session start.
+  remoteUrl: http://itsaplan-api.default.svc.cluster.local:3000/mcp?tools=catalog
   transport: streamable-http
   # Required: remoteUrl is an in-cluster service DNS name in another namespace.
   allowPrivateEndpoint: true
