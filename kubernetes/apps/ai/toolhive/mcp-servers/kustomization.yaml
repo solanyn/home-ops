@@ -11,6 +11,7 @@ resources:
   - ./grafana-mcp
   - ./ha-mcp
   - ./itsaplan-mcp
+  - ./itsaplan-mcp-productivity
   - ./kubectl-mcp
   - ./kubesearch
   - ./talos-mcp

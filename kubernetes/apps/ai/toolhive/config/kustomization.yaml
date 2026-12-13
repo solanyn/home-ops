@@ -7,5 +7,6 @@ metadata:
 resources:
   - mcpgroup.yaml
   - mcp-telemetry.yaml
+  - productivity-mcp.yaml
   - virtualmcpserver.yaml
   - ./httproute.yaml
