@@ -80,7 +80,10 @@ spec:
         controller: sportarr
         ports:
           http:
-            port: *port
+            # Everything in this namespace is addressed on port 80; the app
+            # itself still binds 1867.
+            port: 80
+            targetPort: *port
     route:
       app:
         hostnames:
