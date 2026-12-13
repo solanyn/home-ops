@@ -20,12 +20,6 @@ spec:
     - name: unifi-mcp-secret
       key: UNIFI_API_KEY
       targetEnvName: UNIFI_API_KEY
-    - name: unifi-mcp-secret
-      key: UNIFI_USERNAME
-      targetEnvName: UNIFI_USERNAME
-    - name: unifi-mcp-secret
-      key: UNIFI_PASSWORD
-      targetEnvName: UNIFI_PASSWORD
   env:
     - name: UNIFI_MCP_HTTP_ENABLED
       value: "true"
