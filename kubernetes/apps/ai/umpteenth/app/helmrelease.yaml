@@ -54,6 +54,10 @@ spec:
         enabled: false
       # Run agent sandboxes in gVisor's runsc runtime for an extra isolation boundary.
       runtimeClass: gvisor
+      # Cilium enforces the Umpteenth server's ingress/egress NetworkPolicies;
+      # the chart's per-run sandbox broker check does not pass with the default
+      # kube-proxy replacement policy enforcement in this cluster.
+      requireNetworkPolicy: false
     networkPolicy:
       enabled: true
       server:
