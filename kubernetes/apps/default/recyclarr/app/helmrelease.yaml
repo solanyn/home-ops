@@ -1,3 +1,4 @@
+---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -7,29 +8,70 @@ spec:
   chartRef:
     kind: OCIRepository
     name: recyclarr
-  interval: 1h
+  interval: 10m
   values:
     controllers:
       recyclarr:
-        type: cronjob
+        strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
-        cronjob:
-          schedule: "@daily"
-          timeZone: &timeZone Australia/Sydney
-          successfulJobsHistory: 1
-          failedJobsHistory: 1
         containers:
           app:
             image:
               repository: ghcr.io/recyclarr/recyclarr
-              tag: 9.0.0@sha256:4973d11b18b5ef09fb226f4161eecb16434ff7e6b43c56d50fceb52fb22c66c7
+              tag: 9.1.0@sha256:65ddc1e37d3c85c19ac2fc0aacffe02595c805264014754060c418c1bf431691
             env:
-              TZ: *timeZone
+              TZ: &timeZone Australia/Sydney
+              RECYCLARR_CONFIG_DIR: /config
+              RECYCLARR_STATE_DIR: /config/state
+              RECYCLARR_DATA_DIR: /data
+              RECYCLARR_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: recyclarr-apikey
+                    key: RECYCLARR_API_KEY
+              RECYCLARR_AUTH_OIDC_ISSUER: https://id.goyangi.io
+              RECYCLARR_AUTH_OIDC_CLIENT_ID: recyclarr
+              RECYCLARR_AUTH_OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: recyclarr-oidc
+                    key: client_secret
+              RECYCLARR_AUTH_OIDC_REDIRECT_URL: https://recyclarr.goyangi.io/api/v1/auth/oidc/callback
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
-            args: ["sync"]
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /livez
+                    port: &managementPort 7983
+                  periodSeconds: 5
+                  timeoutSeconds: 5
+                  failureThreshold: 60
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /livez
+                    port: *managementPort
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: *managementPort
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -37,8 +79,9 @@ spec:
             resources:
               requests:
                 cpu: 10m
-              limits:
                 memory: 128Mi
+              limits:
+                memory: 512Mi
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -47,24 +90,37 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile: { type: RuntimeDefault }
+    service:
+      app:
+        controller: recyclarr
+        ports:
+          http:
+            port: 7982
     persistence:
       config:
         existingClaim: "{{ .Release.Name }}"
+        advancedMounts:
+          recyclarr:
+            app:
+              - path: /config
       config-file:
         type: configMap
         name: "{{ .Release.Name }}-configmap"
-        globalMounts:
-          - path: /config/recyclarr.yml
-            subPath: recyclarr.yml
-            readOnly: true
+        advancedMounts:
+          recyclarr:
+            app:
+              - path: /config/recyclarr.yml
+                subPath: recyclarr.yml
+                readOnly: true
+      data:
+        type: emptyDir
+        advancedMounts:
+          recyclarr:
+            app:
+              - path: /data
       tmpfs:
         type: emptyDir
         advancedMounts:
           recyclarr:
             app:
-              - path: /config/logs
-                subPath: logs
-              - path: /config/repositories
-                subPath: repositories
               - path: /tmp
-                subPath: tmp
