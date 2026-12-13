@@ -9,7 +9,8 @@ spec:
   isPublic: true
   pkceEnabled: true
   callbackUrls:
-    - https://umpteenth.goyangi.io/api/auth/callback/oidc
+    # Umpteenth derives the callback from the provider key: <app.url>/api/auth/callback/<id>.
+    - https://umpteenth.goyangi.io/api/auth/callback/pocket-id
   logoutCallbackUrls:
     - https://umpteenth.goyangi.io
   allowedUserGroups:
