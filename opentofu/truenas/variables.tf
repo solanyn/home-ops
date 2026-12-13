@@ -16,6 +16,12 @@ variable "truenas_ssh_port" {
   default     = 22
 }
 
+variable "truenas_api_port" {
+  description = "TrueNAS HTTPS and WebSocket UI port."
+  type        = number
+  default     = 10443
+}
+
 variable "truenas_ssh_private_key" {
   description = "Private key content for the TrueNAS provider."
   type        = string

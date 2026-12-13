@@ -12,6 +12,7 @@ provider "truenas" {
   websocket {
     username             = var.truenas_ssh_user
     api_key              = var.truenas_api_key
+    port                 = var.truenas_api_port
     insecure_skip_verify = true
   }
 }
