@@ -62,16 +62,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        root: [unifi, truenas]
+        include:
+          - root: unifi
+            output: unifi
+          - root: truenas
+            output: truenas
+          - root: truenas/network
+            output: truenas
     steps:
       - name: Checkout
-        if: ${{ needs.filter.outputs[matrix.root] == 'true' }}
+        if: ${{ needs.filter.outputs[matrix.output] == 'true' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Mise
-        if: ${{ needs.filter.outputs[matrix.root] == 'true' }}
+        if: ${{ needs.filter.outputs[matrix.output] == 'true' }}
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           cache: false
@@ -80,17 +86,17 @@ jobs:
             1password-cli latest
 
       - name: Init (no backend)
-        if: ${{ needs.filter.outputs[matrix.root] == 'true' }}
+        if: ${{ needs.filter.outputs[matrix.output] == 'true' }}
         working-directory: ./opentofu/${{ matrix.root }}
         run: tofu init -backend=false
 
       - name: Validate
-        if: ${{ needs.filter.outputs[matrix.root] == 'true' }}
+        if: ${{ needs.filter.outputs[matrix.output] == 'true' }}
         working-directory: ./opentofu/${{ matrix.root }}
         run: tofu validate -no-color
 
       - name: Unchanged root
-        if: ${{ needs.filter.outputs[matrix.root] != 'true' }}
+        if: ${{ needs.filter.outputs[matrix.output] != 'true' }}
         run: echo "opentofu/${{ matrix.root }} unchanged; nothing to validate"
 
   # Only unifi is planned in CI. The truenas root needs SSH + WebSocket access

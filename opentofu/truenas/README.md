@@ -6,9 +6,15 @@ that runs Doco-CD. Doco-CD remains the owner of the child Compose stacks under
 
 ## Ownership boundary
 
-- OpenTofu: TrueNAS custom app, datasets, buckets and Cloud Sync tasks.
+- OpenTofu: TrueNAS custom app, datasets, buckets, Cloud Sync tasks and the
+  host NIC MTU.
 - Doco-CD: every child stack discovered below `docker/truenas/`.
 - Renovate: image updates in the Doco-CD bootstrap and child stack manifests.
+
+The host NIC lives in the nested `network/` root because the `deevus/truenas`
+provider used by the main root has no interface resource. The nested root uses
+the official `truenas/truenas` provider and is reconciled by the separate
+`truenas-network` Terraform object.
 
 The Doco-CD bootstrap Compose definition is stored at
 `doco-cd-compose.yaml` and must clone the repository and use

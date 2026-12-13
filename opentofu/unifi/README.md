@@ -4,13 +4,14 @@ Managed by Terraform via [tofu-controller](https://github.com/flux-iac/tofu-cont
 
 ## What's managed
 
-| Resource | File | Notes |
-|----------|------|-------|
-| Networks (6) | `networks.tf` | Default, Trusted, Servers, Guest, IoT, VPN |
-| Port forwards | `port_forwards.tf` | qBittorrent, PS5 Remote Play |
-| Static route (Thread) | `static_routes.tf` | `fd39:b979:bba3:d01d::/64` via OTBR |
-| Client fixed IPs (21) | `clients.tf` | Infra devices across all VLANs |
-| Firewall rules | `firewall_rules.tf` | Legacy rules (zone-based broken on UCG Ultra fw 5.1.19) |
+| Resource               | File                | Notes                                                      |
+| ---------------------- | ------------------- | ---------------------------------------------------------- |
+| Networks (6)           | `networks.tf`       | Default, Trusted, Servers, Guest, IoT, VPN                 |
+| Port forwards          | `port_forwards.tf`  | qBittorrent, PS5 Remote Play                               |
+| Static route (Thread)  | `static_routes.tf`  | `fd39:b979:bba3:d01d::/64` via OTBR                        |
+| Client fixed IPs (21)  | `clients.tf`        | Infra devices across all VLANs                             |
+| Firewall rules         | `firewall_rules.tf` | Legacy rules (zone-based broken on UCG Ultra fw 5.1.19)    |
+| Global switch settings | `settings.tf`       | Jumbo frames disabled so all switch ports stay at 1500 MTU |
 
 ## How to modify
 
