@@ -219,7 +219,7 @@ clientIdentifier: mac
 apiVersion: v1alpha1
 kind: LinkConfig
 name: eno1
-mtu: 9000
+mtu: 1500
 ---
 apiVersion: v1alpha1
 kind: Layer2VIPConfig
@@ -231,14 +231,14 @@ kind: VLANConfig
 name: eno1.70
 vlanID: 70
 parent: eno1
-mtu: 9000
+mtu: 1500
 ---
 apiVersion: v1alpha1
 kind: VLANConfig
 name: eno1.90
 vlanID: 90
 parent: eno1
-mtu: 9000
+mtu: 1500
 ---
 apiVersion: v1alpha1
 kind: RawVolumeConfig
