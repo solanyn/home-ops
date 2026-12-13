@@ -12,8 +12,6 @@ spec:
     provider:
       issuer: https://id.goyangi.io/
     redirectURL: https://sportarr.goyangi.io/oauth2/callback
-    forwardIDToken:
-      header: Authorization
     refreshToken: true
     scopes:
       - openid
