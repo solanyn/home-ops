@@ -65,7 +65,7 @@ spec:
           app:
             image:
               repository: ghcr.io/degoog-org/mcp
-              tag: 0.4.1
+              tag: 0.5.0
             env:
               DEGOOG_MCP_DEGOOG_URL: http://degoog-app:4444
               DEGOOG_MCP_AUTH_TOKEN:
