@@ -3,23 +3,28 @@
 apiVersion: infra.contrib.fluxcd.io/v1alpha2
 kind: Terraform
 metadata:
-    name: unifi
+  name: unifi
 spec:
-    sourceRef:
-        kind: GitRepository
-        name: flux-system
-        namespace: flux-system
-    path: ./opentofu/unifi
-    interval: 10m
-    approvePlan: auto
-    vars:
-        - name: unifi_api_url
-          value: https://192.168.10.1
-        - name: unifi_insecure
-          value: "true"
-    destroyResourcesOnDeletion: false
-    runnerPodTemplate:
-        spec:
-            envFrom:
-                - secretRef:
-                      name: unifi-secret
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  path: ./opentofu/unifi
+  interval: 10m
+  approvePlan: auto
+  vars:
+    - name: unifi_api_url
+      value: https://192.168.10.1
+    - name: unifi_insecure
+      value: "true"
+  destroyResourcesOnDeletion: false
+  varsFrom:
+    - kind: Secret
+      name: unifi-secret
+      varsKeys:
+        - ipv6_prefix
+  runnerPodTemplate:
+    spec:
+      envFrom:
+        - secretRef:
+            name: unifi-secret
