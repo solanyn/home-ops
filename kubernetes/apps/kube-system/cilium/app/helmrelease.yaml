@@ -65,6 +65,7 @@ spec:
       serviceTopology: true
     localRedirectPolicies:
       enabled: true
+    MTU: 1500
     operator:
       dashboards:
         enabled: true
