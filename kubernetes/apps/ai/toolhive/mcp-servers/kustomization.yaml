@@ -10,6 +10,7 @@ resources:
   - ./github-mcp
   - ./grafana-mcp
   - ./ha-mcp
+  - ./itsaplan-mcp
   - ./kubectl-mcp
   - ./kubesearch
   - ./talos-mcp

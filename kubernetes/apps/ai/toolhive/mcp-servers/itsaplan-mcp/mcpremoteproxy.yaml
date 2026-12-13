@@ -1,0 +1,23 @@
+---
+# Proxy for the It's a Plan MCP endpoint. The API service serves /mcp at its root
+# (the public hostname reaches it through the /api prefix on the HTTPRoute), so
+# the in-cluster target drops the prefix. The key carries the role of the account
+# it was created under, which is how the tool permissions are scoped.
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPRemoteProxy
+metadata:
+  name: itsaplan-mcp
+spec:
+  remoteUrl: http://itsaplan-api.default.svc.cluster.local:3000/mcp
+  transport: streamable-http
+  # Required: remoteUrl is an in-cluster service DNS name in another namespace.
+  allowPrivateEndpoint: true
+  proxyPort: 8080
+  headerForward:
+    addHeadersFromSecret:
+      - headerName: Authorization
+        valueSecretRef:
+          name: toolhive-itsaplan
+          key: MCP_AUTHORIZATION
+  groupRef:
+    name: mcp-tools
