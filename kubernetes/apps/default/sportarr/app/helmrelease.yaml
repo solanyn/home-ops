@@ -20,6 +20,8 @@ spec:
               repository: sportarr/sportarr
               tag: 4.1.13.1123@sha256:ce88de87dd33c517719833be3becdc47424e8f8896be0e4a02665841ed384f05
             env:
+              AuthenticationMethod: none
+              AuthenticationRequired: enabled
               # The image defaults to uid 99 when it starts as root; running it
               # non-root means the entrypoint skips the recursive chown of
               # /app and /config and just execs dotnet as the pod user.
