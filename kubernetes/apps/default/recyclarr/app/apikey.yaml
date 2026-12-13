@@ -1,0 +1,27 @@
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: recyclarr-apikey
+spec:
+  length: 32
+  encoding: hex
+  secretKeys:
+    - RECYCLARR_API_KEY
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1beta1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: recyclarr-apikey
+spec:
+  refreshPolicy: CreatedOnce
+  target:
+    name: recyclarr-apikey
+    immutable: true
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: recyclarr-apikey
