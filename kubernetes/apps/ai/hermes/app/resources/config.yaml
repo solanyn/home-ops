@@ -152,8 +152,8 @@ platforms:
       name: 🔔 notifications
       user_id: "@andrew:goyangi.io"
 matrix:
-  session_scope: thread
-  auto_thread: true
+  session_scope: room
+  auto_thread: false
 gateway:
   multiplex_profiles: true
 mcp_servers:
