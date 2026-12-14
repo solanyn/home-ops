@@ -289,7 +289,7 @@ spec:
         globalMounts:
           - path: /opt/data/honcho.json
             subPath: honcho.json
-      approvalPushPlugin:
+      approval-push-plugin:
         type: configMap
         defaultMode: 0555
         name: "{{ .Release.Name }}-plugin-approval-push"
