@@ -5,6 +5,7 @@
       description: ["Norish tags every release as a prerelease, the iOS app requires them"],
       matchDatasources: ["docker"],
       matchPackageNames: ["/norishapp\\/norish$/"],
+      versioning: "semver",
       ignoreUnstable: false,
       respectLatest: false,
     },
