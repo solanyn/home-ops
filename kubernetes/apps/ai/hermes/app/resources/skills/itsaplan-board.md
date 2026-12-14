@@ -62,7 +62,7 @@ Escalations stay in `In Progress` with a comment naming the decision or prerequi
 
 ## Scheduled work
 
-Recurring jobs belong in `CRON`. Use the `umpteenth-mcp-productivity_*` tools for job lifecycle: `list_jobs`, `compile_job` then `create_job`, `run_job`, `list_runs`, `get_run` and `get_run_events`. An issue may link to a job, but the job schedule is authoritative for fired runs.
+Recurring jobs belong in `CRON`, and their schedule lives in Hermes cron (`hermes cron list|create|edit`); an issue is the record of intent, not the scheduler. Record the job name or id in the issue body so the two can be matched, and check `hermes cron runs <id>` before claiming a scheduled job fired.
 
 ## Pitfalls
 

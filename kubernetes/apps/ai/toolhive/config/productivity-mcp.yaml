@@ -6,7 +6,7 @@ metadata:
   name: mcp-productivity
   namespace: ai
 spec:
-  description: It's a Plan and Umpteenth tools for planning and scheduled work
+  description: It's a Plan tools for planning and tracking work
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/toolhive.stacklok.dev/virtualmcpserver_v1beta1.json
 apiVersion: toolhive.stacklok.dev/v1beta1
