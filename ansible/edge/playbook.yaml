@@ -112,13 +112,16 @@
         group: ubuntu
         mode: "0600"
 
-    - name: Write doco-cd API secret
+    - name: Write doco-cd API keys
       ansible.builtin.copy:
-        content: "{{ lookup('env', 'DOCO_CD_API_SECRET') }}"
-        dest: "{{ doco_cd_secrets_dir }}/api_secret"
+        content: |
+          - key: {{ lookup('env', 'DOCO_CD_API_KEY') }}
+            role: full
+        dest: "{{ doco_cd_secrets_dir }}/api_keys.yaml"
         owner: ubuntu
         group: ubuntu
         mode: "0600"
+        force: false
 
     - name: Write doco-cd webhook secret
       ansible.builtin.copy:

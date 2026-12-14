@@ -8,8 +8,8 @@ configs:
 secrets:
   1pw_token:
     file: /opt/doco-cd/1pw_token
-  api_secret:
-    file: /opt/doco-cd/api_secret
+  api_keys:
+    file: /opt/doco-cd/api_keys.yaml
   webhook_secret:
     file: /opt/doco-cd/webhook_secret
 services:
@@ -19,7 +19,7 @@ services:
         target: /poll-config.yml
     container_name: doco-cd
     environment:
-      API_SECRET_FILE: /run/secrets/api_secret
+      API_KEYS_FILE: /run/secrets/api_keys
       DEPLOY_CONFIG_BASE_DIR: ./docker/edge/
       HTTP_PORT: 8880
       LOG_LEVEL: info
@@ -43,7 +43,7 @@ services:
     restart: unless-stopped
     secrets:
       - 1pw_token
-      - api_secret
+      - api_keys
       - webhook_secret
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
