@@ -2,6 +2,13 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   packageRules: [
     {
+      description: ["Norish tags every release as a prerelease, the iOS app requires them"],
+      matchDatasources: ["docker"],
+      matchPackageNames: ["/norishapp\\/norish$/"],
+      ignoreUnstable: false,
+      respectLatest: false,
+    },
+    {
       description: ["Custom versioning for mylar3"],
       matchDatasources: ["docker"],
       versioning: "regex:^version-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
