@@ -15,5 +15,4 @@ resources:
   - ./kubectl-mcp
   - ./kubesearch
   - ./talos-mcp
-  - ./umpteenth-mcp
   - ./unifi-mcp

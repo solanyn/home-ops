@@ -19,4 +19,3 @@ resources:
   - ./llmkube/ks.yaml
   - ./opencode/ks.yaml
   - ./toolhive/ks.yaml
-  - ./umpteenth/ks.yaml
