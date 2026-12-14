@@ -135,7 +135,9 @@ spec:
                 # Install the plugins the profiles rely on. Best-effort: a
                 # registry outage must not block startup.
                 for plugin in hermes-session-reset-policy hermes-pushover-deliverables; do
-                  /opt/hermes/bin/hermes plugins install "$plugin" --yes-deps --enable || true
+                  if [ ! -d "/opt/data/plugins/$plugin" ]; then
+                    /opt/hermes/bin/hermes plugins install "$plugin" --yes-deps --enable || true
+                  fi
                 done
 
                 for profile in counsel lore nexus pulse quest tinker; do
@@ -157,12 +159,9 @@ spec:
                         cp -a "$src" "$plugins_dir/$plugin"
                       fi
                     done
-                    for retired in google qqbot weixin hermes-mobile-app-connector conduit_push hermes-node-plugin; do
-                      rm -rf "$plugins_dir/$retired"
-                    done
 
                     /opt/hermes/bin/hermes -p "$profile" config set plugins.enabled '[approval-push, hermes-session-reset-policy, hermes-pushover-deliverables]'
-                    /opt/hermes/bin/hermes -p "$profile" config set _default_plugins_installed '[]' || true
+                    /opt/hermes/bin/hermes -p "$profile" config set plugins.disabled '[google, hermes-mobile-app-connector, qqbot, weixin, conduit_push, hermes-node-plugin]'
                   fi
                 done
 

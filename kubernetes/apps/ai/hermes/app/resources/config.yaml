@@ -163,4 +163,8 @@ plugins:
     - approval-push
     - hermes-session-reset-policy
     - hermes-pushover-deliverables
-  disabled: []
+  disabled:
+    - google
+    - qqbot
+    - weixin
+    - hermes-mobile-app-connector
