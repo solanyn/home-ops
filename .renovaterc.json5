@@ -22,6 +22,16 @@
   customManagers: [
     {
       customType: "regex",
+      description: "Doco-CD bootstrap image in the TrueNAS OpenTofu root",
+      managerFilePatterns: ["/^opentofu/truenas/doco-cd-compose\\.yaml$/"],
+      matchStrings: [
+        "image: ghcr\\.io/kimdre/doco-cd:(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})",
+      ],
+      depNameTemplate: "ghcr.io/kimdre/doco-cd",
+      datasourceTemplate: "docker",
+    },
+    {
+      customType: "regex",
       description: "LiteLLM version in the OpenCode Go user agent",
       managerFilePatterns: ["/^kubernetes/apps/ai/litellm/app/models/.+\\.yaml$/"],
       matchStrings: ["User-Agent: litellm/(?<currentValue>v?\\d+\\.\\d+\\.\\d+)"],
@@ -31,6 +41,14 @@
     },
   ],
   packageRules: [
+    {
+      description: "doco-cd config changes are breaking between minors",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/kimdre/doco-cd"],
+      prBodyNotes: [
+        "**Before deploying:** check the release notes for breaking configuration changes and update `docker/edge/.doco-cd/docker-compose.app.yaml` and the TrueNAS custom app in the same change. v0.134.0 removed `API_SECRET`/`API_SECRET_FILE` in favour of `API_KEYS`/`API_KEYS_FILE`; doco-cd refuses to start while a legacy variable is present. The running instances are bootstrapped from the host (ansible for edge, TrueNAS custom app for the NAS), so a merged bump does not deploy itself: apply it with `docker compose pull && docker compose up -d` in `/opt/doco-cd` and the equivalent TrueNAS app update.",
+      ],
+    },
     {
       description: "Hermes image bumps need a gateway/Matrix smoke check",
       matchDatasources: ["docker"],
