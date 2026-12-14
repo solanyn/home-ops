@@ -18,6 +18,11 @@ configMapGenerator:
   - name: hermes-honcho
     files:
       - ./resources/honcho.json
+  - name: hermes-skills
+    files:
+      - coding-workflow.md=./resources/skills/coding-workflow.md
+      - sdlc-review.md=./resources/skills/sdlc-review.md
+      - itsaplan-board.md=./resources/skills/itsaplan-board.md
   - name: hermes-plugin-approval-push
     files:
       - plugin.yaml=./resources/plugins/approval-push/plugin.yaml

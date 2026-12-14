@@ -16,7 +16,6 @@ moa:
       enabled: false
 toolsets:
   - hermes-cli
-  - kanban
 terminal:
   backend: local
   cwd: /opt/data/workspace
@@ -103,11 +102,6 @@ approvals:
     - "git push --force*"
     - "*curl*|*sh*"
     - "dd if=* of=/dev/*"
-kanban:
-  # Cap concurrent Kanban workers. Every worker runs on kanban-pool, which
-  # routes to OpenRouter — so this is the direct spend ceiling. Left unset,
-  # the dispatcher derives it from host memory and picks 8.
-  max_in_progress: 2
 dashboard:
   public_url: https://hermes.goyangi.io
   oauth:
@@ -156,8 +150,17 @@ matrix:
   auto_thread: true
 gateway:
   multiplex_profiles: true
+mcp_servers:
+  productivity:
+    url: "http://vmcp-mcp-gateway-productivity.ai.svc:4483/mcp"
+session_reset:
+  mode: both
+  idle_minutes: 1440
+  at_hour: 4
 plugins:
   enabled:
     - honcho
     - approval-push
+    - hermes-session-reset-policy
+    - hermes-pushover-deliverables
   disabled: []

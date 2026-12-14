@@ -104,6 +104,20 @@ spec:
                   chown 10000:10000 /opt/data/pending_messages
                   chmod 700 /opt/data/pending_messages
                 fi
+
+                # Seed the Git-managed skills over the PVC copies so the board and
+                # review guidance matches the deployed toolset on every start.
+                seed_dir=/etc/hermes-skills
+                install -d -o 10000 -g 10000 \
+                  /opt/data/skills/itsaplan-board \
+                  /opt/data/skills/software-development/coding-workflow \
+                  /opt/data/skills/devops/sdlc-review
+                install -o 10000 -g 10000 -m 644 "$seed_dir/itsaplan-board.md" \
+                  /opt/data/skills/itsaplan-board/SKILL.md
+                install -o 10000 -g 10000 -m 644 "$seed_dir/coding-workflow.md" \
+                  /opt/data/skills/software-development/coding-workflow/SKILL.md
+                install -o 10000 -g 10000 -m 644 "$seed_dir/sdlc-review.md" \
+                  /opt/data/skills/devops/sdlc-review/SKILL.md
             envFrom:
               - secretRef:
                   name: hermes
@@ -116,17 +130,39 @@ spec:
               - -c
               - |
                 set -eu
+                export HERMES_HOME=/opt/data
+
+                # Install the plugins the profiles rely on. Best-effort: a
+                # registry outage must not block startup.
+                for plugin in hermes-session-reset-policy hermes-pushover-deliverables; do
+                  /opt/hermes/bin/hermes plugins install "$plugin" --yes-deps --enable || true
+                done
+
                 for profile in counsel lore nexus pulse quest tinker; do
                   profile_home="/opt/data/profiles/$profile"
                   if [ -d "$profile_home" ]; then
                     /opt/hermes/bin/hermes -p "$profile" config set model.default frontier-pool
                     /opt/hermes/bin/hermes -p "$profile" config set providers.litellm.default_model frontier-pool
-                    /opt/hermes/bin/hermes -p "$profile" config set toolsets '[hermes-cli,kanban]'
-                    case "$profile" in
-                      tinker|nexus)
-                        /opt/hermes/bin/hermes -p "$profile" config set skills.external_dirs '[/opt/data/skills]'
-                        ;;
-                    esac
+                    /opt/hermes/bin/hermes -p "$profile" config set toolsets '[hermes-cli]'
+                    /opt/hermes/bin/hermes -p "$profile" config set skills.external_dirs '[/opt/data/skills]'
+                    /opt/hermes/bin/hermes -p "$profile" config set mcp_servers.toolhive.url 'http://vmcp-mcp-gateway.ai.svc:4483/mcp'
+                    /opt/hermes/bin/hermes -p "$profile" config set mcp_servers.productivity.url 'http://vmcp-mcp-gateway-productivity.ai.svc:4483/mcp'
+
+                    plugins_dir="$profile_home/plugins"
+                    install -d -o 10000 -g 10000 "$plugins_dir"
+                    for plugin in approval-push hermes-session-reset-policy hermes-pushover-deliverables; do
+                      src="/opt/data/plugins/$plugin"
+                      if [ -d "$src" ]; then
+                        rm -rf "$plugins_dir/$plugin"
+                        cp -a "$src" "$plugins_dir/$plugin"
+                      fi
+                    done
+                    for retired in google qqbot weixin hermes-mobile-app-connector conduit_push hermes-node-plugin; do
+                      rm -rf "$plugins_dir/$retired"
+                    done
+
+                    /opt/hermes/bin/hermes -p "$profile" config set plugins.enabled '[approval-push, hermes-session-reset-policy, hermes-pushover-deliverables]'
+                    /opt/hermes/bin/hermes -p "$profile" config set _default_plugins_installed '[]' || true
                   fi
                 done
 
@@ -289,6 +325,11 @@ spec:
         globalMounts:
           - path: /opt/data/honcho.json
             subPath: honcho.json
+      skills:
+        type: configMap
+        name: "{{ .Release.Name }}-skills"
+        globalMounts:
+          - path: /etc/hermes-skills
       approval-push-plugin:
         type: configMap
         defaultMode: 0555
