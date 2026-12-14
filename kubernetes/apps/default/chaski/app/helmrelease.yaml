@@ -20,6 +20,12 @@ spec:
           name: chaski-secret
     config:
       targets:
+        lidarr:
+          apprise:
+            url: pover://{{ env "PUSHOVER_USER_KEY" }}@{{ env "LIDARR_PUSHOVER_TOKEN" }}
+        prowlarr:
+          apprise:
+            url: pover://{{ env "PUSHOVER_USER_KEY" }}@{{ env "PROWLARR_PUSHOVER_TOKEN" }}
         radarr:
           apprise:
             url: pover://{{ env "PUSHOVER_USER_KEY" }}@{{ env "RADARR_PUSHOVER_TOKEN" }}
@@ -27,6 +33,52 @@ spec:
           apprise:
             url: pover://{{ env "PUSHOVER_USER_KEY" }}@{{ env "SONARR_PUSHOVER_TOKEN" }}
       routes:
+        lidarr-download:
+          target: lidarr
+          title: Album {{ if .payload.isUpgrade }}Upgraded{{ else }}Added{{ end }}
+          message: |-
+            <b>{{ .payload.album.title }}</b>
+            <small>{{ .payload.artist.name }}</small>
+            <small><b>Tracks:</b> {{ if .payload.tracks }}{{ len .payload.tracks }}{{ else }}0{{ end }} · <b>Client:</b> {{ .payload.downloadClient | default "unknown" }}</small>
+          params:
+            format: html
+            priority: low
+            url: "{{ .payload.applicationUrl }}/artist/{{ .payload.artist.mbId }}"
+            url_title: View Artist
+          whenExpr: payload.eventType == "Download"
+        lidarr-test:
+          target: lidarr
+          title: Test Notification
+          message: Howdy this is a test notification
+          params:
+            format: html
+            priority: low
+            url: "{{ .payload.applicationUrl }}"
+            url_title: View Music
+          whenExpr: payload.eventType == "Test"
+        prowlarr-grab:
+          target: prowlarr
+          title: Release Grabbed
+          message: |-
+            <b>{{ .payload.release.releaseTitle }}</b>
+            <small><b>Indexer:</b> {{ .payload.release.indexer | default "unknown" }}</small>
+            <small><b>Client:</b> {{ .payload.downloadClient | default "unknown" }}</small>
+          params:
+            format: html
+            priority: low
+            url: "{{ .payload.applicationUrl }}"
+            url_title: View Prowlarr
+          whenExpr: payload.eventType == "Grab"
+        prowlarr-test:
+          target: prowlarr
+          title: Test Notification
+          message: Howdy this is a test notification
+          params:
+            format: html
+            priority: low
+            url: "{{ .payload.applicationUrl }}"
+            url_title: View Prowlarr
+          whenExpr: payload.eventType == "Test"
         radarr-download:
           target: radarr
           title: Movie {{ if .payload.isUpgrade }}Upgraded{{ else }}Added{{ end }}
