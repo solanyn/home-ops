@@ -18,6 +18,10 @@ configMapGenerator:
   - name: hermes-honcho
     files:
       - ./resources/honcho.json
+  - name: hermes-plugin-approval-push
+    files:
+      - plugin.yaml=./resources/plugins/approval-push/plugin.yaml
+      - __init__.py=./resources/plugins/approval-push/__init__.py
 generatorOptions:
   disableNameSuffixHash: true
   annotations:

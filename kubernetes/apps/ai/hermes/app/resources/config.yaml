@@ -58,8 +58,51 @@ agent:
   api_max_retries: 2
   verify_on_stop: false
 approvals:
-  mode: "off"
-  cron_mode: "approve"
+  mode: smart
+  timeout: 86400
+  cron_mode: deny
+  single_query_mode: deny
+  unattended_mode: deny
+  approvers:
+    - "@andrew:goyangi.io"
+  approvers_only: true
+  approval:
+    transport: builtin
+    transport_fallback: deny
+  deny:
+    - "sudo *"
+    - "docker *"
+    - "podman *"
+    - "kubectl *apply*"
+    - "kubectl *create*"
+    - "kubectl *delete*"
+    - "kubectl *patch*"
+    - "kubectl *exec*"
+    - "kubectl *debug*"
+    - "kubectl *run*"
+    - "kubectl *edit*"
+    - "kubectl *replace*"
+    - "kubectl *scale*"
+    - "kubectl *cordon*"
+    - "kubectl *drain*"
+    - "kubectl *taint*"
+    - "flux *reconcile*"
+    - "flux *suspend*"
+    - "flux *resume*"
+    - "flux *delete*"
+    - "systemctl *"
+    - "launchctl *bootstrap*"
+    - "launchctl *enable*"
+    - "launchctl *kickstart*"
+    - "launchctl *bootout*"
+    - "ssh *"
+    - "scp *"
+    - "rsync *"
+    - "tofu *apply*"
+    - "terraform *apply*"
+    - "git push --force*"
+    - "*curl*|*sh*"
+    - "dd if=* of=/dev/*"
 kanban:
   # Cap concurrent Kanban workers. Every worker runs on kanban-pool, which
   # routes to OpenRouter — so this is the direct spend ceiling. Left unset,
@@ -116,4 +159,5 @@ gateway:
 plugins:
   enabled:
     - honcho
+    - approval-push
   disabled: []

@@ -1,0 +1,33 @@
+name: approval-push
+kind: standalone
+version: 1.0.0
+description: >-
+  Notification-only Pushover alerts for pending Hermes approvals. Sends a minimal push
+  with a Matrix deep link, repeats every two hours while the same request stays pending,
+  and never approves, denies or forwards command text.
+provides_hooks:
+  - pre_approval_request
+  - post_approval_response
+requires_env:
+  - name: PUSHOVER_APP_TOKEN
+    description: "Pushover application API token for the app that should deliver approval alerts"
+    secret: true
+  - name: PUSHOVER_USER_KEY
+    description: "Pushover user/group key that receives the alert"
+    secret: true
+optional_env:
+  - name: HERMES_APPROVAL_PUSH_ENABLED
+    description: "true/false; unset means enabled when both Pushover values are present"
+    default: ""
+  - name: HERMES_APPROVAL_PUSH_API_URL
+    description: "Pushover messages endpoint (override only for testing)"
+    default: "https://api.pushover.net/1/messages.json"
+  - name: HERMES_APPROVAL_PUSH_REMINDER_SECONDS
+    description: "Seconds between reminders for an unanswered request"
+    default: "7200"
+  - name: HERMES_APPROVAL_PUSH_MAX_AGE_SECONDS
+    description: "Stop reminding after this many seconds (matches approvals.timeout)"
+    default: "86400"
+  - name: HERMES_APPROVAL_PUSH_MATRIX_URL_BASE
+    description: "Base URL used to build the Matrix deep link"
+    default: "https://matrix.to/#/"
