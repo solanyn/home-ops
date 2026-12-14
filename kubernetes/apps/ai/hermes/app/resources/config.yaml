@@ -57,7 +57,7 @@ agent:
   api_max_retries: 2
   verify_on_stop: false
 approvals:
-  mode: smart
+  mode: manual
   timeout: 86400
   cron_mode: deny
   single_query_mode: deny
@@ -85,15 +85,24 @@ approvals:
     - "kubectl *cordon*"
     - "kubectl *drain*"
     - "kubectl *taint*"
+    - "kubectl *rollout*"
+    - "kubectl *set*"
+    - "kubectl *label*"
+    - "kubectl *annotate*"
     - "flux *reconcile*"
     - "flux *suspend*"
     - "flux *resume*"
     - "flux *delete*"
+    - "helm *upgrade*"
+    - "helm *uninstall*"
+    - "helm *rollback*"
     - "systemctl *"
     - "launchctl *bootstrap*"
     - "launchctl *enable*"
     - "launchctl *kickstart*"
     - "launchctl *bootout*"
+    - "brew *upgrade*"
+    - "brew *uninstall*"
     - "tofu *apply*"
     - "terraform *apply*"
     - "git push --force*"
