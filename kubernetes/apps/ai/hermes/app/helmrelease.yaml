@@ -335,6 +335,12 @@ spec:
         name: "{{ .Release.Name }}-plugin-approval-push"
         globalMounts:
           - path: /opt/data/plugins/approval-push
+      matrix-flat-cron-plugin:
+        type: configMap
+        defaultMode: 0555
+        name: "{{ .Release.Name }}-plugin-matrix-flat-cron"
+        globalMounts:
+          - path: /opt/data/plugins/matrix-flat-cron
       tmp:
         type: emptyDir
         globalMounts:

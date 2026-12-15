@@ -1,0 +1,9 @@
+name: matrix-flat-cron
+label: Matrix flat cron continuation
+kind: standalone
+version: 1.0.0
+requires_hermes: ">=0.21.0"
+description: >
+  Allows Matrix to use in-channel (flat room) cron continuation when a job targets
+  an explicit room with attach_to_session enabled: the brief is posted flat and
+  seeded into the room's session so a plain room reply carries the context.

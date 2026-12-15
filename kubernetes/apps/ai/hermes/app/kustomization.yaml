@@ -27,6 +27,10 @@ configMapGenerator:
     files:
       - plugin.yaml=./resources/plugins/approval-push/plugin.yaml
       - __init__.py=./resources/plugins/approval-push/__init__.py
+  - name: hermes-plugin-matrix-flat-cron
+    files:
+      - plugin.yaml=./resources/plugins/matrix-flat-cron/plugin.yaml
+      - __init__.py=./resources/plugins/matrix-flat-cron/__init__.py
 generatorOptions:
   disableNameSuffixHash: true
   annotations:

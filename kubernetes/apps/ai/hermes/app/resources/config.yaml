@@ -154,6 +154,7 @@ platforms:
 matrix:
   session_scope: room
   auto_thread: false
+  cron_continuable_surface: in_channel
 gateway:
   multiplex_profiles: true
 mcp_servers:
@@ -167,6 +168,7 @@ plugins:
   enabled:
     - honcho
     - approval-push
+    - matrix-flat-cron
     - hermes-session-reset-policy
     - hermes-pushover-deliverables
   disabled:
