@@ -167,7 +167,6 @@ session_reset:
 plugins:
   enabled:
     - honcho
-    - approval-push
     - matrix-flat-cron
     - hermes-session-reset-policy
     - hermes-pushover-deliverables

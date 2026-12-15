@@ -23,10 +23,6 @@ configMapGenerator:
       - coding-workflow.md=./resources/skills/coding-workflow.md
       - sdlc-review.md=./resources/skills/sdlc-review.md
       - itsaplan-board.md=./resources/skills/itsaplan-board.md
-  - name: hermes-plugin-approval-push
-    files:
-      - plugin.yaml=./resources/plugins/approval-push/plugin.yaml
-      - __init__.py=./resources/plugins/approval-push/__init__.py
   - name: hermes-plugin-matrix-flat-cron
     files:
       - plugin.yaml=./resources/plugins/matrix-flat-cron/plugin.yaml

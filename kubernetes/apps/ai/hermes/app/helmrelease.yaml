@@ -152,7 +152,7 @@ spec:
 
                     plugins_dir="$profile_home/plugins"
                     install -d -o 10000 -g 10000 "$plugins_dir"
-                    for plugin in approval-push hermes-session-reset-policy hermes-pushover-deliverables; do
+                    for plugin in hermes-session-reset-policy hermes-pushover-deliverables; do
                       src="/opt/data/plugins/$plugin"
                       if [ -d "$src" ]; then
                         rm -rf "$plugins_dir/$plugin"
@@ -160,7 +160,7 @@ spec:
                       fi
                     done
 
-                    /opt/hermes/bin/hermes -p "$profile" config set plugins.enabled '[approval-push, hermes-session-reset-policy, hermes-pushover-deliverables]'
+                    /opt/hermes/bin/hermes -p "$profile" config set plugins.enabled '[hermes-session-reset-policy, hermes-pushover-deliverables]'
                     /opt/hermes/bin/hermes -p "$profile" config set plugins.disabled '[google, hermes-mobile-app-connector, qqbot, weixin, conduit_push, hermes-node-plugin]'
                   fi
                 done
@@ -329,12 +329,6 @@ spec:
         name: "{{ .Release.Name }}-skills"
         globalMounts:
           - path: /etc/hermes-skills
-      approval-push-plugin:
-        type: configMap
-        defaultMode: 0555
-        name: "{{ .Release.Name }}-plugin-approval-push"
-        globalMounts:
-          - path: /opt/data/plugins/approval-push
       matrix-flat-cron-plugin:
         type: configMap
         defaultMode: 0555
