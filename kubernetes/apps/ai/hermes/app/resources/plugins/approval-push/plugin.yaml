@@ -1,27 +1,21 @@
 name: approval-push
 kind: standalone
-version: 1.0.0
+version: 2.0.0
 description: >-
-  Notification-only Pushover alerts for pending Hermes approvals. Sends a minimal push
-  with a Matrix deep link, repeats every two hours while the same request stays pending,
-  and never approves, denies or forwards command text.
+  Notification-only Matrix alerts for pending Hermes approvals. Posts a short message
+  with a Matrix deep link to the configured Matrix DM room (default: the hawow DM),
+  repeats every two hours while the same request stays pending, and never approves,
+  denies or forwards command text.
 provides_hooks:
   - pre_approval_request
   - post_approval_response
-requires_env:
-  - name: PUSHOVER_APP_TOKEN
-    description: "Pushover application API token for the app that should deliver approval alerts"
-    secret: true
-  - name: PUSHOVER_USER_KEY
-    description: "Pushover user/group key that receives the alert"
-    secret: true
 optional_env:
   - name: HERMES_APPROVAL_PUSH_ENABLED
-    description: "true/false; unset means enabled when both Pushover values are present"
+    description: "true/false; unset means enabled when Matrix homeserver and token are present"
     default: ""
-  - name: HERMES_APPROVAL_PUSH_API_URL
-    description: "Pushover messages endpoint (override only for testing)"
-    default: "https://api.pushover.net/1/messages.json"
+  - name: HERMES_APPROVAL_PUSH_MATRIX_ROOM
+    description: "Matrix room ID that receives approval notifications"
+    default: "!eC2lcl5lSiSUeUq6nDtHFV3d9krgaaTMDwsu-mjpFq4"
   - name: HERMES_APPROVAL_PUSH_REMINDER_SECONDS
     description: "Seconds between reminders for an unanswered request"
     default: "7200"

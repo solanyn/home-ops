@@ -1,10 +1,13 @@
-"""Notification-only Pushover alerts for pending Hermes approvals.
+"""Notification-only Matrix alerts for pending Hermes approvals.
 
 Design contract:
 * This plugin only *notifies*. It never approves, denies, retries or mutates an
   approval; the Matrix reply remains the sole authorization path.
 * Alerts never contain the command, arguments, tool payloads or credentials.
-  They carry a short request tag and a Matrix deep link only.
+  They carry a short generic message and a Matrix deep link only.
+* Notifications are sent as a normal message in the configured Matrix room
+  (the hawow DM by default) via the homeserver client API, so the Matrix
+  client raises its normal push notification.
 * One reminder sequence per pending request, repeating every
   ``HERMES_APPROVAL_PUSH_REMINDER_SECONDS`` and stopping on approval/denial,
   expiry (``HERMES_APPROVAL_PUSH_MAX_AGE_SECONDS``) or process shutdown.
@@ -24,15 +27,16 @@ import threading
 import time
 import urllib.parse
 import urllib.request
+import uuid
 from pathlib import Path
 from typing import Any
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_API_URL = "https://api.pushover.net/1/messages.json"
 DEFAULT_REMINDER_SECONDS = 7200
 DEFAULT_MAX_AGE_SECONDS = 86400
 DEFAULT_MATRIX_URL_BASE = "https://matrix.to/#/"
+DEFAULT_MATRIX_ROOM = "!eC2lcl5lSiSUeUq6nDtHFV3d9krgaaTMDwsu-mjpFq4"
 MATRIX_PLATFORM = "matrix"
 
 _state_lock = threading.Lock()
@@ -54,18 +58,20 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
-def _credentials() -> tuple[str, str]:
-    return _env("PUSHOVER_APP_TOKEN"), _env("PUSHOVER_USER_KEY")
+def _matrix_config() -> tuple[str, str, str]:
+    return (
+        _env("MATRIX_HOMESERVER").rstrip("/"),
+        _env("MATRIX_ACCESS_TOKEN"),
+        _env("HERMES_APPROVAL_PUSH_MATRIX_ROOM", DEFAULT_MATRIX_ROOM),
+    )
 
 
 def _enabled() -> bool:
     raw = _env("HERMES_APPROVAL_PUSH_ENABLED").lower()
-    app_token, user_key = _credentials()
     if raw in {"false", "0", "no", "off"}:
         return False
-    if raw in {"true", "1", "yes", "on"}:
-        return bool(app_token and user_key)
-    return bool(app_token and user_key)
+    homeserver, access_token, room = _matrix_config()
+    return bool(homeserver and access_token and room)
 
 
 def _matrix_link(session_key: str) -> str:
@@ -137,25 +143,28 @@ def _enqueue(payload: dict[str, Any]) -> None:
 
 
 def _post(payload: dict[str, Any]) -> bool:
-    app_token, user_key = _credentials()
-    if not app_token or not user_key:
-        logger.warning("approval-push: Pushover credentials missing, alert not sent")
+    homeserver, access_token, room = _matrix_config()
+    if not homeserver or not access_token or not room:
+        logger.warning("approval-push: Matrix notification config missing, alert not sent")
         return False
-    body = {
-        "token": app_token,
-        "user": user_key,
-        "title": payload["title"],
-        "message": payload["message"],
-        "priority": "0",
-    }
+    parts = [str(payload.get("title") or "").strip(), str(payload.get("message") or "").strip()]
     if payload.get("url"):
-        body["url"] = payload["url"]
-        body["url_title"] = "Open in Matrix"
+        parts.append(str(payload["url"]).strip())
+    body = "\n\n".join(part for part in parts if part)
+    if not body:
+        return False
+    endpoint = (
+        f"{homeserver}/_matrix/client/v3/rooms/"
+        f"{urllib.parse.quote(room, safe='')}/send/m.room.message/{uuid.uuid4().hex}"
+    )
     request = urllib.request.Request(
-        _env("HERMES_APPROVAL_PUSH_API_URL", DEFAULT_API_URL),
-        data=urllib.parse.urlencode(body).encode("utf-8"),
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-        method="POST",
+        endpoint,
+        data=json.dumps({"msgtype": "m.text", "body": body}).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json",
+        },
+        method="PUT",
     )
     try:
         with urllib.request.urlopen(request, timeout=10) as response:
