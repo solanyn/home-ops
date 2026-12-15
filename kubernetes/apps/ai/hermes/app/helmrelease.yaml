@@ -84,6 +84,11 @@ spec:
                     find "$d" -type f -exec chmod 600 {} + 2>/dev/null || true
                   fi
                 done
+                # The OpenBao AppRole bootstrap file is rejected by bao_secrets unless it is owned by the Hermes user with mode 600; fsGroup broadens it to 0660 on every PVC mount, breaking the hourly Kanban reminders, Migadu mail digest and VPS check until it is tightened again.
+                if [ -f /opt/data/home/.config/hermes-pod/approle.env ]; then
+                  chown 10000:10000 /opt/data/home/.config/hermes-pod/approle.env
+                  chmod 600 /opt/data/home/.config/hermes-pod/approle.env
+                fi
                 # /tmp and /run are emptyDir volumes, so the image's baked-in /tmp/hermes-runtime is shadowed by the fresh mount; recreate it for op's daemon, which needs a writable XDG_RUNTIME_DIR.
                 mkdir -p /tmp/hermes-runtime
                 chown 10000:10000 /tmp/hermes-runtime
