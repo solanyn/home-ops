@@ -46,6 +46,12 @@ ESO_POLICY = "eso-read"
 ESO_ROLE = "goyangi-eso"
 ESO_TTL = "1h"
 
+HERMES_SUBJECT = "system:serviceaccount:ai:hermes"
+HERMES_AUDIENCE = "openbao"
+HERMES_POLICY = "hermes-pod"
+HERMES_ROLE = "goyangi-hermes"
+HERMES_TTL = "1h"
+
 # Read everything, write only under generated/ (where PushSecret writes).
 ESO_POLICY_HCL = f"""# External Secrets Operator: read the KV mount, write only under generated/
 path "{KV_MOUNT}/data/*"     {{ capabilities = ["read", "list"] }}
@@ -183,6 +189,21 @@ def check(bao: Bao, pems: list[str], replace: bool = False) -> bool:
             print(f"  drift: token_policies={role.get('token_policies')!r}")
             ok = False
 
+    hermes_role = (bao.read(f"auth/jwt/role/{HERMES_ROLE}") or {}).get("data", {})
+    if not hermes_role:
+        print(f"  drift: jwt role '{HERMES_ROLE}' missing")
+        ok = False
+    else:
+        if hermes_role.get("bound_subject") != HERMES_SUBJECT:
+            print(f"  drift: {HERMES_ROLE} bound_subject={hermes_role.get('bound_subject')!r}")
+            ok = False
+        if hermes_role.get("bound_audiences") != [HERMES_AUDIENCE]:
+            print(f"  drift: {HERMES_ROLE} bound_audiences={hermes_role.get('bound_audiences')!r}")
+            ok = False
+        if hermes_role.get("token_policies") != [HERMES_POLICY]:
+            print(f"  drift: {HERMES_ROLE} token_policies={hermes_role.get('token_policies')!r}")
+            ok = False
+
     cfg = (bao.read("auth/jwt/config") or {}).get("data", {})
     configured = cfg.get("jwt_validation_pubkeys") or []
     if not configured:
@@ -247,6 +268,17 @@ def apply(bao: Bao, pems: list[str], replace: bool = False) -> None:
     })
     print(f"jwt role '{ESO_ROLE}' written "
           f"(sub={ESO_SUBJECT}, aud={ESO_AUDIENCE}, ttl={ESO_TTL})")
+
+    bao.write(f"auth/jwt/role/{HERMES_ROLE}", {
+        "role_type": "jwt",
+        "bound_audiences": [HERMES_AUDIENCE],
+        "bound_subject": HERMES_SUBJECT,
+        "user_claim": "sub",
+        "token_policies": [HERMES_POLICY],
+        "token_ttl": HERMES_TTL,
+    })
+    print(f"jwt role '{HERMES_ROLE}' written "
+          f"(sub={HERMES_SUBJECT}, aud={HERMES_AUDIENCE}, ttl={HERMES_TTL})")
 
 
 def mount_version(bao: Bao) -> int:
