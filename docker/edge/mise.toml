@@ -41,7 +41,7 @@ echo "Watch with: mise run //docker/edge:openbao-status"
 '''
 
 [tasks.openbao-bootstrap]
-description = "Apply the ESO wiring (KV mount, eso-read policy, JWT role) to OpenBao; idempotent"
+description = "Apply OpenBao ESO and Hermes JWT wiring and retire the legacy Hermes AppRole; idempotent"
 run = "python3 06-openbao/bootstrap.py"
 
 [tasks.openbao-backup-provision]
