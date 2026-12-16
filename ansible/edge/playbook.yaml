@@ -155,26 +155,78 @@
         group: "10001"
         mode: "0755"
 
-    - name: Harden SSH password authentication
-      ansible.builtin.lineinfile:
-        path: /etc/ssh/sshd_config
-        regexp: "^PasswordAuthentication"
-        line: "PasswordAuthentication no"
-      notify: Restart ssh
+    - name: Ensure SSH drop-in directory exists
+      ansible.builtin.file:
+        path: /etc/ssh/sshd_config.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      tags: [ssh]
 
-    - name: Move SSH to non-standard port
-      ansible.builtin.lineinfile:
-        path: /etc/ssh/sshd_config
-        regexp: "^Port"
-        line: "Port 22222"
-      notify: Restart ssh
+    - name: Harden SSH configuration
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/00-edge-hardening.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          # Managed by Ansible. Read before cloud-init SSH drop-ins.
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          PermitRootLogin no
+          AllowUsers ubuntu
+          AuthenticationMethods publickey
+          PubkeyAuthentication yes
+          X11Forwarding no
+          AllowAgentForwarding no
+      notify: Validate and reload SSH
+      tags: [ssh]
+
+    - name: Apply SSH configuration before verification
+      ansible.builtin.meta: flush_handlers
+      tags: [ssh]
+
+    - name: Check effective SSH hardening
+      ansible.builtin.command: sshd -T
+      register: sshd_effective
+      changed_when: false
+      check_mode: false
+      when: not ansible_check_mode
+      tags: [ssh]
+
+    - name: Assert effective SSH hardening
+      ansible.builtin.assert:
+        that:
+          - "'passwordauthentication no' in sshd_effective.stdout_lines"
+          - "'kbdinteractiveauthentication no' in sshd_effective.stdout_lines"
+          - "'permitrootlogin no' in sshd_effective.stdout_lines"
+          - "'allowusers ubuntu' in sshd_effective.stdout_lines"
+          - "'authenticationmethods publickey' in sshd_effective.stdout_lines"
+          - "'pubkeyauthentication yes' in sshd_effective.stdout_lines"
+          - "'x11forwarding no' in sshd_effective.stdout_lines"
+          - "'allowagentforwarding no' in sshd_effective.stdout_lines"
+      when: not ansible_check_mode
+      tags: [ssh]
+
+    - name: Read root password status
+      ansible.builtin.command: passwd -S root
+      register: root_password_status
+      changed_when: false
+      check_mode: false
+      tags: [ssh]
 
     - name: Lock root password
       ansible.builtin.command: passwd -l root
-      changed_when: false
+      when: root_password_status.stdout.split()[1] != 'L'
+      tags: [ssh]
 
   handlers:
-    - name: Restart ssh
-      ansible.builtin.service:
-        name: ssh
-        state: restarted
+    - name: Validate and reload SSH
+      ansible.builtin.shell: |
+        set -eu
+        sshd -t
+        systemctl reload ssh
+      args:
+        executable: /bin/bash
+      tags: [ssh]
