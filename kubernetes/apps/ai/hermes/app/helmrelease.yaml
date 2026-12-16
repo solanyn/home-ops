@@ -343,3 +343,13 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /run
+      openbao-token:
+        type: projected
+        defaultMode: 0440
+        sources:
+          - serviceAccountToken:
+              audience: openbao
+              expirationSeconds: 3600
+              path: token
+        globalMounts:
+          - path: /var/run/secrets/openbao
