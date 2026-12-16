@@ -51,6 +51,12 @@ doco-cd polls this repo every hour and applies `docker/edge/01-04` stacks: crowd
 - `https://edge-doco-cd.goyangi.io` — doco-cd UI
 - `https://edge-gatus.goyangi.io` — status page
 
+The SSH hardening tasks are idempotent and can be reconciled without touching the Doco-CD stack:
+
+```bash
+ansible-playbook -i ansible/edge/hosts.ini ansible/edge/playbook.yaml --tags ssh
+```
+
 ## Teardown
 
 - Terminate the VPS in OVH console (Services → VPS → terminate) for prorated refund
