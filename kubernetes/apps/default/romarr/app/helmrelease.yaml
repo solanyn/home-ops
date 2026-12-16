@@ -46,6 +46,9 @@ spec:
                   secretKeyRef:
                     name: romarr-oidc
                     key: client_secret
+              # v1.30.1 requires verified OIDC ID tokens (asymmetric verifier
+              # ships in the standard amd64 image).
+              ROMARR_OIDC_VERIFY_SIGNATURE: "true"
             probes:
               liveness: &probes
                 enabled: true
