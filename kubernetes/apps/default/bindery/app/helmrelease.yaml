@@ -33,6 +33,15 @@ spec:
               BINDERY_TELEMETRY_DISABLED: "true"
               BINDERY_PUID: "1000"
               BINDERY_PGID: "1000"
+              # Native OIDC sign-in via Pocket ID (client secret is provisioned
+              # by the Pocket ID operator into bindery-oidc).
+              BINDERY_OIDC_REDIRECT_BASE_URL: https://bindery.goyangi.io
+              BINDERY_OIDC_POCKETID_ISSUER: https://id.goyangi.io
+              BINDERY_OIDC_POCKETID_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: bindery-oidc
+                    key: client_secret
             probes:
               liveness: &probes
                 enabled: true
