@@ -1,0 +1,195 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: grimmory
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: grimmory
+  interval: 10m
+  values:
+    controllers:
+      grimmory:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        initContainers:
+          init-permissions:
+            image:
+              repository: docker.io/library/busybox
+              tag: 1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+            command: ["/bin/sh", "-c"]
+            args:
+              - mkdir -p /data/app /data/mysql && chown 1000:1000 /data/app /data/mysql
+            securityContext:
+              runAsUser: 0
+              runAsGroup: 0
+              runAsNonRoot: false
+              allowPrivilegeEscalation: false
+              capabilities: { drop: ["ALL"] }
+              readOnlyRootFilesystem: true
+          mariadb:
+            image:
+              repository: docker.io/library/mariadb
+              tag: 11.4.8@sha256:bc474f00629f0123c10f9e1bca193a45d18af15a274cf0656acda64f1086c3b6
+            env:
+              MARIADB_DATABASE: grimmory
+              MARIADB_USER: grimmory
+              MARIADB_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: grimmory-secret
+                    key: DATABASE_PASSWORD
+              MARIADB_ROOT_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: grimmory-secret
+                    key: MARIADB_ROOT_PASSWORD
+              TZ: Australia/Sydney
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - sh
+                      - -c
+                      - mariadb-admin ping --silent -h 127.0.0.1 -uroot -p"$MARIADB_ROOT_PASSWORD"
+                  periodSeconds: 5
+                  timeoutSeconds: 3
+                  failureThreshold: 30
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - sh
+                      - -c
+                      - mariadb-admin ping --silent -h 127.0.0.1 -uroot -p"$MARIADB_ROOT_PASSWORD"
+                  periodSeconds: 30
+                  timeoutSeconds: 3
+                  failureThreshold: 5
+            restartPolicy: Always
+            resources:
+              requests:
+                cpu: 50m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities: { drop: ["ALL"] }
+              readOnlyRootFilesystem: true
+        containers:
+          app:
+            image:
+              repository: ghcr.io/grimmory-tools/grimmory
+              tag: v3.6.0@sha256:d410bb532922f0487af68e3d8f120906411d746d4b6b8e0b7e7811783f286f77
+            command: ["java"]
+            args:
+              - "--enable-native-access=ALL-UNNAMED"
+              - "--enable-preview"
+              - "-jar"
+              - "/app/app.jar"
+            env:
+              TZ: Australia/Sydney
+              DATABASE_URL: "jdbc:mariadb://localhost:3306/grimmory?createDatabaseIfNotExist=true&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true"
+              DATABASE_USERNAME: grimmory
+              DATABASE_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: grimmory-secret
+                    key: DATABASE_PASSWORD
+              FORCE_DISABLE_OIDC: "false"
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/healthcheck
+                    port: &port 6060
+                  initialDelaySeconds: 30
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *probes
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/healthcheck
+                    port: *port
+                  periodSeconds: 5
+                  timeoutSeconds: 5
+                  failureThreshold: 30
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 2Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities: { drop: ["ALL"] }
+              readOnlyRootFilesystem: true
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+    service:
+      app:
+        controller: grimmory
+        ports:
+          http:
+            port: *port
+    persistence:
+      data:
+        existingClaim: "{{ .Release.Name }}"
+        advancedMounts:
+          grimmory:
+            init-permissions:
+              - path: /data
+            app:
+              - path: /app/data
+                subPath: app
+            mariadb:
+              - path: /var/lib/mysql
+                subPath: mysql
+      books:
+        type: nfs
+        server: nas.internal
+        path: /mnt/world/media/library/books
+        advancedMounts:
+          grimmory:
+            app:
+              - path: /books
+      bookdrop:
+        type: emptyDir
+        advancedMounts:
+          grimmory:
+            app:
+              - path: /bookdrop
+      mysqld:
+        type: emptyDir
+        sizeLimit: 16Mi
+        advancedMounts:
+          grimmory:
+            mariadb:
+              - path: /run/mysqld
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          grimmory:
+            app:
+              - path: /tmp
+            mariadb:
+              - path: /tmp
