@@ -90,9 +90,7 @@ nothing calls back to the API server, and there is no long-lived credential to
 rotate.
 
 `bootstrap.py` owns that config — KV v2 mount, read-only `eso-read` policy, and
-the `goyangi-eso` and `goyangi-hermes` JWT roles. It also deletes the legacy
-`hermes-pod` AppRole that the Hermes pod used before switching to its
-ServiceAccount token. Apply it from the Mac mini:
+the `goyangi-eso` and `goyangi-hermes` JWT roles. Apply it from the Mac mini:
 
 ```
 mise run //docker/edge:openbao-bootstrap

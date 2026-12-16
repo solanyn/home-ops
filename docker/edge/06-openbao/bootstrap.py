@@ -3,7 +3,6 @@
 
 Creates the KV v2 mount, the read-only ESO policy, and JWT auth roles that let
 ESO and the Hermes pod authenticate with projected service-account tokens.
-It also removes the legacy Hermes AppRole once the pod uses its token.
 
 Why JWT and not Kubernetes auth: OpenBao runs on the VPS and cannot reach the
 cluster API server, so it cannot perform a TokenReview. Instead it validates
@@ -52,9 +51,6 @@ HERMES_AUDIENCE = "openbao"
 HERMES_POLICY = "hermes-pod"
 HERMES_ROLE = "goyangi-hermes"
 HERMES_TTL = "1h"
-# The pod used this AppRole before it authenticated with its ServiceAccount
-# token. Keep the removal here so the bootstrap converges existing deployments.
-LEGACY_HERMES_APPROLE = "hermes-pod"
 
 # Read everything, write only under generated/ (where PushSecret writes).
 ESO_POLICY_HCL = f"""# External Secrets Operator: read the KV mount, write only under generated/
@@ -98,9 +94,6 @@ class Bao:
 
     def write(self, path: str, data: dict):
         return self._req("PUT", path, data)
-
-    def delete(self, path: str):
-        return self._req("DELETE", path)
 
     def has_mount(self, name: str) -> bool:
         mounts = (self.read("sys/mounts") or {}).get("data", {})
@@ -211,10 +204,6 @@ def check(bao: Bao, pems: list[str], replace: bool = False) -> bool:
             print(f"  drift: {HERMES_ROLE} token_policies={hermes_role.get('token_policies')!r}")
             ok = False
 
-    if bao.read(f"auth/approle/role/{LEGACY_HERMES_APPROLE}"):
-        print(f"  drift: legacy approle role '{LEGACY_HERMES_APPROLE}' present")
-        ok = False
-
     cfg = (bao.read("auth/jwt/config") or {}).get("data", {})
     configured = cfg.get("jwt_validation_pubkeys") or []
     if not configured:
@@ -290,10 +279,6 @@ def apply(bao: Bao, pems: list[str], replace: bool = False) -> None:
     })
     print(f"jwt role '{HERMES_ROLE}' written "
           f"(sub={HERMES_SUBJECT}, aud={HERMES_AUDIENCE}, ttl={HERMES_TTL})")
-
-    if bao.read(f"auth/approle/role/{LEGACY_HERMES_APPROLE}"):
-        bao.delete(f"auth/approle/role/{LEGACY_HERMES_APPROLE}")
-        print(f"legacy approle role '{LEGACY_HERMES_APPROLE}' removed")
 
 
 def mount_version(bao: Bao) -> int:
