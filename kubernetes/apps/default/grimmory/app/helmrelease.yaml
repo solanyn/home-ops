@@ -27,7 +27,9 @@ spec:
               runAsGroup: 0
               runAsNonRoot: false
               allowPrivilegeEscalation: false
-              capabilities: { drop: ["ALL"] }
+              capabilities:
+                add: ["CHOWN"]
+                drop: ["ALL"]
               readOnlyRootFilesystem: true
           mariadb:
             image:
