@@ -57,7 +57,7 @@ agent:
   api_max_retries: 2
   verify_on_stop: false
 approvals:
-  mode: manual
+  mode: "off"
   timeout: 86400
   cron_mode: deny
   single_query_mode: deny
