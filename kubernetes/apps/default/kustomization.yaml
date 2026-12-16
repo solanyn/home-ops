@@ -16,7 +16,6 @@ resources:
   - ./brrpolice/ks.yaml
   - ./bazarr/ks.yaml
   - ./bindery/ks.yaml
-  - ./bookorbit/ks.yaml
   - ./chaski/ks.yaml
   - ./couchdb/ks.yaml
   - ./rustical/ks.yaml
