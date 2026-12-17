@@ -18,5 +18,5 @@ spec:
         - name: hermes-webhook
           port: 8645
     - backendRefs:
-        - name: hermes-dashboard
-          port: 8642
+        - name: hermes-webapp
+          port: 9120
