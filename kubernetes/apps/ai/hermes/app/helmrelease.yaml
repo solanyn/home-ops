@@ -134,7 +134,7 @@ spec:
 
                 # Install the plugins the profiles rely on. Best-effort: a
                 # registry outage must not block startup.
-                for plugin in hermes-session-reset-policy hermes-pushover-deliverables; do
+                for plugin in hermes-mobile-app-connector hermes-session-reset-policy hermes-pushover-deliverables; do
                   if [ ! -d "/opt/data/plugins/$plugin" ]; then
                     /opt/hermes/bin/hermes plugins install "$plugin" --yes-deps --enable || true
                   fi
@@ -152,7 +152,7 @@ spec:
 
                     plugins_dir="$profile_home/plugins"
                     install -d -o 10000 -g 10000 "$plugins_dir"
-                    for plugin in hermes-session-reset-policy hermes-pushover-deliverables; do
+                    for plugin in hermes-mobile-app-connector hermes-session-reset-policy hermes-pushover-deliverables; do
                       src="/opt/data/plugins/$plugin"
                       if [ -d "$src" ]; then
                         rm -rf "$plugins_dir/$plugin"
@@ -160,8 +160,8 @@ spec:
                       fi
                     done
 
-                    /opt/hermes/bin/hermes -p "$profile" config set plugins.enabled '[hermes-session-reset-policy, hermes-pushover-deliverables]'
-                    /opt/hermes/bin/hermes -p "$profile" config set plugins.disabled '[google, hermes-mobile-app-connector, qqbot, weixin, conduit_push, hermes-node-plugin]'
+                    /opt/hermes/bin/hermes -p "$profile" config set plugins.enabled '[hermes-mobile-app-connector, hermes-session-reset-policy, hermes-pushover-deliverables]'
+                    /opt/hermes/bin/hermes -p "$profile" config set plugins.disabled '[google, qqbot, weixin, conduit_push, hermes-node-plugin]'
                   fi
                 done
 
@@ -207,6 +207,9 @@ spec:
                 protocol: TCP
               - name: webhook
                 containerPort: 8645
+                protocol: TCP
+              - name: webapp
+                containerPort: 9120
                 protocol: TCP
             envFrom:
               - secretRef:
@@ -294,6 +297,11 @@ spec:
         ports:
           dashboard:
             port: 8642
+      webapp:
+        controller: hermes
+        ports:
+          webapp:
+            port: 9120
       webhook:
         controller: hermes
         ports:
