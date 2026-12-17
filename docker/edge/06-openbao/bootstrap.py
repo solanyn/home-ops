@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Configure OpenBao for External Secrets Operator (idempotent, re-runnable).
+"""Configure OpenBao for External Secrets Operator and Hermes (idempotent).
 
-Creates the KV v2 mount, the read-only ESO policy, and a JWT auth role that
-lets ESO authenticate with a projected service-account token.
+Creates the KV v2 mount, the read-only ESO policy, and JWT auth roles that let
+ESO and the Hermes pod authenticate with projected service-account tokens.
 
 Why JWT and not Kubernetes auth: OpenBao runs on the VPS and cannot reach the
 cluster API server, so it cannot perform a TokenReview. Instead it validates
