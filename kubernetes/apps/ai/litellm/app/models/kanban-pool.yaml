@@ -7,7 +7,7 @@ spec:
   modelName: kanban-pool
   proxyRef: litellm
   params:
-    model: openai/deepseek-v4.1-flash
+    model: openai/deepseek-v4.1-flash-1214
     apiBase: https://opencode.ai/inference/go/openai/v1
     apiKeyRef:
       name: litellm
