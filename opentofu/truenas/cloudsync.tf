@@ -20,9 +20,10 @@ locals {
   # Bucket directories behind the versitygw POSIX backend. Keeping these
   # derived from the compose VGW_BACKEND_ARGS mount avoids inventing a second
   # path, and keeps both tasks visibly relative to the same root.
-  versitygw_data_root = "/mnt/world/versitygw/data"
-  kopiur_repo_path    = "${local.versitygw_data_root}/kopiur"
-  cnpg_backup_path    = "${local.versitygw_data_root}/cloudnative-pg"
+  versitygw_data_root  = "/mnt/world/versitygw/data"
+  kopiur_repo_path     = "${local.versitygw_data_root}/kopiur"
+  cnpg_backup_path     = "${local.versitygw_data_root}/cloudnative-pg"
+  hermes_sessions_path = "${local.versitygw_data_root}/hermes-sessions"
 }
 
 # Adopt the pre-existing UI-created credential rather than recreating it, so
@@ -102,6 +103,33 @@ resource "truenas_cloudsync_task" "cnpg_b2" {
   }
   b2 {
     bucket = "goyangi-cnpg"
+    folder = ""
+  }
+
+  transfers = 4
+  enabled   = true
+
+  exclude = [".sgwtmp/**", ".vgwlocks/**", ".DS_Store"]
+}
+
+# Hermes session archives: redacted gzipped JSONL written by a weekly Hermes job.
+# The producer is itself bounded (sessions are pruned once archived), so `sync`
+# keeps B2 at roughly the size of the current archive set rather than growing.
+resource "truenas_cloudsync_task" "hermes_sessions_b2" {
+  description   = "Hermes session archives off-site copy to Backblaze B2"
+  path          = local.hermes_sessions_path
+  credentials   = truenas_cloudsync_credentials.b2.id
+  direction     = "push"
+  transfer_mode = "sync"
+
+  # Stagger two hours after the CNPG task; the Hermes archive job itself runs
+  # Sunday 04:00 Australia/Sydney, well before this.
+  schedule {
+    minute = "30"
+    hour   = "7"
+  }
+  b2 {
+    bucket = "goyangi-hermes-sessions"
     folder = ""
   }
 
