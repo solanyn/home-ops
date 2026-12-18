@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: sportarr/sportarr
-              tag: 4.1.14.1124@sha256:e73f19029a806d71777a9274f08ce21675ab0b7c82323cd89350b9c366149ebd
+              tag: 4.1.15.1125@sha256:d02b617b77e18972eb09980d7c3ad17994d9172b637773ac961bdb01398d8bc5
             env:
               AuthenticationMethod: none
               AuthenticationRequired: enabled
