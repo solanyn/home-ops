@@ -122,7 +122,7 @@ spec:
           app:
             image:
               repository: ghcr.io/winters27/octo-sonic
-              tag: 2026.12.14@sha256:e47c2e24e93ad3ec21685a760493a910e3268a981305c03d63a47b2ddbed0010
+              tag: 2026.12.18@sha256:210eb3e3a5091dd02f79f4728d12e09a4d4c9763c96998ba0e94496090726777
             env:
               MUSIC_ROOT: /media/music
               ANALYSE_CONCURRENCY: "1"
