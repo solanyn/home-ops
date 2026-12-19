@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: ghcr.io/winters27/octo
-              tag: 2026.12.14@sha256:bc821e6728d9a0f6a361b4e885e568e80d144ff0bff8942b1bddde719be8695c
+              tag: 2026.12.18@sha256:50248ce9a5d060d58efc469ac49766f92b07a4a27da62273915b3a4d321f50ed
             env:
               ASPNETCORE_ENVIRONMENT: Production
               TZ: Australia/Sydney
