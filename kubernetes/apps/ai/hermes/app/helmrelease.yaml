@@ -124,7 +124,7 @@ spec:
           sync-profiles:
             image: &image
               repository: nousresearch/hermes-agent
-              tag: v1.0.5@sha256:26b503759c276c8cfee55026e47d3153226f9c82ee6d5eec9c6be4ec4e79588a
+              tag: v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0
             command:
               - /bin/sh
               - -c
