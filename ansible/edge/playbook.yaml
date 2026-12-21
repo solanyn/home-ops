@@ -155,6 +155,14 @@
         group: "10001"
         mode: "0755"
 
+    - name: Create netbird data directory
+      ansible.builtin.file:
+        path: /opt/netbird/data
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
     - name: Ensure SSH drop-in directory exists
       ansible.builtin.file:
         path: /etc/ssh/sshd_config.d

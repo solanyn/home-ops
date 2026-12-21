@@ -15,17 +15,14 @@ component is removed by this stack.
 
 ## Required host preparation
 
-The SQLite store and generated keys live on the host:
-
-```
-sudo install -d /opt/netbird/data
-```
-
-The image declares no `User`, so the process runs as **root** and creates its own
-files; no ownership juggling is needed. Running it as a non-root uid would be
-better, but that has to be tested against a live start (the server writes its
-store and generated keys under the data dir) rather than assumed, so it is left
-as a follow-up instead of guessed at here. `no-new-privileges` is already set.
+`/opt/netbird/data` is declared in `ansible/edge/playbook.yaml` alongside the
+other edge data directories, so it is created by the playbook rather than by a
+manual step. The image declares no `User`, so the process runs as **root** and
+creates its own files there; no ownership juggling is needed. Running it as a
+non-root uid would be better, but that has to be tested against a live start
+(the server writes its store and generated keys under the data dir) rather than
+assumed, so it is left as a follow-up instead of guessed at here.
+`no-new-privileges` is already set.
 
 ## Secrets
 
