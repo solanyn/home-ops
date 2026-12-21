@@ -26,17 +26,26 @@ assumed, so it is left as a follow-up instead of guessed at here.
 
 ## Secrets
 
-Three values must exist in 1Password before this stack is merged, because
+Three values must exist in 1Password before this stack is deployed, because
 Doco-CD resolves every `external_secrets` entry before deploying any stack:
 
-| 1Password field                    | Purpose                      | Suggested generation   |
-| ---------------------------------- | ---------------------------- | ---------------------- |
-| `NETBIRD_RELAY_AUTH_SECRET`        | relay credential signing     | `openssl rand -hex 32` |
-| `NETBIRD_SESSION_COOKIE_KEY`       | embedded IdP session cookies | `openssl rand -hex 16` |
-| `NETBIRD_DATASTORE_ENCRYPTION_KEY` | SQLite field encryption      | `openssl rand -hex 32` |
+| 1Password field                    | Purpose                      | Generation                |
+| ---------------------------------- | ---------------------------- | ------------------------- |
+| `NETBIRD_RELAY_AUTH_SECRET`        | relay credential signing     | `openssl rand -base64 32` |
+| `NETBIRD_SESSION_COOKIE_KEY`       | embedded IdP session cookies | `openssl rand -base64 32` |
+| `NETBIRD_DATASTORE_ENCRYPTION_KEY` | SQLite field encryption      | `openssl rand -base64 32` |
 
-`NETBIRD_SESSION_COOKIE_KEY` must be 16, 24 or 32 bytes; `openssl rand -hex 16`
-yields 32 hex characters, which is 32 raw bytes and therefore valid.
+Generate these with `openssl rand -base64`, not a password generator and not
+`-hex`. The server base64-decodes the two encryption keys, so a value containing
+symbols, or a hex string, prevents startup:
+
+```
+FATL failed to create field encryptor: decode encryption key: illegal base64 data at input byte 15
+```
+
+The decoded length also matters rather than the character count: 64 hex
+characters are valid base64 but decode to 48 bytes, not the 32 the store wants.
+`openssl rand -base64 32` yields 44 characters that decode to exactly 32 bytes.
 
 ## Post-deploy: Pocket ID login
 
