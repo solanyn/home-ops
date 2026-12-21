@@ -18,7 +18,7 @@ spec:
           migrate:
             image:
               repository: ghcr.io/croffasia/itsaplan-api
-              tag: 2.0.0@sha256:824b702898ab8f757871051f401f1439a419712015088fe7ab6f91dcd65952db
+              tag: 2.1.0@sha256:ba4537dddb6937fb32500d502ce6da475b5c29097107f1426e643bf527f0a059
             command: ["bun", "run", "packages/db/src/migrate.ts"]
             env:
               # CNPG takes the backups, so the pre-migration dump is redundant.
@@ -30,7 +30,7 @@ spec:
           app:
             image:
               repository: ghcr.io/croffasia/itsaplan-api
-              tag: 2.0.0@sha256:824b702898ab8f757871051f401f1439a419712015088fe7ab6f91dcd65952db
+              tag: 2.1.0@sha256:ba4537dddb6937fb32500d502ce6da475b5c29097107f1426e643bf527f0a059
             env:
               TZ: &tz Australia/Sydney
               NODE_ENV: production
