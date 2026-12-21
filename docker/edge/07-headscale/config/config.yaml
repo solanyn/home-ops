@@ -32,8 +32,6 @@ oidc:
     - email
   pkce:
     enabled: true
-  allowed_groups:
-    - admin
 database:
   type: sqlite
   sqlite:

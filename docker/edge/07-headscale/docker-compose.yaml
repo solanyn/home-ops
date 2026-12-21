@@ -33,6 +33,7 @@ services:
       - /opt/headscale/config:/etc/headscale:ro
       - /opt/headscale/data:/var/lib/headscale:ro
       - /opt/headscale/headplane:/var/lib/headplane
+      - /opt/headscale/run:/var/run/headscale:ro
       - /opt/headscale/secrets:/run/secrets:ro
       - ./config/headplane.yaml:/etc/headplane/config.yaml:ro
     networks:
