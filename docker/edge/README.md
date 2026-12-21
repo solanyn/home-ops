@@ -42,7 +42,7 @@ ssh ubuntu@139.99.135.40 'docker network create edge'
 docker compose -f docker/edge/.doco-cd/docker-compose.app.yaml up -d
 ```
 
-doco-cd polls this repo every hour and applies `docker/edge/01-07` stacks: crowdsec, towonel (hub + edge), caddy-l4, gatus, pocket-id, openbao and netbird.
+doco-cd polls this repo every hour and applies `docker/edge/01-06` stacks: crowdsec, towonel (hub + edge), caddy-l4, gatus, pocket-id and openbao.
 
 ## Host data directories
 
