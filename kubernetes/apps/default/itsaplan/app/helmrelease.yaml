@@ -76,7 +76,7 @@ spec:
           app:
             image:
               repository: ghcr.io/croffasia/itsaplan-worker
-              tag: 2.0.0@sha256:1eeb11b41b2ad98245f38e4c7ef9c7ca05644a84c7a6cffecde751816c6d33a4
+              tag: 2.1.0@sha256:55d570172766e2a8bd3602f7b1929d19bf62939bf75b2cee447f583b3350f329
             env:
               TZ: *tz
               NODE_ENV: production
