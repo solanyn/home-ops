@@ -18,10 +18,6 @@ run = '''
 python3 06-openbao/scripts/validate.py config 06-openbao/config/config.hcl
 '''
 
-[tasks.openbao-provision]
-description = "Create /opt/openbao/data on the VPS with the ownership the unprivileged image user needs"
-run = "06-openbao/scripts/provision.sh 06-openbao/scripts/ssh-edge.sh"
-
 [tasks.openbao-status]
 description = "Show container and seal state on the VPS"
 run = '''

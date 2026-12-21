@@ -154,6 +154,7 @@
         owner: "10001"
         group: "10001"
         mode: "0755"
+      tags: [data-dirs]
 
     - name: Create netbird data directory
       ansible.builtin.file:
@@ -162,6 +163,16 @@
         owner: root
         group: root
         mode: "0755"
+      tags: [data-dirs]
+
+    - name: Create openbao data directory
+      ansible.builtin.file:
+        path: /opt/openbao/data
+        state: directory
+        owner: "100"
+        group: "1000"
+        mode: "0750"
+      tags: [data-dirs]
 
     - name: Ensure SSH drop-in directory exists
       ansible.builtin.file:

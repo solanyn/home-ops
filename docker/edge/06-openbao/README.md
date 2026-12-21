@@ -31,8 +31,10 @@ Do not delete the old item until `kopiur-repository-secret` reports synced.
 2. `mise run //docker/edge:openbao-validate` — validates the Compose file and `config.hcl`
    against the VPS's own Docker Compose.
 3. Add the secret to Doco-CD's external secrets (see below), commit, push.
-4. `mise run //docker/edge:openbao-provision` — creates `/opt/openbao/data` with the ownership
-   the unprivileged image user needs. Safe to re-run while no Raft data exists.
+4. Ensure the host data directories exist:
+   `ansible-playbook -i ansible/edge/hosts.ini ansible/edge/playbook.yaml --tags data-dirs`
+   creates `/opt/openbao/data` with the ownership the unprivileged image user needs,
+   without touching the Doco-CD stack. Safe to re-run while no Raft data exists.
 5. Let Doco-CD reconcile, or `mise run //docker/edge:openbao-deploy`.
 6. `mise run //docker/edge:openbao-init` — **once**. Writes recovery key + root token to a
    0600 file, which you must then copy into 1Password and delete.
