@@ -7,8 +7,12 @@ resources:
   - ./users.yaml
   - ./usergroups.yaml
   - ./oidc-forgejo.yaml
+  - ./oidc-headplane.yaml
+  - ./oidc-headscale.yaml
   - ./oidc-sonarr.yaml
   - ./oidc-bao.yaml
   - ./oidc-vikunja.yaml
   - ./oidc-itsaplan.yaml
   - ./oidc-netbird.yaml
+  - ./oidc-headplane.yaml
+  - ./oidc-headscale.yaml

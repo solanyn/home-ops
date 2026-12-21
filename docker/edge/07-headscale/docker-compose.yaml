@@ -1,0 +1,45 @@
+---
+# Renovate: headscale/headscale
+name: headscale
+services:
+  headscale:
+    container_name: headscale
+    image: headscale/headscale:0.29.8@sha256:f549a444481d7ab0ad8b506a7ee43cadb00001a20fbaec34b56f8ccb136735e0
+    command: serve
+    restart: unless-stopped
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - /opt/headscale/config:/etc/headscale
+      - /opt/headscale/data:/var/lib/headscale
+      - /opt/headscale/run:/var/run/headscale
+      - ./config/config.yaml:/etc/headscale/config.yaml:ro
+    ports:
+      - 3478:3478/udp
+    networks:
+      - edge
+    labels:
+      me.tale.headplane.target: headscale
+
+  headplane:
+    container_name: headplane
+    image: ghcr.io/tale/headplane:0.8.3@sha256:47ce50f6e8fe91431166083a0f0b57310a111d0a76472b4a7ecb8a662fb0e6d6
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HEADPLANE_CONFIG_PATH: /etc/headplane/config.yaml
+    volumes:
+      - /opt/headscale/config:/etc/headscale:ro
+      - /opt/headscale/data:/var/lib/headscale:ro
+      - /opt/headscale/headplane:/var/lib/headplane
+      - /opt/headscale/secrets:/run/secrets:ro
+      - ./config/headplane.yaml:/etc/headplane/config.yaml:ro
+    networks:
+      - edge
+
+networks:
+  edge:
+    name: edge
+    external: true
