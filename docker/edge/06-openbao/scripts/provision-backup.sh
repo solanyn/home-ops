@@ -37,7 +37,7 @@ rm -f "$tmp"
 
 ssh -p "$port" -i "$key" -o IdentitiesOnly=yes "$user@$host" "
 	set -euo pipefail
-	sudo install -d -m 0700 -o root -g root '$(dirname "$dest")'
+	sudo test -d '$(dirname "$dest")' || { printf '%s\n' 'missing $(dirname "$dest"); apply ansible/edge/playbook.yaml --tags data-dirs first' >&2; exit 1; }
 	sudo install -m 0600 -o root -g root \"\$HOME/$staging\" '$dest'
 	rm -f \"\$HOME/$staging\"
 	sudo stat -c 'installed: %n mode=%a owner=%U:%G' '$dest'
