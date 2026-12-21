@@ -71,6 +71,19 @@ id.goyangi.io {
 	reverse_proxy pocket-id:1411
 }
 
+netbird.goyangi.io {
+	# Native gRPC (signal + management) needs HTTP/2 cleartext to the backend.
+	@grpc header Content-Type application/grpc*
+	reverse_proxy @grpc h2c://netbird-server:80
+
+	# Relay and websocket paths, API and OAuth2 belong to the combined server.
+	@backend path /relay* /ws-proxy/* /api/* /oauth2/*
+	reverse_proxy @backend netbird-server:80
+
+	# Everything else is the dashboard.
+	reverse_proxy /* netbird-dashboard:80
+}
+
 edge-gatus.goyangi.io {
 	reverse_proxy gatus:8080
 }

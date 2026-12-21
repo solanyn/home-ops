@@ -1,0 +1,42 @@
+# NetBird combined server (Management + Signal + Relay + STUN).
+#
+# The three secret fields are deliberately absent rather than committed:
+# the binary reads NB_AUTH_SECRET, NB_IDP_SESSION_COOKIE_ENCRYPTION_KEY and
+# NB_STORE_ENCRYPTION_KEY from the environment, and a non-empty environment
+# value overrides the config field. Doco-CD supplies those from 1Password.
+#
+# Losing NB_STORE_ENCRYPTION_KEY makes the SQLite store unreadable and losing
+# NB_AUTH_SECRET invalidates every relay credential, so both are break-glass
+# material alongside the 1Password items.
+
+server:
+  listenAddress: ":80"
+  exposedAddress: "https://netbird.goyangi.io:443"
+  stunPorts:
+    - 3478
+  metricsPort: 9090
+  healthcheckAddress: ":9000"
+  logLevel: "info"
+  logFile: "console"
+  dataDir: "/var/lib/netbird"
+
+  auth:
+    # NetBird's own embedded identity provider stays enabled: Pocket ID is added
+    # as an external provider in the dashboard alongside it, not instead of it.
+    issuer: "https://netbird.goyangi.io/oauth2"
+    signKeyRefreshEnabled: true
+    dashboardRedirectURIs:
+      - "https://netbird.goyangi.io/nb-auth"
+      - "https://netbird.goyangi.io/nb-silent-auth"
+    cliRedirectURIs:
+      - "http://localhost:53000/"
+
+  reverseProxy:
+    # Caddy terminates TLS on the shared `edge` network. Its container address is
+    # not stable across recreations, so trust the network's subnet -- the same
+    # approach openbao's listener takes for x_forwarded_for_authorized_addrs.
+    trustedHTTPProxies:
+      - "172.18.0.0/16"
+
+  store:
+    engine: "sqlite"

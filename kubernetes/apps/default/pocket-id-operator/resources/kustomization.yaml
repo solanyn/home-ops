@@ -11,3 +11,4 @@ resources:
   - ./oidc-bao.yaml
   - ./oidc-vikunja.yaml
   - ./oidc-itsaplan.yaml
+  - ./oidc-netbird.yaml

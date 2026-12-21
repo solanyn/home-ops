@@ -43,6 +43,13 @@ spec:
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "false"
+    - dnsName: netbird.goyangi.io
+      recordType: A
+      targets:
+        - *vps_ip
+      providerSpecific:
+        - name: external-dns.kubernetes.io/cloudflare-proxied
+          value: "false"
     - dnsName: external.goyangi.io
       recordType: CNAME
       targets:
