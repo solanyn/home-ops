@@ -10,6 +10,7 @@ headscale:
   url: http://headscale:8080
   public_url: https://headscale.goyangi.io
   config_path: /etc/headscale/config.yaml
+  api_key_path: /run/secrets/headscale-api-key
 integration:
   agent:
     enabled: false

@@ -4,17 +4,16 @@ name: headscale
 services:
   headscale:
     container_name: headscale
-    image: headscale/headscale:0.29.8@sha256:f549a444481d7ab0ad8b506a7ee43cadb00001a20fbaec34b56f8ccb136735e0
-    command: serve
+    image: headscale/headscale:0.29.8-debug@sha256:2e6838894a864d891c5720f11afe412376ee976aa029da657199548e65e10b4f
     restart: unless-stopped
     stop_grace_period: 30s
     security_opt:
       - no-new-privileges:true
     volumes:
-      - /opt/headscale/config:/etc/headscale
+      - /opt/headscale/config:/etc/headscale:ro
       - /opt/headscale/data:/var/lib/headscale
       - /opt/headscale/run:/var/run/headscale
-      - ./config/config.yaml:/etc/headscale/config.yaml:ro
+      - /opt/headscale/secrets:/run/secrets:ro
     ports:
       - 3478:3478/udp
     networks:

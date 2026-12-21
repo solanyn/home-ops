@@ -22,6 +22,18 @@ derp:
     private_key_path: /var/lib/headscale/derp_server_private.key
   urls:
     - https://controlplane.tailscale.com/derpmap/default
+oidc:
+  issuer: https://id.goyangi.io
+  client_id: headscale
+  client_secret: file:/run/secrets/headscale-oidc
+  scope:
+    - openid
+    - profile
+    - email
+  pkce:
+    enabled: true
+  allowed_groups:
+    - admin
 database:
   type: sqlite
   sqlite:
