@@ -29,6 +29,7 @@ services:
       - no-new-privileges:true
     environment:
       HEADPLANE_CONFIG_PATH: /etc/headplane/config.yaml
+      HEADSCALE_TRUSTED_PROXIES: "172.18.0.0/16"
     volumes:
       - /opt/headscale/config:/etc/headscale:ro
       - /opt/headscale/data:/var/lib/headscale:ro
