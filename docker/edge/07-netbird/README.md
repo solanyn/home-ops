@@ -15,15 +15,17 @@ component is removed by this stack.
 
 ## Required host preparation
 
-The SQLite store and generated keys live on the host, and the image runs
-unprivileged:
+The SQLite store and generated keys live on the host:
 
 ```
-sudo install -d -o 1000 -g 1000 /opt/netbird/data
+sudo install -d /opt/netbird/data
 ```
 
-Confirm the image's uid/gid before trusting those numbers; a mismatch shows up
-as a permission failure on first start.
+The image declares no `User`, so the process runs as **root** and creates its own
+files; no ownership juggling is needed. Running it as a non-root uid would be
+better, but that has to be tested against a live start (the server writes its
+store and generated keys under the data dir) rather than assumed, so it is left
+as a follow-up instead of guessed at here. `no-new-privileges` is already set.
 
 ## Secrets
 

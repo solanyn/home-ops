@@ -26,8 +26,8 @@ services:
       # it was free on the host before deployment. Nothing is published on 80.
       - 3478:3478/udp
     volumes:
-      # Raft-free SQLite store plus generated keys. Must be owned by the image's
-      # unprivileged uid/gid -- see ./README.md for the provision step.
+      # SQLite store plus generated keys. The image declares no User, so it runs
+      # as root and creates its own files -- the directory only has to exist.
       - /opt/netbird/data:/var/lib/netbird
     configs:
       - source: netbird_config
