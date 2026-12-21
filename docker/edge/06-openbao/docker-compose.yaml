@@ -23,8 +23,8 @@ services:
       # container runs unprivileged, so skip it (disable_mlock is set in config).
       SKIP_SETCAP: "true"
     volumes:
-      # Persistent Raft data. Host path must be owned by the image's
-      # unprivileged uid/gid (100:1000) -- see `mise run //docker/edge:openbao-provision`.
+      # Persistent Raft data. Host path ownership (100:1000, mode 750) is declared
+      # in ansible/edge/playbook.yaml, applied with `--tags data-dirs`.
       - /opt/openbao/data:/openbao/data
     configs:
       - source: openbao_config

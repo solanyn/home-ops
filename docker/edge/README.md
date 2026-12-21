@@ -42,7 +42,15 @@ ssh ubuntu@139.99.135.40 'docker network create edge'
 docker compose -f docker/edge/.doco-cd/docker-compose.app.yaml up -d
 ```
 
-doco-cd polls this repo every hour and applies `docker/edge/01-04` stacks: crowdsec, towonel (hub + edge), caddy-l4, gatus.
+doco-cd polls this repo every hour and applies `docker/edge/01-07` stacks: crowdsec, towonel (hub + edge), caddy-l4, gatus, pocket-id, openbao and netbird.
+
+## Host data directories
+
+Host paths that stacks mount are declared in `ansible/edge/playbook.yaml`, so they can be reconciled without touching the Doco-CD stack:
+
+```bash
+ansible-playbook -i ansible/edge/hosts.ini ansible/edge/playbook.yaml --tags data-dirs
+```
 
 ## Verification
 
