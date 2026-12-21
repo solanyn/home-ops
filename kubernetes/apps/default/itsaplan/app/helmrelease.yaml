@@ -107,7 +107,7 @@ spec:
           app:
             image:
               repository: ghcr.io/croffasia/itsaplan-bot
-              tag: 2.0.0@sha256:3660ae517cc816448a18f99a93b64aa0eaaad6794e37fc5bd4510826617ff97a
+              tag: 2.1.0@sha256:6b9410e90d69d1152a9a74f47d2da5d2aa97a02fea0cf00eefc0859f60f0f63c
             env:
               TZ: *tz
               NODE_ENV: production
