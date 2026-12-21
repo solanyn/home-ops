@@ -125,7 +125,7 @@ spec:
           app:
             image:
               repository: ghcr.io/croffasia/itsaplan-web
-              tag: 1.15.0@sha256:79bad0db0a226ed522ecb0ab5c49972cdf66c0c118c5e2787141e36125927269
+              tag: 2.0.0@sha256:8946afa4102e0ff8f5d72d67a0b3a223c71e7d414376ab94fea20086ea4bc0a3
             env:
               TZ: *tz
               NODE_ENV: production
