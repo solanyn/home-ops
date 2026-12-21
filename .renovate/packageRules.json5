@@ -2,11 +2,20 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   packageRules: [
     {
-      description: ["Norish tags every release as a prerelease, the iOS app requires them"],
+      description: ["Hermes Agent switched from CalVer to SemVer; accept only stable SemVer tags"],
+      matchDatasources: ["docker"],
+      matchPackageNames: ["nousresearch/hermes-agent"],
+      versioning: "semver",
+      allowedVersions: "/^v?\\d+\\.\\d+\\.\\d+$/",
+    },
+    {
+      description: [
+        "Norish releases are tagged as prereleases; exclude RCs and other unstable versions",
+      ],
       matchDatasources: ["docker"],
       matchPackageNames: ["/norishapp\\/norish$/"],
       versioning: "semver",
-      ignoreUnstable: false,
+      ignoreUnstable: true,
       respectLatest: false,
     },
     {
