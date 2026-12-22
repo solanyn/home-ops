@@ -1,31 +1,35 @@
 # Headscale + Headplane
 
-Doco-CD discovers this stack as `07-headscale`. Caddy terminates TLS for `headscale.goyangi.io`, serves Headscale at `/` and routes `/admin` to Headplane. Headplane's base path must be explicitly `/admin`. Keep Cloudflare proxying disabled for this hostname: Headscale requires WebSocket upgrades. UDP 3478 is currently not published because embedded DERP/STUN is disabled; enable and validate the direct UDP path before claiming forced relay is available. Tailscale's DERP map remains configured as fallback.
+Doco-CD discovers this stack as `07-headscale`. Caddy terminates TLS for `headscale.goyangi.io` (Headscale control/API at `/`) and `headplane.goyangi.io` (Headplane UI). Keep Cloudflare proxying disabled for both hostnames: Headscale requires WebSocket upgrades. UDP 3478 is published on the host for embedded DERP/STUN. Tailscale's DERP map remains configured as fallback.
 
-## Initial deployment gate
+Headplane mounts `/opt/headscale/config` writable so its configuration editor can save Headscale config; the Headscale container itself keeps that path read-only. `/var/lib/headplane` is a named volume (`headplane-data`) because Headplane keeps its own SQLite database there: `users` (OIDC subject to Headscale user mapping, roles and capabilities), `auth_sessions` (session and API-key hashes) and `host_info` cache. Losing that volume means re-onboarding users and losing sessions even though node data still lives in Headscale.
 
-The stack does not yet have verified end-to-end credential delivery. The two Pocket ID client CRs each create an operator-owned, write-only client secret. Doco-CD is configured to resolve `HEADSCALE_OIDC_CLIENT_SECRET` from a separate 1Password field, but the field must contain the same value as the operator-generated `headscale-oidc` Secret. No matching-field existence or equality has been proven. Do not launch Headscale until equality is verified without displaying either value. This is a known two-sided custody handoff, not an automatically completed secret link.
+The Compose service config uses `HEADPLANE_CONFIG_PATH`; OIDC and cookie secrets are now mounted from `/opt/headscale/secrets` at `/run/secrets` and referenced by the reviewed application config. The corresponding Doco-CD external-secret mappings have been removed, so missing 1Password fields for those two names are not Doco-CD deployment prerequisites.
 
-`HEADPLANE_COOKIE_SECRET` is also a required Doco-CD field and is not proven to exist. It must be exactly 32 characters. Doco-CD resolves all mappings globally; any missing field can block deployment of unrelated edge stacks. Verify both fields and their lengths before triggering a poll or merge-driven deployment.
+Preserve the intended route design: `headscale.goyangi.io` serves Headscale and `headplane.goyangi.io` serves the Headplane UI, each with TLS termination, WebSocket support and Cloudflare proxying disabled. Do not enable Headplane UI OIDC or enrol/cut over clients as part of bootstrap.
 
-Headscale starts first, with Headplane held back. Then:
+Headplane can edit the Headscale config file, but Headscale only reads it at startup, so applying an edit requires restarting the Headscale container. No restart integration is enabled: the Docker, proc and Kubernetes integrations are all off, so a config change edited in the UI is saved but not applied until Headscale is restarted out of band. Adding the Docker integration would mean mounting the Docker socket into Headplane, which grants effective root on the VPS; do not enable it without an explicitly reviewed, narrowly scoped socket proxy.
 
-1. Materialise `HEADPLANE_COOKIE_SECRET` and the operator-generated Headscale client secret into root-owned files under `/opt/headscale/secrets` with mode `0600`. Never log or print their contents.
-2. Run the pinned Headscale image's `headscale configtest` against the committed config. Confirm its startup and OIDC discovery reach `https://id.goyangi.io`.
-3. Start Headscale only and verify its health/control API.
-4. Generate an API key through the Headscale Unix socket. Capture it directly into `/opt/headscale/secrets/headscale-api-key` with restrictive permissions; never put it in shell history, logs or output.
-5. Start Headplane and verify `/admin` and its API connection. Do not expose the API key through Doco-CD's global secret resolver.
+## Staged bootstrap
 
-The read-only Headplane config and socket mounts intentionally disable config editing and Docker integration. Headplane's UI OIDC is disabled for now because identity-linking semantics have not been approved.
+1. Provision only Headscale host paths with the reviewed `headscale-dirs` selection; broad `data-dirs` is not used. Never run the full edge playbook for this preparation because it can rewrite Doco-CD credentials from environment lookups.
+2. Before any secret write, explicitly read/verify the OpenBao item through the trusted Mac bridge using the non-secret-safe procedure; absence of a secret file on the VPS is not proof the OpenBao value exists. Do not run the current `bootstrap-secrets.py`: it requires the OpenBao read to succeed and overwrites OpenBao values as part of its flow, even when values already exist. It also uses a root token and contains no narrow role/policy boundary. The separate `bootstrap-headscale.sh` is not a safe alternative: it invokes that helper, does not `set -o pipefail` for the Kubernetes-secret pipeline, and attempts only the same secrets-directory creation. Treat both scripts as unapproved/unverified until independently corrected and reviewed; do not execute them.
+3. Once the gates above are resolved, transfer the Pocket ID-generated OIDC secret and persistent cookie secret from trusted `mac.internal` to `/opt/headscale/secrets/headscale-oidc` and `headplane-cookie`. Keep files root-owned mode `0600`, verify metadata only and confirm the pinned container identities can read them. Never print or log values.
+4. Validate Headscale config with the pinned image's `headscale configtest` and verify OIDC discovery to `https://id.goyangi.io`.
+5. Start Headscale alone after explicit approval; verify health/control API and OIDC initiation.
+6. Only after Headscale is healthy, create an API key via the Headscale Unix socket. Store it at OpenBao `kv/headscale` field `HEADSCALE_API_KEY`, then transfer it to `/opt/headscale/secrets/headscale-api-key` with root ownership and mode `0600`.
+7. Start Headplane only after explicit approval; verify `/admin`, API connection and login/session persistence.
+
+No Doco-CD global poll, service start, client cutover or route change has happened as part of preparation. Docker Compose CLI validation, live operator schema/reconciliation, live configtest, runtime file readability, Caddy adaptation, public DNS and UDP reachability remain separate checks.
 
 ## Host paths and rollback
 
-The tagged Ansible `data-dirs` task creates `/opt/headscale/{config,data,run,headplane,secrets}` with restrictive modes for state and secrets. Do not run the full edge playbook: it can overwrite Doco-CD credential files when required environment values are absent. Do not delete Headscale database, key or session paths during rollback.
+The required bind mounts are `/opt/headscale/config`, `/opt/headscale/data`, `/opt/headscale/run`, `/opt/headscale/headplane` and `/opt/headscale/secrets`. Use only the reviewed `headscale-dirs` Ansible selection to create them; do not use broad `data-dirs`. Do not delete Headscale database, key or session paths during rollback.
 
 NetBird was removed; this change does not recreate it. Tailscale clients, routes, DNS and UniFi configuration are untouched. Do not change or migrate any VPN client until a separate acceptance gate passes.
 
 ## Validation still required
 
-Image tags and digests were checked against registry manifests, and local YAML parsing, Pocket ID kustomization rendering and Renovate config validation passed. Not yet validated: exact Compose behavior on the VPS Compose version, `headscale configtest` on the pinned image, installed Pocket ID CRD schema and live reconciliation, Caddy adaptation on the deployed image, the public unproxied DNS result, UDP firewall reachability and the two 1Password field prerequisites. The Compose image pull CI check skipped the pull stage, so registry presence is not runtime startup proof.
+Image tags and digests were checked against registry manifests, and local YAML parsing, Pocket ID kustomization rendering and Renovate config validation passed. Not yet validated: exact Compose behavior on the VPS Compose version, `headscale configtest` on the pinned image, installed Pocket ID CRD schema and live reconciliation, Caddy adaptation on the deployed image, the public unproxied DNS result and UDP firewall reachability. The old 1Password field prerequisites are no longer deployment gates because the mappings were removed; file delivery and metadata-only readability on the VPS are the remaining secret-delivery checks. The Compose image pull CI check skipped the pull stage, so registry presence is not runtime startup proof.
 
 Merge is not deployment. Before claiming success, verify the deployed Doco-CD revision and actual Compose file, then check Headscale/Headplane health, DNS, control API, UI login and client flow. Docs: [Headscale reverse proxy](https://headscale.net/stable/ref/integration/reverse-proxy/), [Headscale OIDC](https://headscale.net/stable/ref/oidc/), [Headscale DERP](https://headscale.net/stable/ref/derp/), [Headplane Docker](https://headplane.net/install/docker), [Headplane configuration](https://headplane.net/configuration/).

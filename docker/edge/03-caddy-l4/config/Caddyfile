@@ -72,11 +72,13 @@ id.goyangi.io {
 }
 
 headscale.goyangi.io {
-	route {
-		@headplane path /admin /admin/*
-		reverse_proxy @headplane headplane:3000
-		reverse_proxy headscale:8080
-	}
+	reverse_proxy headscale:8080
+}
+
+headplane.goyangi.io {
+	# Headplane's UI always mounts under /admin (basename is fixed at build time).
+	redir / /admin/ 302
+	reverse_proxy headplane:3000
 }
 
 edge-gatus.goyangi.io {

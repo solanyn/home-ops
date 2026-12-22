@@ -15,6 +15,7 @@ services:
         edge-gatus.goyangi.io
         id.goyangi.io
         headscale.goyangi.io
+        headplane.goyangi.io
     ports:
       - 80:80
       - 443:443

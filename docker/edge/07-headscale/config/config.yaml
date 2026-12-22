@@ -40,3 +40,10 @@ unix_socket: /var/run/headscale/headscale.sock
 unix_socket_permission: "0770"
 log:
   level: info
+
+# OpenID Connect
+# See the pinned Headscale 0.29.8 config-example.yaml for client_secret_path.
+oidc:
+  issuer: https://id.goyangi.io
+  client_id: headscale
+  client_secret_path: /run/secrets/headscale-oidc

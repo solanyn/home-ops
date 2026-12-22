@@ -13,7 +13,7 @@ services:
     volumes:
       - /opt/headscale/config:/etc/headscale:ro
       - /opt/headscale/data:/var/lib/headscale
-      - /opt/headscale/run:/var/run/headscale:ro
+      - /opt/headscale/run:/var/run/headscale
       - /opt/headscale/secrets:/run/secrets:ro
     ports:
       - 3478:3478/udp
@@ -29,13 +29,17 @@ services:
     environment:
       HEADPLANE_CONFIG_PATH: /etc/headplane/config.yaml
     volumes:
-      - /opt/headscale/config:/etc/headscale:ro
+      - /opt/headscale/config:/etc/headscale
       - /opt/headscale/data:/var/lib/headscale:ro
-      - /opt/headscale/run:/var/run/headscale:ro
+      - /opt/headscale/run:/var/run/headscale
       - /opt/headscale/secrets:/run/secrets:ro
       - ./config/headplane.yaml:/etc/headplane/config.yaml:ro
+      - headplane-data:/var/lib/headplane
     networks:
       - edge
+
+volumes:
+  headplane-data:
 
 networks:
   edge:
