@@ -2,9 +2,7 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   packageRules: [
     {
-      description: [
-        "Hermes Agent switched from CalVer to SemVer; only exact stable SemVer Docker tags are allowed",
-      ],
+      description: ["Hermes Agent switched from CalVer to SemVer; stable SemVer tags only"],
       matchDatasources: ["docker"],
       matchPackageNames: ["nousresearch/hermes-agent"],
       versioning: "semver",

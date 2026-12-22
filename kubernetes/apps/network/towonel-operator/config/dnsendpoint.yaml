@@ -36,7 +36,7 @@ spec:
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "false"
-    - dnsName: id.goyangi.io
+    - dnsName: headscale.goyangi.io
       recordType: A
       targets:
         - *vps_ip
