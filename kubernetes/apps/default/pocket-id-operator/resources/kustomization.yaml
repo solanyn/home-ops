@@ -12,3 +12,5 @@ resources:
   - ./oidc-vikunja.yaml
   - ./oidc-itsaplan.yaml
   - ./oidc-netbird.yaml
+  - ./oidc-headplane.yaml
+  - ./oidc-headscale.yaml
