@@ -41,6 +41,7 @@ resources:
   - ./mangarr/ks.yaml
   - ./opencloud/ks.yaml
   - ./lake/ks.yaml
+  - ./headscale/ks.yaml
   - ./pocket-id-operator/ks.yaml
   - ./print/ks.yaml
   - ./qui/ks.yaml

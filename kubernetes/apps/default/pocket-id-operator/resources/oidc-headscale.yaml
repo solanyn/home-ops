@@ -5,6 +5,7 @@ metadata:
   name: headscale
 spec:
   clientID: headscale
+  clientSecretOverlap: "15m"
   notes: Headscale node enrollment
   callbackUrls:
     - https://headscale.goyangi.io/oidc/callback

@@ -5,6 +5,7 @@ metadata:
   name: headplane
 spec:
   clientID: headplane
+  clientSecretOverlap: "15m"
   notes: Headplane admin UI
   callbackUrls:
     - https://headplane.goyangi.io/admin/oidc/callback
