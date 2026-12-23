@@ -22,6 +22,8 @@ integration:
 oidc:
   client_id: headplane
   client_secret_path: /run/secrets/headplane-oidc
+  default_role: admin
+  disable_api_key_login: true
   enabled: true
   issuer: https://id.goyangi.io/
   use_pkce: false
