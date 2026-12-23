@@ -28,7 +28,34 @@ The required bind mounts are `/opt/headscale/config`, `/opt/headscale/data`, `/o
 
 Keep `/opt/headscale/docker-compose.yaml` absent. Doco-CD runs the stack from its own artifact checkout, so a copy on the host risks duplicate containers if it is ever run by hand.
 
-Never execute `scripts/bootstrap-secrets.py` or `scripts/bootstrap-headscale.sh`. The helper requires the OpenBao read to succeed, uses a root token, overwrites OpenBao values as part of its flow and has no narrow role or policy boundary; the wrapper invokes it and omits `pipefail`. Both are unapproved until independently corrected and reviewed.
+## Host secret provisioning
+
+`scripts/bootstrap-secrets.py` (entry point: `scripts/bootstrap-headscale.sh`) installs the three
+host secret files from cluster Secrets and needs kubectl only — no OpenBao token and no 1Password
+read:
+
+| host file                                 | cluster source                                  |
+| ----------------------------------------- | ----------------------------------------------- |
+| `/opt/headscale/secrets/headscale-oidc`   | `default/headscale-oidc`, key `client-secret`   |
+| `/opt/headscale/secrets/headplane-oidc`   | `default/headplane-oidc`, key `client-secret`   |
+| `/opt/headscale/secrets/headplane-cookie` | `default/headplane-cookie`, key `cookie-secret` |
+
+The two client secrets are owned by the Pocket ID operator; the cookie is materialised from OpenBao
+by the ExternalSecret in `kubernetes/apps/default/headscale`. The script is idempotent, validates the
+shape of every value before installing it, streams values over ssh on stdin, and reports only lengths
+and sha256 prefixes. `--check` compares without writing. The Headscale API key is reported but never
+rewritten: Headscale generates it, it lives in the Headscale database, and its lifecycle is in
+`docs/headplane-headscale-key-procedure.md`.
+
+Run it from the trusted workstation bridge (`mac.internal`), which is the only place the edge SSH key
+exists. After a rotation, re-run it and restart the containers: Headscale and Headplane read these
+files only at startup.
+
+Do not hand-install these files with `kubectl get secret -o jsonpath='{.data.client-secret}'` output.
+That field is base64, and writing it verbatim to the file makes Headscale present the base64 text as
+its `client_secret`, which Pocket ID rejects as `invalid_client` at the first enrolment attempt. The
+failure is silent until a login is tried, because Headscale only reads the secret during the token
+exchange.
 
 NetBird was removed; this change does not recreate it. Tailscale clients, routes, DNS and UniFi configuration are untouched. Do not change or migrate any VPN client until a separate acceptance gate passes.
 
@@ -38,5 +65,22 @@ NetBird was removed; this change does not recreate it. Tailscale clients, routes
 - `https://headscale.goyangi.io/` returns 200 and `https://headplane.goyangi.io/` redirects to `/admin/login`, which returns 200.
 - Headplane logs `Connected to Headscale 0.29.8`, finds the Headscale config and the extra-records file, and attaches to `/headscale` through the Docker integration.
 - `/admin/oidc/start` redirects to `https://id.goyangi.io/authorize` with `client_id=headplane` and the registered callback URL.
+- `/admin/login` redirects to `/admin/oidc/start` and serves no API-key field, so Pocket ID is the only way in.
+- `headscale-oidc` and `headplane-oidc` on the host are byte-identical to the operator's Secrets, and
+  `bootstrap-secrets.py --check` reports 0 files changed.
+
+## Rotating a client secret
+
+Both clients set `clientSecretOverlap: "15m"`, so a rotation keeps the superseded secret valid in
+Pocket ID long enough to update the host:
+
+1. `kubectl annotate pocketidoidcclient <headscale|headplane> -n default pocketid.internal/regenerate-client-secret='true'`
+   (or let `spec.clientSecretRotation` do it on a schedule). The annotation is removed by the operator.
+2. Wait for `status.lastRotatedAt` to move.
+3. `scripts/bootstrap-secrets.py` from the workstation bridge, then restart the consumer:
+   `docker restart headscale` / `docker restart headplane`.
+
+Without the overlap the old secret is deleted the moment the new one is stored, so the copy on the
+host goes stale immediately and every login fails until it is replaced.
 
 Image tags are digests pulled by Doco-CD, not by the repository's pull check. Client enrolment, control-plane behaviour and a completed OIDC login still need a real device and a real Pocket ID user. Docs: [Headscale reverse proxy](https://headscale.net/stable/ref/integration/reverse-proxy/), [Headscale OIDC](https://headscale.net/stable/ref/oidc/), [Headscale DERP](https://headscale.net/stable/ref/derp/), [Headplane Docker](https://headplane.net/install/docker), [Headplane configuration](https://headplane.net/configuration/).
