@@ -78,6 +78,7 @@ spec:
           rules:
             - backendRefs:
                 - identifier: app
+                  port: *port
           hostnames:
             - "{{ .Release.Name }}.goyangi.io"
           parentRefs:
