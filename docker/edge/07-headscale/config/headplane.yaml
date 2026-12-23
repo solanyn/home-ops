@@ -15,6 +15,7 @@ integration:
   agent:
     enabled: false
   docker:
-    enabled: false
+    container_name: headscale
+    enabled: true
   proc:
     enabled: false
