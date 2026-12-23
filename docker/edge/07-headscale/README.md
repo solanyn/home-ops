@@ -1,6 +1,17 @@
 # Headscale + Headplane
 
-Doco-CD discovers this stack as `07-headscale`. Caddy terminates TLS for `headscale.goyangi.io` (Headscale control/API at `/`) and `headplane.goyangi.io` (Headplane UI). Keep Cloudflare proxying disabled for both hostnames: Headscale requires WebSocket upgrades. UDP 3478 is published on the host for embedded DERP/STUN. Tailscale's DERP map remains configured as fallback.
+Doco-CD discovers this stack as `07-headscale`. Caddy terminates TLS for `headscale.goyangi.io` (Headscale control/API at `/`) and `headplane.goyangi.io` (Headplane UI). Keep Cloudflare proxying disabled for both hostnames: Headscale requires WebSocket upgrades.
+
+The embedded DERP server is enabled (`derp.server.enabled: true`, region `999` / code `headscale`,
+advertising the VPS's own IPv4, `verify_clients: true` so only tailnet nodes may relay). Relayed
+traffic therefore goes through this box: `derp.urls` is empty, which drops Tailscale's free DERP
+map. That makes this server a single point of failure for relay — restore
+`urls: [https://controlplane.tailscale.com/derpmap/default]` to get the fallback back. UDP 3478 is
+published on the host for STUN and `/derp` is served over the same TLS endpoint as the control
+plane, so Caddy needs no extra route.
+
+Check it from a registered node with `tailscale debug derp headscale` (the region code) or
+`tailscale debug derp-map`. Clients reach the relay at `https://headscale.goyangi.io/derp`.
 
 ## Headplane integration
 

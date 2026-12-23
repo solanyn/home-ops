@@ -12,15 +12,17 @@ prefixes:
   v6: fd7a:115c:a1e0::/48
 derp:
   server:
-    enabled: false
+    enabled: true
     region_id: 999
     region_code: headscale
     region_name: Headscale Embedded DERP
+    ipv4: 139.99.135.40
     verify_clients: true
     stun_listen_addr: 0.0.0.0:3478
     private_key_path: /var/lib/headscale/derp_server_private.key
-  urls:
-    - https://controlplane.tailscale.com/derpmap/default
+  # Empty on purpose: relay goes through the embedded DERP above, not Tailscale's
+  # free DERP network. Restore the controlplane.tailscale.com map to get a fallback.
+  urls: []
 database:
   type: sqlite
   sqlite:
