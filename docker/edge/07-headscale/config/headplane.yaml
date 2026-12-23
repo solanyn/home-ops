@@ -19,3 +19,9 @@ integration:
     enabled: true
   proc:
     enabled: false
+oidc:
+  client_id: headplane
+  client_secret_path: /run/secrets/headplane-oidc
+  enabled: true
+  issuer: https://id.goyangi.io/
+  use_pkce: false
