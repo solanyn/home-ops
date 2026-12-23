@@ -25,5 +25,5 @@ oidc:
   default_role: admin
   disable_api_key_login: true
   enabled: true
-  issuer: https://id.goyangi.io/
+  issuer: https://id.goyangi.io
   use_pkce: false
