@@ -7,8 +7,9 @@ advertising the VPS's own IPv4, `verify_clients: true` so only tailnet nodes may
 traffic therefore goes through this box: `derp.urls` is empty, which drops Tailscale's free DERP
 map. That makes this server a single point of failure for relay — restore
 `urls: [https://controlplane.tailscale.com/derpmap/default]` to get the fallback back. UDP 3478 is
-published on the host for STUN and `/derp` is served over the same TLS endpoint as the control
-plane, so Caddy needs no extra route.
+published on the host for STUN (`3478/udp` is in the host firewall allowlist — see
+`docker/edge/README.md`) and `/derp` is served over the same TLS endpoint as the control plane, so
+Caddy needs no extra route.
 
 Check it from a registered node with `tailscale debug derp headscale` (the region code) or
 `tailscale debug derp-map`. Clients reach the relay at `https://headscale.goyangi.io/derp`.

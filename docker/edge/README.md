@@ -42,7 +42,7 @@ ssh ubuntu@139.99.135.40 'docker network create edge'
 docker compose -f docker/edge/.doco-cd/docker-compose.app.yaml up -d
 ```
 
-doco-cd polls this repo every hour and applies `docker/edge/01-06` stacks: crowdsec, towonel (hub + edge), caddy-l4, gatus, pocket-id and openbao.
+doco-cd polls this repo every hour and applies `docker/edge/01-07` stacks: crowdsec, towonel (hub + edge), caddy-l4, gatus, pocket-id, openbao and headscale.
 
 ## Host data directories
 
@@ -64,6 +64,34 @@ The SSH hardening tasks are idempotent and can be reconciled without touching th
 ```bash
 ansible-playbook -i ansible/edge/hosts.ini ansible/edge/playbook.yaml --tags ssh
 ```
+
+## Host firewall
+
+The host runs ufw with a default-deny inbound policy and one allowlist: `22/tcp` (towonel tunnel
+entry), `22222/tcp` (admin SSH), `80/tcp` and `443/tcp` (Caddy/ACME), `3478/udp` (embedded DERP STUN)
+and `51820/udp` (tunnel WireGuard). Open nothing else without deciding to expose it deliberately.
+
+ufw alone is not the boundary on a Docker host: published container ports are DNAT'd and forwarded, so
+they never traverse ufw's INPUT chain — only host listeners (`sshd` on 22222, and `docker-proxy` for the
+IPv6 path) do. The IPv4 boundary lives in the `DOCKER-USER` chain, installed by the `firewall` tag:
+
+```bash
+ansible-playbook -i ansible/edge/hosts.ini ansible/edge/playbook.yaml --tags firewall
+```
+
+Two details in those rules are load-bearing:
+
+- The match is on `--ctorigdstport`, the **original** destination port, not `--dport`. By the time a
+  forwarded packet reaches `DOCKER-USER`, DNAT has already rewritten the destination to the
+  container's internal port, so a `--dport` rule allows _any_ host port mapped onto a container
+  listening on 80/443. Verified leaking before the fix: `docker run -p 9999:80 nginx` was reachable
+  from the internet.
+- The rules are scoped to `-i ens3`, so container-to-container, tunnel and host traffic (which arrives
+  on a bridge) is untouched, and the trailing `-i ens3 -j DROP` is the actual default deny.
+
+After a change, verify from outside that an unlisted port is unreachable and that every allowlisted
+service still answers. `/root/edge-fw-backup/` holds the pre-firewall `after.rules`/`after6.rules` and
+`/root/edge-fw-rollback.sh` disables ufw and restores them, for use if a change locks you out.
 
 ## Teardown
 

@@ -1,24 +1,24 @@
-feat(headscale): seed host config from the published artifact and back up state
+feat(edge): default-deny firewall for the VPS, with a Docker-aware boundary
 
-Three gaps found while reviewing the stack's safety and reproducibility.
+The host had ufw installed but inactive, so the only thing standing between the
+internet and everything the VPS runs was Docker's own published ports. Now:
+default-deny inbound with a single allowlist (22, 22222, 80, 443, 3478/udp,
+51820/udp).
 
-Seeding: /opt/headscale/config/config.yaml and extra_records.json are host
-paths Doco-CD never writes, so a rebuilt host would start Headscale with no
-config and crash-loop. bootstrap-secrets.py now copies both from the revision
-Doco-CD actually published. Because Headplane's config editor may legitimately
-change them, they are seeded only when absent and an existing file that differs
-is reported as drift rather than overwritten; --force overwrites, --check never
-writes. Verified in all six states against a throwaway artifact tree.
+ufw only covers host listeners; published container ports are DNAT'd and
+forwarded, so they never reach ufw's INPUT chain. The IPv4 boundary is therefore
+in DOCKER-USER, matching --ctorigdstport rather than --dport: DNAT has already
+rewritten the destination by the time the packet gets there, so a --dport rule
+lets ANY host port mapped onto a container listening on 80/443 through. That leak
+was reproduced (docker run -p 9999:80 nginx was reachable from the internet) and
+is covered by the test in the README.
 
-Backup: headscale-backup is a scheduled one_off job that captures db.sqlite via
-SQLite's online backup API (opened read-only, integrity-checked, archive members
-verified) plus noise_private.key and derp_server_private.key, age-encrypts them
-and uploads to B2. It reuses the existing read-only openbao-backup AppRole for
-the upload key, so it introduces no new credential and no write path into
-OpenBao. Retention depends on a lifecycle rule for the headscale/ prefix, which
-still has to be added in B2.
+The rules are scoped to -i ens3 so container-to-container, tunnel and host
+traffic is untouched.
 
-Also adds /opt/headscale/backup/logs to the headscale-dirs selection and drops
-render-secrets.sh, an unreferenced second path for the cookie secret.
-
-Ansible is untested here: the playbook cannot run from the pod or the Mac.
+Verified live from outside: unlisted port unreachable, allowlisted services all
+still answering (health 200, /derp 426, headplane 302, STUN), and a temporary
+allow for the probe port made it reachable again, proving the block is the rule.
+Ansible for both and the playbook itself are untested: ansible is unavailable on
+the pod and the Mac, so the tags were validated by parsing and by diffing the
+generated rule block against the live chain.

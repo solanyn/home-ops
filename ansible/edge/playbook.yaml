@@ -273,6 +273,72 @@
       when: root_password_status.stdout.split()[1] != 'L'
       tags: [ssh]
 
+    - name: Read the current firewall status
+      ansible.builtin.command: ufw status
+      register: ufw_status
+      changed_when: false
+      check_mode: false
+      tags: [firewall]
+
+    - name: Set firewall default policies
+      ansible.builtin.command: "ufw default {{ item }}"
+      loop:
+        - deny incoming
+        - allow outgoing
+      changed_when: false
+      tags: [firewall]
+
+    # The published ports, and nothing else. ufw covers host listeners (sshd on
+    # 22222, docker-proxy for the IPv6 path); the DOCKER-USER block below covers
+    # the IPv4 DNAT path, where ufw's INPUT rules never see the packet.
+    - name: Allow the ports this host publishes
+      ansible.builtin.command: "ufw allow {{ item.port }} comment {{ item.comment }}"
+      loop:
+        - { port: "22/tcp", comment: tunnel-entry }
+        - { port: "22222/tcp", comment: edge-admin-ssh }
+        - { port: "80/tcp", comment: http-acme }
+        - { port: "443/tcp", comment: https }
+        - { port: "3478/udp", comment: derp-stun }
+        - { port: "51820/udp", comment: tunnel-wireguard }
+      changed_when: false
+      tags: [firewall]
+
+    # Matching on the ORIGINAL destination port matters: by the time a forwarded
+    # packet reaches DOCKER-USER, DNAT has rewritten the port to the container's
+    # internal one, so --dport would allow any host port mapped onto container
+    # 80/443. --ctorigdstport compares against what the client actually dialled.
+    - name: Install the DOCKER-USER boundary
+      ansible.builtin.blockinfile:
+        path: "/etc/ufw/{{ item }}"
+        insertafter: EOF
+        marker: "# {mark} DOCKER-USER boundary (managed by Ansible)"
+        block: |
+          *filter
+          :DOCKER-USER - [0:0]
+          -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+          -A DOCKER-USER -i ens3 -p tcp -m conntrack --ctorigdstport 22 -j RETURN
+          -A DOCKER-USER -i ens3 -p tcp -m conntrack --ctorigdstport 80 -j RETURN
+          -A DOCKER-USER -i ens3 -p tcp -m conntrack --ctorigdstport 443 -j RETURN
+          -A DOCKER-USER -i ens3 -p tcp -m conntrack --ctorigdstport 22222 -j RETURN
+          -A DOCKER-USER -i ens3 -p udp -m conntrack --ctorigdstport 3478 -j RETURN
+          -A DOCKER-USER -i ens3 -p udp -m conntrack --ctorigdstport 51820 -j RETURN
+          -A DOCKER-USER -i ens3 -j DROP
+          COMMIT
+      loop:
+        - after.rules
+        - after6.rules
+      tags: [firewall]
+
+    - name: Reload the firewall
+      ansible.builtin.command: ufw reload
+      changed_when: false
+      tags: [firewall]
+
+    - name: Enable the firewall on boot
+      ansible.builtin.command: ufw --force enable
+      when: "'Status: inactive' in ufw_status.stdout"
+      tags: [firewall]
+
   handlers:
     - name: Validate and reload SSH
       ansible.builtin.shell: |
