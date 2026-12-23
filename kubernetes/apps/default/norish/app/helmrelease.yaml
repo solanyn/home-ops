@@ -73,18 +73,18 @@ spec:
         ports:
           http:
             port: *port
-      route:
-        app:
-          rules:
-            - backendRefs:
-                - identifier: app
-                  port: *port
-          hostnames:
-            - "{{ .Release.Name }}.goyangi.io"
-          parentRefs:
-            - name: envoy-internal
-              namespace: network
-              sectionName: https
+    route:
+      app:
+        hostnames:
+          - "{{ .Release.Name }}.goyangi.io"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *port
     persistence:
       uploads:
         existingClaim: "{{ .Release.Name }}"
