@@ -12,7 +12,9 @@ Headplane mounts `/opt/headscale/config` writable so its configuration editor ca
 
 ## Authentication
 
-Headplane signs users in through Pocket ID. The `headplane` OIDC client already exists in the operator CRDs with the callback `https://headplane.goyangi.io/admin/oidc/callback`, restricted to the `admin` group. PKCE stays off because the client has `pkceEnabled: false`; set both if that changes. The client secret is delivered as the file `/opt/headscale/secrets/headplane-oidc` (root-owned `0600`) and read through `oidc.client_secret_path`. Operators are created in Pocket ID; authentication is passkey-only. Headscale API-key login stays available as a fallback because `oidc.disable_api_key_login` is not set.
+Headplane signs users in through Pocket ID, and that is the only way in: `oidc.disable_api_key_login` is set, so `/admin/login` redirects straight to `/admin/oidc/start` and no API-key form is served. The `headplane` OIDC client exists in the operator CRDs with the callback `https://headplane.goyangi.io/admin/oidc/callback`, restricted to the `admin` group, so only group members can sign in — currently just `ac`. PKCE stays off because the client has `pkceEnabled: false`; set both if that changes. The client secret is delivered as the file `/opt/headscale/secrets/headplane-oidc` (root-owned `0600`) and read through `oidc.client_secret_path`. `default_role: admin` covers members admitted by the group gate until a role claim exists. The first OIDC user to sign in becomes Headplane's owner.
+
+Headplane still needs the Headscale API key from `api_key_path` to talk to Headscale; disabling API-key login removes that key as a sign-in credential, not as Headplane's upstream credential. To recover from a broken IdP, unset `disable_api_key_login`, redeploy and sign in with the key.
 
 ## Config sources
 
