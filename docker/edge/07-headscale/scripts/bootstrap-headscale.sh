@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Entry point for the edge host-secret bootstrap. The logic lives in
-# bootstrap-secrets.py: cluster Secrets -> /opt/headscale/secrets, with no OpenBao
-# token and no 1Password read. Pass --check to compare without writing anything.
+# Entry point for edge host provisioning. The logic lives in bootstrap-secrets.py:
+# cluster Secrets -> /opt/headscale/secrets, plus config/config.yaml and
+# config/extra_records.json seeded from the published artifact for the host path
+# Doco-CD does not write. No OpenBao token and no 1Password read.
+# --check compares without writing; --force overwrites a config file that has drifted.
 set -euo pipefail
 set +x
 umask 077

@@ -1,0 +1,24 @@
+feat(headscale): seed host config from the published artifact and back up state
+
+Three gaps found while reviewing the stack's safety and reproducibility.
+
+Seeding: /opt/headscale/config/config.yaml and extra_records.json are host
+paths Doco-CD never writes, so a rebuilt host would start Headscale with no
+config and crash-loop. bootstrap-secrets.py now copies both from the revision
+Doco-CD actually published. Because Headplane's config editor may legitimately
+change them, they are seeded only when absent and an existing file that differs
+is reported as drift rather than overwritten; --force overwrites, --check never
+writes. Verified in all six states against a throwaway artifact tree.
+
+Backup: headscale-backup is a scheduled one_off job that captures db.sqlite via
+SQLite's online backup API (opened read-only, integrity-checked, archive members
+verified) plus noise_private.key and derp_server_private.key, age-encrypts them
+and uploads to B2. It reuses the existing read-only openbao-backup AppRole for
+the upload key, so it introduces no new credential and no write path into
+OpenBao. Retention depends on a lifecycle rule for the headscale/ prefix, which
+still has to be added in B2.
+
+Also adds /opt/headscale/backup/logs to the headscale-dirs selection and drops
+render-secrets.sh, an unreferenced second path for the cookie secret.
+
+Ansible is untested here: the playbook cannot run from the pod or the Mac.

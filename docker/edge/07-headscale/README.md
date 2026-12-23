@@ -19,7 +19,7 @@ Headplane mounts `/opt/headscale/config` writable so its configuration editor ca
 
 `/var/lib/headplane` is a named volume (`headplane-data`) because Headplane keeps its own SQLite database there: `users` (OIDC subject to Headscale user mapping, roles and capabilities), `auth_sessions` (session and API-key hashes) and `host_info` cache. Losing that volume means re-onboarding users and losing sessions even though node data still lives in Headscale.
 
-`dns.extra_records_path` points at `/etc/headscale/extra_records.json`, which Headplane writes through its writable config mount while Headscale only reads it. With it set, DNS records edited in Headplane apply without a restart. Seed that file (a JSON array, `[]` is fine) on the host before the stack starts. Headscale rejects `dns.extra_records` and `dns.extra_records_path` in the same config and exits with a fatal config error, so the inline `extra_records` list must not be present.
+`dns.extra_records_path` points at `/etc/headscale/extra_records.json`, which Headplane writes through its writable config mount while Headscale only reads it. With it set, DNS records edited in Headplane apply without a restart. `bootstrap-secrets.py` seeds that file (a JSON array, `[]` initially) on a host where it is absent. Headscale rejects `dns.extra_records` and `dns.extra_records_path` in the same config and exits with a fatal config error, so the inline `extra_records` list must not be present.
 
 ## Authentication
 
@@ -35,21 +35,35 @@ Headplane still needs the Headscale API key from `api_key_path` to talk to Heads
 
 ## Config sources
 
-Two config sources differ and both matter. Compose comes from the Doco-CD artifact checkout, so `./config/headplane.yaml` is the committed file and a push updates it. Headscale's config and Headplane's view of it are the **host** path `/opt/headscale/config`, which Doco-CD does not write: seed `config.yaml` there from the committed copy when it changes, then restart Headscale. The host path is deliberate, because a configuration edit saved in the Headplane UI must survive the next deploy, which it would not if it were bind-mounted from the per-revision artifact directory.
+Three config paths differ and all of them matter.
+
+- `./config/headplane.yaml` comes from the Doco-CD artifact checkout, so a push updates it directly.
+- `./config/config.yaml` and `./config/extra_records.json` are committed, but the containers read them
+  from the **host** path `/opt/headscale/config`, which Doco-CD never writes. On a rebuilt host,
+  `bootstrap-secrets.py` copies them into place from the revision Doco-CD actually published: without
+  that step Headscale starts with no config and crash-loops. Restart Headscale after `config.yaml`
+  changes.
+- The host path is deliberate, because a configuration edit saved in the Headplane UI must survive the
+  next deploy, which it would not if it were bind-mounted from the per-revision artifact directory.
+
+Because Headplane may legitimately rewrite both host files, they are seeded **only when absent** and an
+existing file that differs from the artifact is reported as `drift` rather than overwritten. `--force`
+overwrites; `--check` never writes.
 
 The Compose service config uses `HEADPLANE_CONFIG_PATH`; the OIDC and cookie secrets are mounted from `/opt/headscale/secrets` at `/run/secrets` and referenced by the application config. The corresponding Doco-CD external-secret mappings have been removed, so missing 1Password fields for those names are not Doco-CD deployment prerequisites.
 
 ## Host paths and rollback
 
-The required bind mounts are `/opt/headscale/config`, `/opt/headscale/data`, `/opt/headscale/run` and `/opt/headscale/secrets`, plus the `headplane-data` volume. Use only the reviewed `headscale-dirs` Ansible selection to create host paths; do not use broad `data-dirs`, and never run the full edge playbook for this preparation because it can rewrite Doco-CD credentials from environment lookups. Do not delete Headscale database, key or session paths during rollback.
+The required bind mounts are `/opt/headscale/config`, `/opt/headscale/data`, `/opt/headscale/run`, `/opt/headscale/secrets` and `/opt/headscale/backup/logs`, plus the `headplane-data` volume. `/opt/headscale/data` holds the tailnet's identities and is backed up (below): losing it means re-registering every node under a new server identity. Use only the reviewed `headscale-dirs` Ansible selection to create host paths; do not use broad `data-dirs`, and never run the full edge playbook for this preparation because it can rewrite Doco-CD credentials from environment lookups. Do not delete Headscale database, key or session paths during rollback.
 
 Keep `/opt/headscale/docker-compose.yaml` absent. Doco-CD runs the stack from its own artifact checkout, so a copy on the host risks duplicate containers if it is ever run by hand.
 
 ## Host secret provisioning
 
-`scripts/bootstrap-secrets.py` (entry point: `scripts/bootstrap-headscale.sh`) installs the three
-host secret files from cluster Secrets and needs kubectl only — no OpenBao token and no 1Password
-read:
+`scripts/bootstrap-secrets.py` (entry point: `scripts/bootstrap-headscale.sh`) provisions the host in
+two halves and needs kubectl plus the edge SSH key only — no OpenBao token and no 1Password read.
+
+Secret files, from cluster Secrets:
 
 | host file                                 | cluster source                                  |
 | ----------------------------------------- | ----------------------------------------------- |
@@ -64,15 +78,44 @@ and sha256 prefixes. `--check` compares without writing. The Headscale API key i
 rewritten: Headscale generates it, it lives in the Headscale database, and its lifecycle is in
 `docs/headplane-headscale-key-procedure.md`.
 
+Then the repo-managed config files, copied inside the VPS from the published artifact:
+
+| host file                                  | artifact source                                      |
+| ------------------------------------------ | ---------------------------------------------------- |
+| `/opt/headscale/config/config.yaml`        | `docker/edge/07-headscale/config/config.yaml`        |
+| `/opt/headscale/config/extra_records.json` | `docker/edge/07-headscale/config/extra_records.json` |
+
 Run it from the trusted workstation bridge (`mac.internal`), which is the only place the edge SSH key
 exists. After a rotation, re-run it and restart the containers: Headscale and Headplane read these
-files only at startup.
+files only at startup. On a fresh host run it after Doco-CD has deployed once (which publishes the
+artifact it copies from), then restart Doco-CD so the stack picks up the seeded config.
 
 Do not hand-install these files with `kubectl get secret -o jsonpath='{.data.client-secret}'` output.
 That field is base64, and writing it verbatim to the file makes Headscale present the base64 text as
 its `client_secret`, which Pocket ID rejects as `invalid_client` at the first enrolment attempt. The
 failure is silent until a login is tried, because Headscale only reads the secret during the token
 exchange.
+
+## Backups
+
+`headscale-backup` is a Doco-CD `one_off` job (03:37 daily, staggered after the OpenBao job) that
+captures the three things Headscale cannot regenerate — `db.sqlite` (users, nodes, routes, policy),
+`noise_private.key` (the control-plane identity) and `derp_server_private.key` — as an
+age-encrypted tarball in `goyangi-edge/headscale`.
+
+- The database is captured with SQLite's online backup API opened read-only, so the archive is
+  consistent while Headscale keeps running and no journal is created beside the live database. The
+  copy is checked with `PRAGMA integrity_check` and the archive members are listed back before upload.
+- It reuses the existing read-only `openbao-backup` AppRole purely to fetch the B2 upload key. That
+  role can only read `sys/storage/raft/snapshot` and `kv/data/backblaze` — no write, delete or restore
+  — so this job introduces no new credential and no write path into OpenBao.
+- The job never restores, and it is not a disaster-recovery automation. Restore is manual and offline:
+  fetch the object, decrypt with `age -d` and the private key, stop Headscale, put `db.sqlite` and the
+  key files back in `/opt/headscale/data`, start Headscale.
+- Retention is whatever the bucket lifecycle rule applies to the `headscale/` prefix. That rule has to
+  be added in B2 separately; the existing rule covers only `openbao/`.
+- `headplane-data` (the UI's own volume: users, sessions) is not covered. Losing it means re-onboarding
+  UI users through OIDC, not losing the tailnet or its nodes.
 
 NetBird was removed; this change does not recreate it. Tailscale clients, routes, DNS and UniFi configuration are untouched. Do not change or migrate any VPN client until a separate acceptance gate passes.
 
@@ -85,6 +128,11 @@ NetBird was removed; this change does not recreate it. Tailscale clients, routes
 - `/admin/login` redirects to `/admin/oidc/start` and serves no API-key field, so Pocket ID is the only way in.
 - `headscale-oidc` and `headplane-oidc` on the host are byte-identical to the operator's Secrets, and
   `bootstrap-secrets.py --check` reports 0 files changed.
+- Seeding is verified in all six states against a throwaway artifact tree: absent → seeded, matching →
+  `same`, differing → `drift` with the host file left untouched, `--check` → never writes, `--force` →
+  `overwrote`, and no published artifact → `no-artifact` with no write.
+- The backup job was run by hand (`docker compose run --rm headscale-backup`) and uploaded a verified
+  object; see the log at `/opt/headscale/backup/logs/backup.log`.
 
 ## Rotating a client secret
 

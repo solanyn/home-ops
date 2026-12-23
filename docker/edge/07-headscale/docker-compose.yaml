@@ -39,6 +39,41 @@ services:
     networks:
       - edge
 
+  # Offsite state backup job. Doco-CD schedules an ephemeral `one_off` container per
+  # run (never on deployment): SQLite online backup + server identities -> age -> B2
+  # `goyangi-edge/headscale`. It reuses the read-only `openbao-backup` AppRole purely
+  # to fetch the B2 upload key, so no new OpenBao credential exists for this stack.
+  headscale-backup:
+    container_name: headscale-backup
+    image: alpine:3.21
+    restart: "no"
+    entrypoint: ["/bin/sh", "/usr/local/bin/headscale-backup.sh"]
+    environment:
+      BAO_ADDR: http://openbao:8200
+      BAO_ROLE_ID: 4d593c28-c944-28a3-9d67-7042a8658198
+      BAO_SECRET_ID_FILE: /run/secrets/openbao_backup_secret_id
+      B2_ENDPOINT: https://s3.us-east-005.backblazeb2.com
+      B2_BUCKET: goyangi-edge
+      BACKUP_PREFIX: headscale
+      AGE_RECIPIENT: age1yq7xwc03yg7gp2ew9k3jehrz6ctlmuwsffypwvskvl27e26frqmqa5d7de
+      DATA_DIR: /data
+      LOG_FILE: /var/log/headscale-backup/backup.log
+    volumes:
+      - ./scripts/headscale-backup.sh:/usr/local/bin/headscale-backup.sh:ro
+      - /opt/headscale/data:/data:ro
+      - /opt/headscale/backup/logs:/var/log/headscale-backup
+    secrets:
+      - openbao_backup_secret_id
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      cd.doco.job.enabled: "true"
+      # 20 minutes after the OpenBao job (03:17) so the two never share the AppRole at once.
+      cd.doco.job.schedule: "37 3 * * *"
+      cd.doco.job.execution_mode: one_off
+    networks:
+      - edge
+
 volumes:
   headplane-data:
 
@@ -46,3 +81,9 @@ networks:
   edge:
     name: edge
     external: true
+
+secrets:
+  # Same host credential the openbao-backup job uses (0600 root, written by
+  # `mise run //docker/edge:openbao-backup-provision`). Read-only AppRole.
+  openbao_backup_secret_id:
+    file: /opt/openbao/backup/secret-id

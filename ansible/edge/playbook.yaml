@@ -168,7 +168,8 @@
         - { path: /opt/headscale/data, mode: "0750" }
         - { path: /opt/headscale/run, mode: "0755" }
         - { path: /opt/headscale/headplane, mode: "0750" }
-      tags: [data-dirs]
+        - { path: /opt/headscale/backup/logs, mode: "0755" }
+      tags: [data-dirs, headscale-dirs]
 
     - name: Create headscale secret directory
       ansible.builtin.file:
@@ -177,7 +178,7 @@
         owner: root
         group: root
         mode: "0700"
-      tags: [data-dirs]
+      tags: [data-dirs, headscale-dirs]
 
     - name: Create openbao data directory
       ansible.builtin.file:

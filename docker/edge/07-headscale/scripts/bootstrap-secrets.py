@@ -1,17 +1,28 @@
 #!/usr/bin/env python3
-"""Install the Headscale/Headplane host secrets on the edge VPS from cluster Secrets.
+"""Provision the Headscale/Headplane host state on the edge VPS.
 
-Every value comes from a Kubernetes Secret in the ``default`` namespace, so the only
-credential this needs is kubectl access to the cluster -- no OpenBao token and no
-1Password read:
+Two independent halves, neither of which needs an OpenBao token or a 1Password read:
 
-  headscale-oidc    client-secret  -> /opt/headscale/secrets/headscale-oidc
-  headplane-oidc    client-secret  -> /opt/headscale/secrets/headplane-oidc
-  headplane-cookie  cookie-secret  -> /opt/headscale/secrets/headplane-cookie
+1. Secret files, from Kubernetes Secrets in the ``default`` namespace:
 
-``headscale-oidc`` and ``headplane-oidc`` are owned by the Pocket ID operator (their
-CRs set ``secret.storeClientSecret: true``). ``headplane-cookie`` is materialised from
-OpenBao by the ExternalSecret in kubernetes/apps/default/headscale.
+     headscale-oidc    client-secret  -> /opt/headscale/secrets/headscale-oidc
+     headplane-oidc    client-secret  -> /opt/headscale/secrets/headplane-oidc
+     headplane-cookie  cookie-secret  -> /opt/headscale/secrets/headplane-cookie
+
+   ``headscale-oidc`` and ``headplane-oidc`` are owned by the Pocket ID operator (their
+   CRs set ``secret.storeClientSecret: true``). ``headplane-cookie`` is materialised from
+   OpenBao by the ExternalSecret in kubernetes/apps/default/headscale.
+
+2. Repo-managed config files, copied inside the VPS from the revision Doco-CD actually
+   published, because ``/opt/headscale/config`` is a host path that Doco-CD never writes:
+
+     config/config.yaml         -> /opt/headscale/config/config.yaml
+     config/extra_records.json  -> /opt/headscale/config/extra_records.json
+
+   Without this, a rebuilt host starts Headscale with no config and crash-loops. These
+   two are seeded only when absent: Headplane's config editor is allowed to change them
+   deliberately, so an existing file is reported as ``drift`` rather than overwritten.
+   ``--force`` overwrites, ``--check`` never writes.
 
 The Headscale API key is deliberately not sourced here: Headscale generates it, it
 lives in the Headscale database, and it is already installed on the host. This script
@@ -27,12 +38,17 @@ import base64
 import hashlib
 import os
 import re
+import shlex
 import subprocess
 import sys
 from dataclasses import dataclass
 
 NAMESPACE = "default"
 REMOTE_DIR = "/opt/headscale/secrets"
+ARTIFACT_ROOT = (
+    "/var/lib/docker/volumes/doco-cd_data/_data/github.com/solanyn/home-ops/artifacts"
+)
+STACK_REL = "docker/edge/07-headscale"
 CLIENT_SECRET_RE = re.compile(rb"[A-Za-z0-9_\-]{16,}\Z")
 COOKIE_SECRET_RE = re.compile(rb"[A-Za-z0-9_\-]{32}\Z")
 
@@ -51,6 +67,19 @@ MATERIALS = (
     Material("headplane-cookie", "headplane-cookie", "cookie-secret", COOKIE_SECRET_RE),
 )
 API_KEY_DEST = "headscale-api-key"
+
+
+@dataclass(frozen=True)
+class RepoFile:
+    rel: str
+    dest: str
+    mode: str
+
+
+REPO_FILES = (
+    RepoFile("config/config.yaml", "/opt/headscale/config/config.yaml", "0644"),
+    RepoFile("config/extra_records.json", "/opt/headscale/config/extra_records.json", "0644"),
+)
 
 
 def run(argv, stdin=None):
@@ -108,8 +137,38 @@ def install(ssh, dest, payload):
         raise RuntimeError("verification failed for %s: remote bytes do not match" % path)
 
 
+def seed_repo_file(ssh, item, check_only, force):
+    """Seed a repo-managed config file from the published artifact. Returns (status, detail)."""
+    glob = "%s/*/%s/%s" % (ARTIFACT_ROOT, STACK_REL, item.rel)
+    shell = (
+        'check=%d; force=%d; src="$(ls -1td %s 2>/dev/null | head -1)"; '
+        'if [ -z "$src" ]; then echo "no-artifact"; exit 0; fi; '
+        'sha_src="$(sha256sum "$src" | cut -c1-16)"; '
+        'rev="$(printf %%s "$src" | sed -E "s#.*/artifacts/([^/]+)/.*#\\1#")"; '
+        'if [ ! -e %s ]; then '
+        '  if [ "$check" = 1 ]; then echo "absent rev=$rev sha=$sha_src"; '
+        '  else install -o root -g root -m %s "$src" %s && echo "seeded rev=$rev sha=$sha_src"; fi; '
+        'elif cmp -s "$src" %s; then echo "same rev=$rev sha=$sha_src"; '
+        'else host_sha="$(sha256sum %s | cut -c1-16)"; '
+        '  if [ "$force" = 1 ] && [ "$check" != 1 ]; then '
+        '    install -o root -g root -m %s "$src" %s && echo "overwrote rev=$rev sha=$sha_src was=$host_sha"; '
+        '  else echo "drift rev=$rev host=$host_sha artifact=$sha_src"; fi; '
+        'fi'
+    ) % (
+        int(check_only), int(force), glob,
+        item.dest, item.mode, item.dest, item.dest, item.dest, item.mode, item.dest,
+    )
+    out = run(ssh + ["sudo sh -c %s" % shlex.quote(shell)]).decode(errors="replace").strip()
+    if not out:
+        out = "unknown"
+    status = out.split()[0]
+    return status, out
+
+
 def main():
-    check_only = "--check" in sys.argv[1:]
+    args = sys.argv[1:]
+    check_only = "--check" in args
+    force = "--force" in args
     ssh = ssh_target()
     try:
         run(ssh + ["sudo install -d -o root -g root -m 0700 %s" % REMOTE_DIR])
@@ -140,7 +199,22 @@ def main():
         else:
             print("%-17s preserved  %3d bytes  sha256=%s  (never rewritten here)" % (API_KEY_DEST, len(api_key), sha256(api_key)))
 
+        drifts = []
+        for item in REPO_FILES:
+            status, detail = seed_repo_file(ssh, item, check_only, force)
+            name = item.dest.rsplit("/", 1)[-1]
+            print("%-17s %s" % (name, detail))
+            if status in ("seeded", "overwrote"):
+                changed += 1
+            elif status == "drift":
+                drifts.append(item.dest)
+            elif status == "no-artifact":
+                drifts.append("%s (no published artifact yet)" % item.dest)
+
         print("%s: %d file(s) changed" % ("check only" if check_only else "bootstrap complete", changed))
+        if drifts:
+            print("drift: %s differ from the published artifact (Headplane edits are expected; "
+                  "use --force to overwrite)" % ", ".join(drifts))
         return 0
     except Exception as exc:
         print("bootstrap failed: %s" % exc, file=sys.stderr)
