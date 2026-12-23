@@ -35,7 +35,6 @@ dns:
       - 1.0.0.1
     split: {}
   search_domains: []
-  extra_records: []
   extra_records_path: /etc/headscale/extra_records.json
 unix_socket: /var/run/headscale/headscale.sock
 unix_socket_permission: "0770"
