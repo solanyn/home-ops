@@ -12,6 +12,7 @@ spec:
   logoutCallbackUrls:
     - https://opencloud.goyangi.io
   allowedUserGroups:
+    - name: storage
     - name: user
 ---
 apiVersion: pocketid.internal/v1alpha1
@@ -27,6 +28,7 @@ spec:
   logoutCallbackUrls:
     - oc://android.opencloud.eu
   allowedUserGroups:
+    - name: storage
     - name: user
 ---
 apiVersion: pocketid.internal/v1alpha1
@@ -42,6 +44,7 @@ spec:
   logoutCallbackUrls:
     - oc://ios.opencloud.eu
   allowedUserGroups:
+    - name: storage
     - name: user
 ---
 apiVersion: pocketid.internal/v1alpha1
@@ -57,4 +60,5 @@ spec:
   logoutCallbackUrls:
     - http://127.0.0.1
   allowedUserGroups:
+    - name: storage
     - name: user
