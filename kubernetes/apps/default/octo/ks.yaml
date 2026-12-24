@@ -8,9 +8,6 @@ spec:
   targetNamespace: default
   components:
     - ../../../../components/kopiur
-  dependsOn:
-    - name: navidrome
-      namespace: default
   interval: 1h
   path: ./kubernetes/apps/default/octo/app
   postBuild:

@@ -23,8 +23,9 @@ spec:
             env:
               ASPNETCORE_ENVIRONMENT: Production
               TZ: Australia/Sydney
-              # Navidrome is the library; Octo sits in front of it on this port.
-              Subsonic__Url: http://navidrome.default.svc.cluster.local:4533
+              # Octo is its own music server: library, accounts and playlists in one
+              # container. Navidrome is no longer the library.
+              Server__Mode: Octo
               Subsonic__AutoDetectDownloadPath: "false"
               Subsonic__DownloadSource: Soulseek
               Subsonic__EnableSearchDiscovery: "true"
@@ -195,6 +196,15 @@ spec:
           octo:
             app:
               - path: /app/config
+      # Temporary, read-only: the "Move to Octo" dashboard page reads this Navidrome
+      # database to bring accounts, playlists and plays across. Drop after migrating.
+      navidrome-data:
+        existingClaim: navidrome
+        advancedMounts:
+          octo:
+            app:
+              - path: /navidrome-data
+                readOnly: true
       media:
         type: nfs
         server: nas.internal
