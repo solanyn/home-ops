@@ -24,7 +24,7 @@ spec:
   modelName: frontier-pool
   proxyRef: litellm
   params:
-    model: openai/deepseek-v4.1-flash-1214
+    model: openai/deepseek-v4.1-flash
     apiBase: https://opencode.ai/inference/go/openai/v1
     apiKeyRef:
       name: litellm
