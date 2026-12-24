@@ -42,5 +42,6 @@ spec:
     supportsPromptCaching: true
     supportsVision: true
     extra:
-      input_cost_per_token: 3.0e-07
-      output_cost_per_token: 1.2e-06
+      input_cost_per_token: 1.5e-07
+      output_cost_per_token: 6.0e-07
+      cache_read_input_token_cost: 3.0e-09

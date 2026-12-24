@@ -78,9 +78,9 @@ spec:
     cooldown_time: 30
     enable_pre_call_checks: true
     fallbacks:
-      - frontier-pool: [coding-pool, simple-pool]
-      - coding-pool: [simple-pool]
-      - kanban-pool: [simple-pool]
+      - coding-pool: [frontier-pool]
+      - kanban-pool: [frontier-pool]
+      - cron-pool: [simple-pool]
   callbacks:
     success: [prometheus]
     failure: [prometheus]

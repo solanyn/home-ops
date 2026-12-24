@@ -2,6 +2,115 @@
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
+  name: decisions-pool-go-jev-116
+spec:
+  modelName: decisions-pool
+  proxyRef: litellm
+  params:
+    model: openai/jev-1.16
+    apiBase: https://opencode.ai/inference/go/openai
+    apiKeyRef:
+      name: litellm
+      key: OPENCODE_API_KEY
+    additional:
+      order: 1
+      provider_affinity_header: x-opencode-session
+      extra_headers:
+        User-Agent: litellm/1.110.4
+        x-opencode-session: litellm-opencode-go
+  info:
+    mode: decisions
+    maxInputTokens: 64000
+    supportsVision: true
+    extra:
+      input_cost_per_token: 2.1e-08
+      output_cost_per_token: 0
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: decisions-pool-go-jev-114
+spec:
+  modelName: decisions-pool
+  proxyRef: litellm
+  params:
+    model: openai/jev-1.14
+    apiBase: https://opencode.ai/inference/go/openai
+    apiKeyRef:
+      name: litellm
+      key: OPENCODE_API_KEY
+    additional:
+      order: 2
+      provider_affinity_header: x-opencode-session
+      extra_headers:
+        User-Agent: litellm/1.110.4
+        x-opencode-session: litellm-opencode-go
+  info:
+    mode: decisions
+    maxInputTokens: 64000
+    supportsVision: true
+    extra:
+      input_cost_per_token: 4.2e-08
+      output_cost_per_token: 0
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: decisions-pool-go-gemini-2
+spec:
+  modelName: decisions-pool
+  proxyRef: litellm
+  params:
+    model: openai/gemini-decision-2
+    apiBase: https://opencode.ai/inference/go/openai
+    apiKeyRef:
+      name: litellm
+      key: OPENCODE_API_KEY
+    additional:
+      order: 3
+      provider_affinity_header: x-opencode-session
+      extra_headers:
+        User-Agent: litellm/1.110.4
+        x-opencode-session: litellm-opencode-go
+  info:
+    mode: decisions
+    maxInputTokens: 262144
+    supportsVision: true
+    extra:
+      input_cost_per_token: 1.0e-07
+      output_cost_per_token: 0
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: decisions-pool-go-luna
+spec:
+  modelName: decisions-pool
+  proxyRef: litellm
+  params:
+    model: openai/gpt-6-luna-decision
+    apiBase: https://opencode.ai/inference/go/openai
+    apiKeyRef:
+      name: litellm
+      key: OPENCODE_API_KEY
+    additional:
+      order: 4
+      provider_affinity_header: x-opencode-session
+      extra_headers:
+        User-Agent: litellm/1.110.4
+        x-opencode-session: litellm-opencode-go
+  info:
+    mode: decisions
+    maxInputTokens: 922000
+    supportsVision: true
+    extra:
+      input_cost_per_token: 1.0e-07
+      output_cost_per_token: 0
+      cache_read_input_token_cost: 1.0e-08
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
   name: decisions-pool-pplx
 spec:
   modelName: decisions-pool
@@ -12,7 +121,7 @@ spec:
       name: litellm
       key: OPENROUTER_API_KEY
     additional:
-      order: 1
+      order: 5
       extra_body:
         provider:
           zdr: true
@@ -34,7 +143,7 @@ spec:
       name: litellm
       key: OPENROUTER_API_KEY
     additional:
-      order: 2
+      order: 6
       extra_body:
         provider:
           zdr: true
@@ -56,7 +165,7 @@ spec:
       name: litellm
       key: OPENROUTER_API_KEY
     additional:
-      order: 3
+      order: 7
       extra_body:
         provider:
           zdr: true
