@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: vikunja/vikunja
-              tag: 2.9.1@sha256:9b267e4fa1c8545c95cdd1431168b6eaff8e5227298e4a6d3213b29808136f70
+              tag: 2.9.1@sha256:16a1048ae97df4a591b5f58e7481445c96a1fbc66bf63c0d76533259612f200a
             env:
               PATH: /app/vikunja:$${PATH}
               VIKUNJA_DATABASE_TYPE: postgres
