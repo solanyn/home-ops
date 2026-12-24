@@ -196,15 +196,6 @@ spec:
           octo:
             app:
               - path: /app/config
-      # Temporary, read-only: the "Move to Octo" dashboard page reads this Navidrome
-      # database to bring accounts, playlists and plays across. Drop after migrating.
-      navidrome-data:
-        existingClaim: navidrome
-        advancedMounts:
-          octo:
-            app:
-              - path: /navidrome-data
-                readOnly: true
       media:
         type: nfs
         server: nas.internal

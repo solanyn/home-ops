@@ -51,7 +51,6 @@ resources:
   - ./qbittorrent/ks.yaml
   - ./koito/ks.yaml
   - ./slskd/ks.yaml
-  - ./navidrome/ks.yaml
   - ./norish/ks.yaml
   - ./octo/ks.yaml
   - ./lidarr/ks.yaml
