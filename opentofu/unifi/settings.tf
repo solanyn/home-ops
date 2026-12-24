@@ -13,4 +13,11 @@ resource "unifi_setting" "global_switch" {
     jumboframe_enabled     = false
     stp_version            = "rstp"
   }
+
+  mgmt = {
+    auto_upgrade = {
+      enabled = false
+      hour    = 3
+    }
+  }
 }
