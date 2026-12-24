@@ -16,7 +16,7 @@ resource "unifi_setting" "global_switch" {
 
   mgmt = {
     auto_upgrade = {
-      enabled = false
+      enabled = true
       hour    = 3
     }
   }
