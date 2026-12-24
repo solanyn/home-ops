@@ -60,7 +60,7 @@ spec:
                 if [ -d /opt/data/profiles/.deleted ]; then
                   for marker in /opt/data/profiles/.deleted/*; do
                     [ -f "$marker" ] || continue
-                    profile="${marker##*/}"
+                    profile="$(basename "$marker")"
                     rm -rf "/opt/data/profiles/$profile"
                     if [ "$(cat "$marker" 2>/dev/null || true)" != "deleted" ]; then
                       printf 'deleted\n' > "$marker"
