@@ -32,12 +32,12 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: simple-pool-qwen
+  name: simple-pool-inkling
 spec:
   modelName: simple-pool
   proxyRef: litellm
   params:
-    model: openrouter/qwen/qwen3.5-9b
+    model: openrouter/thinkingmachines/inkling-2-mini
     apiKeyRef:
       name: litellm
       key: OPENROUTER_API_KEY
@@ -49,22 +49,23 @@ spec:
           require_parameters: true
   info:
     mode: chat
-    maxInputTokens: 262144
+    maxInputTokens: 1048576
     supportsFunctionCalling: true
+    supportsVision: true
     extra:
-      input_cost_per_token: 8.5e-08
-      output_cost_per_token: 1.25e-07
-      cache_read_input_token_cost: 7.65e-08
+      input_cost_per_token: 2.475e-08
+      output_cost_per_token: 9.9e-08
+      cache_read_input_token_cost: 1.176e-08
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: simple-pool-gemma
+  name: simple-pool-qwen4
 spec:
   modelName: simple-pool
   proxyRef: litellm
   params:
-    model: openrouter/google/gemma-4-26b-a4b-it
+    model: openrouter/qwen/qwen4-35b-a3b
     apiKeyRef:
       name: litellm
       key: OPENROUTER_API_KEY
@@ -76,23 +77,22 @@ spec:
           require_parameters: true
   info:
     mode: chat
-    maxInputTokens: 262144
+    maxInputTokens: 500000
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      input_cost_per_token: 7.5e-08
-      output_cost_per_token: 2.25e-07
-      cache_read_input_token_cost: 3.75e-08
+      input_cost_per_token: 2.0e-08
+      output_cost_per_token: 1.5e-07
 ---
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: simple-pool-ministral
+  name: simple-pool-hy41
 spec:
   modelName: simple-pool
   proxyRef: litellm
   params:
-    model: openrouter/mistralai/ministral-8b-2512
+    model: openrouter/tencent/hy4.1-flash
     apiKeyRef:
       name: litellm
       key: OPENROUTER_API_KEY
@@ -104,9 +104,10 @@ spec:
           require_parameters: true
   info:
     mode: chat
-    maxInputTokens: 262144
+    maxInputTokens: 1048576
     supportsFunctionCalling: true
+    supportsVision: true
     extra:
-      input_cost_per_token: 1.5e-07
-      output_cost_per_token: 1.5e-07
-      cache_read_input_token_cost: 1.5e-08
+      input_cost_per_token: 3.5e-08
+      output_cost_per_token: 1.405e-07
+      cache_read_input_token_cost: 1.5e-09
