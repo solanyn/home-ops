@@ -3,18 +3,17 @@
 apiVersion: tuppr.home-operations.com/v1alpha1
 kind: KubernetesUpgrade
 metadata:
-    name: kubernetes
+  name: kubernetes
 spec:
-    kubernetes:
-        # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
-        version: v1.36.3
-    healthChecks:
-        - apiVersion: kopiur.home-operations.com/v1alpha1
-          kind: Snapshot
-          expr: |-
-              status.phase != 'Running'
-        - apiVersion: kopiur.home-operations.com/v1alpha1
-          kind: Restore
-          expr: |-
-              !(status.phase in ['Resolving', 'Restoring'])
-
+  kubernetes:
+    # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
+    version: v1.38.0
+  healthChecks:
+    - apiVersion: kopiur.home-operations.com/v1alpha1
+      kind: Snapshot
+      expr: |-
+        status.phase != 'Running'
+    - apiVersion: kopiur.home-operations.com/v1alpha1
+      kind: Restore
+      expr: |-
+        !(status.phase in ['Resolving', 'Restoring'])
