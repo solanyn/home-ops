@@ -10,7 +10,7 @@
 }
 
 towonel.goyangi.io {
-  log
+	log
 	reverse_proxy towonel-hub:8443
 }
 
