@@ -480,7 +480,7 @@ static_resources:
                         - match:
                             prefix: /.well-known/acme-challenge/
                           route:
-                            cluster: caddy_acme
+                            cluster: lego_acme
                         - match:
                             prefix: /
                           redirect:
@@ -605,6 +605,19 @@ static_resources:
             name: envoy.transport_sockets.raw_buffer
             typed_config:
               "@type": type.googleapis.com/envoy.extensions.transport_sockets.raw_buffer.v3.RawBuffer
+    - name: lego_acme
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 5s
+      load_assignment:
+        cluster_name: lego_acme
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: lego-acme
+                      port_value: 8080
     - name: caddy_acme
       type: STRICT_DNS
       dns_lookup_family: V4_ONLY
