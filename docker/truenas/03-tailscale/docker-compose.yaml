@@ -21,7 +21,7 @@ services:
       TS_ACCEPT_DNS: "true"
       TS_AUTHKEY: ${TAILSCALE_AUTHKEY_NAS:?TAILSCALE_AUTHKEY_NAS is required}
       TS_AUTH_ONCE: "true"
-      TS_EXTRA_ARGS: "--login-server=https://headscale.goyangi.io --accept-routes"
+      TS_EXTRA_ARGS: "--login-server=https://headscale.goyangi.io"
       TS_HOSTNAME: truenas-scale
       TS_SOCKET: /var/run/tailscale/tailscaled.sock
       TS_STATE_DIR: /var/lib/tailscale
