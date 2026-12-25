@@ -165,7 +165,7 @@ spec:
               API_SERVER_PORT: "8643"
               HERMES_HOME: /opt/data
               HOME: /opt/data
-              PATH: /opt/data/homebrew/.linuxbrew/bin:/opt/data/homebrew/.linuxbrew/sbin:/opt/hermes/bin:/usr/local/bin:/usr/bin:/bin
+              PATH: /opt/data/.local/share/mise/shims:/opt/data/home/.local/bin:/opt/hermes/bin:/usr/local/bin:/usr/bin:/bin
               S6_YES_I_WANT_A_WORLD_WRITABLE_RUN_BECAUSE_KUBERNETES: "1"
               HONCHO_BASE_URL: http://honcho.ai.svc.cluster.local
               MATRIX_AUTO_THREAD: "false"
@@ -235,7 +235,7 @@ spec:
             env:
               HERMES_HOME: /opt/data
               HOME: /opt/data
-              PATH: /opt/data/homebrew/.linuxbrew/bin:/opt/data/homebrew/.linuxbrew/sbin:/opt/hermes/bin:/usr/local/bin:/usr/bin:/bin
+              PATH: /opt/data/.local/share/mise/shims:/opt/data/home/.local/bin:/opt/hermes/bin:/usr/local/bin:/usr/bin:/bin
               HERMES_GATEWAY_LOCK_DIR: /run/hermes/gateway-locks
               GATEWAY_HEALTH_URL: http://localhost:8642
               TZ: Australia/Sydney
