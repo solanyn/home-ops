@@ -22,6 +22,17 @@ Headplane mounts `/opt/headscale/config` writable so its configuration editor ca
 
 `dns.extra_records_path` points at `/etc/headscale/extra_records.json`, which Headplane writes through its writable config mount while Headscale only reads it. With it set, DNS records edited in Headplane apply without a restart. `bootstrap-secrets.py` seeds that file (a JSON array, `[]` initially) on a host where it is absent. Headscale rejects `dns.extra_records` and `dns.extra_records_path` in the same config and exits with a fatal config error, so the inline `extra_records` list must not be present.
 
+## DNS
+
+Headscale sends clients `tail.goyangi.io` as MagicDNS plus a split route for
+`goyangi.io` to the `dns` node's IPv6 ingress `fd7a:115c:a1e0:69::4` (the
+Kubernetes `tailscale-dns` proxy in front of k8s-gateway). Cluster addresses
+win; non-cluster `goyangi.io` names fall through to public resolvers.
+
+Verified from a client: MagicDNS returned `edge-vps.tail.goyangi.io -> 100.69.0.5`,
+the split resolver returned `grimmory.goyangi.io -> 192.168.69.126`, and
+`headscale.goyangi.io` fell through to `139.99.135.40` over both UDP and TCP.
+
 ## Authentication
 
 Headplane signs users in through Pocket ID, and that is the only way in: `oidc.disable_api_key_login` is set, so `/admin/login` redirects straight to `/admin/oidc/start` and no API-key form is served. The `headplane` OIDC client exists in the operator CRDs with the callback `https://headplane.goyangi.io/admin/oidc/callback`, restricted to the `admin` group, so only group members can sign in — currently just `ac`. PKCE stays off because the client has `pkceEnabled: false`; set both if that changes. The client secret is delivered as the file `/opt/headscale/secrets/headplane-oidc` (root-owned `0600`) and read through `oidc.client_secret_path`. `default_role: admin` covers members admitted by the group gate until a role claim exists.
@@ -97,6 +108,22 @@ That field is base64, and writing it verbatim to the file makes Headscale presen
 its `client_secret`, which Pocket ID rejects as `invalid_client` at the first enrolment attempt. The
 failure is silent until a login is tried, because Headscale only reads the secret during the token
 exchange.
+
+## Client identity and restore
+
+Operator proxies keep their tailnet identity in Kubernetes state Secrets
+(`ts-<resource>-<suffix>-0`, mounted as `tailscaledconfig-0`). A Headscale
+restart is non-destructive: the six node IDs and IP assignments survived the
+restart used to apply the DNS config. Do not delete or rename the Connector or
+the `tailscale-dns` Service to force re-authentication; that changes the parent
+UID and generates new state Secrets and nodes.
+
+Restoring `/opt/headscale/data` from the B2 backup preserves `db.sqlite` (node
+IDs, IP allocations, routes, policy, OAuth clients and API keys) plus the
+server's Noise/DERP keys, so operator and manual clients reconnect as the same
+nodes. A fresh database loses all of that; Headscale 0.30 offers no API to pin a
+replacement node to an old IP, so restore the backup rather than re-enrolling
+when IP stability matters.
 
 ## Backups
 
