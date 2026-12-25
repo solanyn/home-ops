@@ -4,7 +4,7 @@ name: headscale
 services:
   headscale:
     container_name: headscale
-    image: headscale/headscale:v0.29.9@sha256:283bc78297214ae91da36c90ac0ee71c81a98afc2d47e0f4bd1eecde049ae1c8
+    image: headscale/headscale:v0.30.0-beta.1@sha256:0262ab94c6fc367abbc71781f2c28258357ffb939ea1c9d028ef14a7a5738151
     command: serve
     restart: unless-stopped
     stop_grace_period: 30s

@@ -2,8 +2,6 @@
 server_url: https://headscale.goyangi.io
 listen_addr: 0.0.0.0:8080
 metrics_listen_addr: 127.0.0.1:9090
-grpc_listen_addr: 127.0.0.1:50443
-grpc_allow_insecure: false
 trusted_proxies: []
 noise:
   private_key_path: /var/lib/headscale/noise_private.key
@@ -40,12 +38,15 @@ dns:
   extra_records_path: /etc/headscale/extra_records.json
 unix_socket: /var/run/headscale/headscale.sock
 unix_socket_permission: "0770"
+policy:
+  mode: file
+  path: policy.hujson
 log:
   level: info
 
 # OpenID Connect
-# See the pinned Headscale 0.29.8 config-example.yaml for client_secret_path.
 oidc:
   issuer: https://id.goyangi.io
   client_id: headscale
-  client_secret_path: /run/secrets/headscale-oidc
+  client_secret: "file:/run/secrets/headscale-oidc"
+  require_provider_at_startup: false

@@ -39,7 +39,7 @@ Headplane still needs the Headscale API key from `api_key_path` to talk to Heads
 Three config paths differ and all of them matter.
 
 - `./config/headplane.yaml` comes from the Doco-CD artifact checkout, so a push updates it directly.
-- `./config/config.yaml` and `./config/extra_records.json` are committed, but the containers read them
+- `./config/config.yaml`, `./config/extra_records.json` and `./config/policy.hujson` are committed, but the containers read them
   from the **host** path `/opt/headscale/config`, which Doco-CD never writes. On a rebuilt host,
   `bootstrap-secrets.py` copies them into place from the revision Doco-CD actually published: without
   that step Headscale starts with no config and crash-loops. Restart Headscale after `config.yaml`
@@ -85,6 +85,7 @@ Then the repo-managed config files, copied inside the VPS from the published art
 | ------------------------------------------ | ---------------------------------------------------- |
 | `/opt/headscale/config/config.yaml`        | `docker/edge/07-headscale/config/config.yaml`        |
 | `/opt/headscale/config/extra_records.json` | `docker/edge/07-headscale/config/extra_records.json` |
+| `/opt/headscale/config/policy.hujson`      | `docker/edge/07-headscale/config/policy.hujson`      |
 
 Run it from the trusted workstation bridge (`mac.internal`), which is the only place the edge SSH key
 exists. After a rotation, re-run it and restart the containers: Headscale and Headplane read these
