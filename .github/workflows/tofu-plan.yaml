@@ -23,6 +23,7 @@ jobs:
     outputs:
       unifi: ${{ steps.roots.outputs.unifi == 'true' }}
       truenas: ${{ steps.roots.outputs.truenas == 'true' }}
+      openbao: ${{ steps.roots.outputs.openbao == 'true' }}
     steps:
       - name: Get Changed Files
         id: changed-files
@@ -38,26 +39,29 @@ jobs:
           echo "changed: $CHANGED"
           unifi=false
           truenas=false
+          openbao=false
           # changed_files is a JSON array; one path per iteration.
           for f in $(printf '%s' "$CHANGED" | tr -d '[]"' | tr ',' '\n'); do
               case "$f" in
                   opentofu/unifi/*) unifi=true ;;
                   opentofu/truenas/*) truenas=true ;;
+                  opentofu/openbao/*) openbao=true ;;
                   *)
                       # Change outside a known root, or at the opentofu/ level:
                       # validate everything so drift cannot hide.
                       unifi=true
                       truenas=true
+                      openbao=true
                       ;;
               esac
           done
-          echo "unifi=$unifi" >> "$GITHUB_OUTPUT"
-          echo "truenas=$truenas" >> "$GITHUB_OUTPUT"
+          printf 'unifi=%s\ntruenas=%s\nopenbao=%s\n' \
+              "$unifi" "$truenas" "$openbao" >> "$GITHUB_OUTPUT"
 
   validate:
     name: Validate (${{ matrix.root }})
     needs: filter
-    if: ${{ needs.filter.outputs.unifi == 'true' || needs.filter.outputs.truenas == 'true' }}
+    if: ${{ needs.filter.outputs.unifi == 'true' || needs.filter.outputs.truenas == 'true' || needs.filter.outputs.openbao == 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -69,6 +73,8 @@ jobs:
             output: truenas
           - root: truenas/network
             output: truenas
+          - root: openbao
+            output: openbao
     steps:
       - name: Checkout
         if: ${{ needs.filter.outputs[matrix.output] == 'true' }}
