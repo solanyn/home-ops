@@ -1,0 +1,545 @@
+admin:
+  address:
+    socket_address:
+      address: 127.0.0.1
+      port_value: 9901
+static_resources:
+  listeners:
+    - name: edge_tls_shadow
+      address:
+        socket_address:
+          address: 0.0.0.0
+          port_value: 10443
+      listener_filters:
+        - name: envoy.filters.listener.tls_inspector
+          typed_config:
+            "@type": type.googleapis.com/envoy.extensions.filters.listener.tls_inspector.v3.TlsInspector
+      listener_filters_timeout: 15s
+      filter_chains:
+        - filter_chain_match:
+            transport_protocol: tls
+            server_names:
+              - towonel.goyangi.io
+          transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              common_tls_context:
+                alpn_protocols:
+                  - h2
+                  - http/1.1
+                tls_certificates:
+                  - certificate_chain:
+                      filename: /certs/towonel.goyangi.io/towonel.goyangi.io.crt
+                    private_key:
+                      filename: /certs/towonel.goyangi.io/towonel.goyangi.io.key
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: https_towonel
+                codec_type: AUTO
+                use_remote_address: true
+                forward_client_cert_details: SANITIZE_SET
+                set_current_client_cert_details:
+                  cert: true
+                upgrade_configs:
+                  - upgrade_type: websocket
+                access_log:
+                  - name: envoy.access_loggers.file
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.access_loggers.file.v3.FileAccessLog
+                      path: /dev/stdout
+                      log_format:
+                        text_format_source:
+                          inline_string:
+                            "[%START_TIME%] %REQ(:METHOD)% %REQ(X-ENVOY-ORIGINAL-PATH?:PATH)% %PROTOCOL% %RESPONSE_CODE%
+                            %REQ(:AUTHORITY)% upstream=%UPSTREAM_HOST% peer=%DOWNSTREAM_REMOTE_ADDRESS% ssl=%DOWNSTREAM_TLS_VERSION%
+
+                            "
+                route_config:
+                  name: https_towonel_routes
+                  ignore_port_in_host_matching: true
+                  virtual_hosts:
+                    - name: towonel_goyangi_io
+                      domains:
+                        - towonel.goyangi.io
+                      routes:
+                        - match:
+                            prefix: /
+                          route:
+                            cluster: towonel_hub
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+        - filter_chain_match:
+            transport_protocol: tls
+            server_names:
+              - bao.goyangi.io
+          transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              common_tls_context:
+                alpn_protocols:
+                  - h2
+                  - http/1.1
+                tls_certificates:
+                  - certificate_chain:
+                      filename: /certs/bao.goyangi.io/bao.goyangi.io.crt
+                    private_key:
+                      filename: /certs/bao.goyangi.io/bao.goyangi.io.key
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: https_bao
+                codec_type: AUTO
+                use_remote_address: true
+                forward_client_cert_details: SANITIZE_SET
+                set_current_client_cert_details:
+                  cert: true
+                upgrade_configs:
+                  - upgrade_type: websocket
+                access_log:
+                  - name: envoy.access_loggers.file
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.access_loggers.file.v3.FileAccessLog
+                      path: /dev/stdout
+                      log_format:
+                        text_format_source:
+                          inline_string:
+                            "[%START_TIME%] %REQ(:METHOD)% %REQ(X-ENVOY-ORIGINAL-PATH?:PATH)% %PROTOCOL% %RESPONSE_CODE%
+                            %REQ(:AUTHORITY)% upstream=%UPSTREAM_HOST% peer=%DOWNSTREAM_REMOTE_ADDRESS% ssl=%DOWNSTREAM_TLS_VERSION%
+
+                            "
+                route_config:
+                  name: https_bao_routes
+                  ignore_port_in_host_matching: true
+                  virtual_hosts:
+                    - name: bao_goyangi_io
+                      domains:
+                        - bao.goyangi.io
+                      routes:
+                        - match:
+                            prefix: /
+                          route:
+                            cluster: openbao
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+        - filter_chain_match:
+            transport_protocol: tls
+            server_names:
+              - edge-doco-cd.goyangi.io
+          transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              common_tls_context:
+                alpn_protocols:
+                  - h2
+                  - http/1.1
+                tls_certificates:
+                  - certificate_chain:
+                      filename: /certs/edge-doco-cd.goyangi.io/edge-doco-cd.goyangi.io.crt
+                    private_key:
+                      filename: /certs/edge-doco-cd.goyangi.io/edge-doco-cd.goyangi.io.key
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: https_edge-doco-cd
+                codec_type: AUTO
+                use_remote_address: true
+                forward_client_cert_details: SANITIZE_SET
+                set_current_client_cert_details:
+                  cert: true
+                upgrade_configs:
+                  - upgrade_type: websocket
+                access_log:
+                  - name: envoy.access_loggers.file
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.access_loggers.file.v3.FileAccessLog
+                      path: /dev/stdout
+                      log_format:
+                        text_format_source:
+                          inline_string:
+                            "[%START_TIME%] %REQ(:METHOD)% %REQ(X-ENVOY-ORIGINAL-PATH?:PATH)% %PROTOCOL% %RESPONSE_CODE%
+                            %REQ(:AUTHORITY)% upstream=%UPSTREAM_HOST% peer=%DOWNSTREAM_REMOTE_ADDRESS% ssl=%DOWNSTREAM_TLS_VERSION%
+
+                            "
+                route_config:
+                  name: https_edge-doco-cd_routes
+                  ignore_port_in_host_matching: true
+                  virtual_hosts:
+                    - name: edge-doco-cd_goyangi_io
+                      domains:
+                        - edge-doco-cd.goyangi.io
+                      routes:
+                        - match:
+                            prefix: /
+                          route:
+                            cluster: doco_cd
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+        - filter_chain_match:
+            transport_protocol: tls
+            server_names:
+              - edge-gatus.goyangi.io
+          transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              common_tls_context:
+                alpn_protocols:
+                  - h2
+                  - http/1.1
+                tls_certificates:
+                  - certificate_chain:
+                      filename: /certs/edge-gatus.goyangi.io/edge-gatus.goyangi.io.crt
+                    private_key:
+                      filename: /certs/edge-gatus.goyangi.io/edge-gatus.goyangi.io.key
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: https_edge-gatus
+                codec_type: AUTO
+                use_remote_address: true
+                forward_client_cert_details: SANITIZE_SET
+                set_current_client_cert_details:
+                  cert: true
+                upgrade_configs:
+                  - upgrade_type: websocket
+                access_log:
+                  - name: envoy.access_loggers.file
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.access_loggers.file.v3.FileAccessLog
+                      path: /dev/stdout
+                      log_format:
+                        text_format_source:
+                          inline_string:
+                            "[%START_TIME%] %REQ(:METHOD)% %REQ(X-ENVOY-ORIGINAL-PATH?:PATH)% %PROTOCOL% %RESPONSE_CODE%
+                            %REQ(:AUTHORITY)% upstream=%UPSTREAM_HOST% peer=%DOWNSTREAM_REMOTE_ADDRESS% ssl=%DOWNSTREAM_TLS_VERSION%
+
+                            "
+                route_config:
+                  name: https_edge-gatus_routes
+                  ignore_port_in_host_matching: true
+                  virtual_hosts:
+                    - name: edge-gatus_goyangi_io
+                      domains:
+                        - edge-gatus.goyangi.io
+                      routes:
+                        - match:
+                            prefix: /
+                          route:
+                            cluster: gatus
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+        - filter_chain_match:
+            transport_protocol: tls
+            server_names:
+              - id.goyangi.io
+          transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              common_tls_context:
+                alpn_protocols:
+                  - h2
+                  - http/1.1
+                tls_certificates:
+                  - certificate_chain:
+                      filename: /certs/id.goyangi.io/id.goyangi.io.crt
+                    private_key:
+                      filename: /certs/id.goyangi.io/id.goyangi.io.key
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: https_id
+                codec_type: AUTO
+                use_remote_address: true
+                forward_client_cert_details: SANITIZE_SET
+                set_current_client_cert_details:
+                  cert: true
+                upgrade_configs:
+                  - upgrade_type: websocket
+                access_log:
+                  - name: envoy.access_loggers.file
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.access_loggers.file.v3.FileAccessLog
+                      path: /dev/stdout
+                      log_format:
+                        text_format_source:
+                          inline_string:
+                            "[%START_TIME%] %REQ(:METHOD)% %REQ(X-ENVOY-ORIGINAL-PATH?:PATH)% %PROTOCOL% %RESPONSE_CODE%
+                            %REQ(:AUTHORITY)% upstream=%UPSTREAM_HOST% peer=%DOWNSTREAM_REMOTE_ADDRESS% ssl=%DOWNSTREAM_TLS_VERSION%
+
+                            "
+                route_config:
+                  name: https_id_routes
+                  ignore_port_in_host_matching: true
+                  virtual_hosts:
+                    - name: id_goyangi_io
+                      domains:
+                        - id.goyangi.io
+                      routes:
+                        - match:
+                            prefix: /
+                          route:
+                            cluster: pocket_id
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+        - filter_chain_match:
+            transport_protocol: tls
+            server_names:
+              - headscale.goyangi.io
+          transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              common_tls_context:
+                alpn_protocols:
+                  - h2
+                  - http/1.1
+                tls_certificates:
+                  - certificate_chain:
+                      filename: /certs/headscale.goyangi.io/headscale.goyangi.io.crt
+                    private_key:
+                      filename: /certs/headscale.goyangi.io/headscale.goyangi.io.key
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: https_headscale
+                codec_type: AUTO
+                use_remote_address: true
+                forward_client_cert_details: SANITIZE_SET
+                set_current_client_cert_details:
+                  cert: true
+                upgrade_configs:
+                  - upgrade_type: websocket
+                access_log:
+                  - name: envoy.access_loggers.file
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.access_loggers.file.v3.FileAccessLog
+                      path: /dev/stdout
+                      log_format:
+                        text_format_source:
+                          inline_string:
+                            "[%START_TIME%] %REQ(:METHOD)% %REQ(X-ENVOY-ORIGINAL-PATH?:PATH)% %PROTOCOL% %RESPONSE_CODE%
+                            %REQ(:AUTHORITY)% upstream=%UPSTREAM_HOST% peer=%DOWNSTREAM_REMOTE_ADDRESS% ssl=%DOWNSTREAM_TLS_VERSION%
+
+                            "
+                route_config:
+                  name: https_headscale_routes
+                  ignore_port_in_host_matching: true
+                  virtual_hosts:
+                    - name: headscale_goyangi_io
+                      domains:
+                        - headscale.goyangi.io
+                      routes:
+                        - match:
+                            prefix: /
+                          route:
+                            cluster: headscale
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+        - filter_chain_match:
+            transport_protocol: tls
+            server_names:
+              - headplane.goyangi.io
+          transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              common_tls_context:
+                alpn_protocols:
+                  - h2
+                  - http/1.1
+                tls_certificates:
+                  - certificate_chain:
+                      filename: /certs/headplane.goyangi.io/headplane.goyangi.io.crt
+                    private_key:
+                      filename: /certs/headplane.goyangi.io/headplane.goyangi.io.key
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: https_headplane
+                codec_type: AUTO
+                use_remote_address: true
+                forward_client_cert_details: SANITIZE_SET
+                set_current_client_cert_details:
+                  cert: true
+                upgrade_configs:
+                  - upgrade_type: websocket
+                access_log:
+                  - name: envoy.access_loggers.file
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.access_loggers.file.v3.FileAccessLog
+                      path: /dev/stdout
+                      log_format:
+                        text_format_source:
+                          inline_string:
+                            "[%START_TIME%] %REQ(:METHOD)% %REQ(X-ENVOY-ORIGINAL-PATH?:PATH)% %PROTOCOL% %RESPONSE_CODE%
+                            %REQ(:AUTHORITY)% upstream=%UPSTREAM_HOST% peer=%DOWNSTREAM_REMOTE_ADDRESS% ssl=%DOWNSTREAM_TLS_VERSION%
+
+                            "
+                route_config:
+                  name: https_headplane_routes
+                  ignore_port_in_host_matching: true
+                  virtual_hosts:
+                    - name: headplane_goyangi_io
+                      domains:
+                        - headplane.goyangi.io
+                      routes:
+                        - match:
+                            path: /
+                          redirect:
+                            path_redirect: /admin/
+                            response_code: FOUND
+                        - match:
+                            prefix: /
+                          route:
+                            cluster: headplane
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+        - filter_chain_match:
+            transport_protocol: tls
+          filters:
+            - name: envoy.filters.network.tcp_proxy
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.tcp_proxy.v3.TcpProxy
+                stat_prefix: towonel_tls_passthrough
+                cluster: towonel_hub_tls
+  clusters:
+    - name: towonel_hub
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 5s
+      load_assignment:
+        cluster_name: towonel_hub
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: towonel-hub
+                      port_value: 8443
+    - name: openbao
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 5s
+      load_assignment:
+        cluster_name: openbao
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: openbao
+                      port_value: 8200
+    - name: doco_cd
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 5s
+      load_assignment:
+        cluster_name: doco_cd
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: doco-cd
+                      port_value: 8880
+    - name: gatus
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 5s
+      load_assignment:
+        cluster_name: gatus
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: gatus
+                      port_value: 8080
+    - name: pocket_id
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 5s
+      load_assignment:
+        cluster_name: pocket_id
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: pocket-id
+                      port_value: 1411
+    - name: headscale
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 5s
+      load_assignment:
+        cluster_name: headscale
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: headscale
+                      port_value: 8080
+    - name: headplane
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 5s
+      load_assignment:
+        cluster_name: headplane
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: headplane
+                      port_value: 3000
+    - name: towonel_hub_tls
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 5s
+      load_assignment:
+        cluster_name: towonel_hub_tls
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: towonel-hub
+                      port_value: 4443
+      transport_socket:
+        name: envoy.transport_sockets.upstream_proxy_protocol
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.transport_sockets.proxy_protocol.v3.ProxyProtocolUpstreamTransport
+          config:
+            version: V2
+          transport_socket:
+            name: envoy.transport_sockets.raw_buffer
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.raw_buffer.v3.RawBuffer
