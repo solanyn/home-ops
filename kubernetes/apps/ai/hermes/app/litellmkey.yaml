@@ -1,0 +1,16 @@
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMVirtualKey
+metadata:
+  name: hermes
+spec:
+  keyAlias: hermes
+  models:
+    - cron-pool
+    - decisions-pool
+    - frontier-pool
+    - simple-pool
+  proxyNamespace: ai
+  proxyRef: litellm
+  secretKey: OPENAI_API_KEY
+  secretName: hermes-litellm

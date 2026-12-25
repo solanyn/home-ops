@@ -1,0 +1,14 @@
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMVirtualKey
+metadata:
+  name: paperless
+spec:
+  keyAlias: paperless
+  models:
+    - bge-small-en
+    - simple-pool
+  proxyNamespace: ai
+  proxyRef: litellm
+  secretKey: PAPERLESS_AI_LLM_API_KEY
+  secretName: paperless-litellm

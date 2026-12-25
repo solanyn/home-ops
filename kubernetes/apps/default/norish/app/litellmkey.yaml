@@ -1,0 +1,13 @@
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMVirtualKey
+metadata:
+  name: norish
+spec:
+  keyAlias: norish
+  models:
+    - simple-pool
+  proxyNamespace: ai
+  proxyRef: litellm
+  secretKey: AI_API_KEY
+  secretName: norish-litellm
