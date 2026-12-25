@@ -124,6 +124,8 @@ approvals:
     "mcp__*__github_merge_pull_request": ask
     "mcp__*__github_push_files": ask
     "mcp__*__github_update_pull_request_branch": ask
+    "mcp__*__arr_radarr_add_movie": ask
+    "mcp__*__arr_sonarr_add_series": ask
     "mcp__*__grafana_mcp_grafana_api_request": ask
     "mcp__*__grafana_mcp_alerting_rules_write": ask
     "mcp__*__grafana_mcp_alerting_routing_write": ask
