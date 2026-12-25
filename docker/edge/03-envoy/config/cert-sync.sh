@@ -1,19 +1,18 @@
 #!/bin/sh
 set -eu
 
-SRC=/caddy-src/caddy/certificates/acme-v02.api.letsencrypt.org-directory
+SRC=/lego-src/certificates
 DST=/certs
 CHANGED=0
 
 sync_once() {
     synced=0
     CHANGED=0
-    for dir in "$SRC"/*; do
-        [ -d "$dir" ] || continue
-        host=$(basename "$dir")
-        crt="$dir/$host.crt"
-        key="$dir/$host.key"
-        [ -f "$crt" ] && [ -f "$key" ] || continue
+    for crt in "$SRC"/*.crt; do
+        [ -f "$crt" ] || continue
+        host=$(basename "$crt" .crt)
+        key="$SRC/$host.key"
+        [ -f "$key" ] || continue
         mkdir -p "$DST/$host"
         chmod 755 "$DST/$host"
         if ! cmp -s "$crt" "$DST/$host/$host.crt" 2>/dev/null; then
