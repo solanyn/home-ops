@@ -212,3 +212,29 @@ rule on that prefix: hide after 30 days, delete 30 days after hiding.
   Connect is untouched.
 - Doco-CD's OpenBao secret provider is not used; the edge stack still uses its
   1Password provider.
+
+## SSH user certificates
+
+OpenBao's `ssh/` secrets engine is a user-certificate CA (`ssh-ed25519`,
+fingerprint `SHA256:Sp8ErUSJUPGJCTaj6Hy/AU5gMslhINRsgwTdvEOWrsQ`). It never holds
+a client private key: callers generate an ephemeral ed25519 key and ask
+`ssh/sign/<role>` for a short-lived certificate. The engine is classical-only
+(no ML-DSA SSH certificates); PQ KEX protects transport separately.
+
+- `ucg-root` (600s TTL, 1800s max): user certificates with sole principal
+  `root@ucg`, `permit-pty` only.
+- The mac mini signs with the `ssh-signer-mac` AppRole (300s token), whose
+  policy only allows `update` on `ssh/sign/ucg-root`. Its secret ID lives at
+  `~/.config/openbao/ssh-signer.env` (0600) and is issued once with
+  `bao write -f auth/approle/role/ssh-signer-mac/secret-id`; it is not in the repo.
+- The UCG trusts the CA via `/etc/ssh/openbao_ssh_ca.pub` and restricts the
+  accepted principal to `root@ucg` (`AuthorizedPrincipalsFile
+  /etc/ssh/auth_principals/%u`). `/data/openbao/apply-ssh-ca.sh` and the enabled
+  `openbao-ssh-ca.service` re-apply those files after an upgrade. The mac mini's
+  static key was removed from `/root/.ssh/authorized_keys`.
+- On the mac mini, `ssh-ucg` (nix-darwin `modules/openbao-ssh.nix`) mints a
+  fresh key and 10m certificate for each connection, then revokes its token.
+- Recovery: if OpenBao is sealed, unseal it (see backup notes) or use the UniFi
+  OS web UI / local console; do not re-add a static key.
+- `bootstrap.py` converges the CA (create-only unless `--rekey-ssh-ca`), the
+  role, policy and AppRole.
