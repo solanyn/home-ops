@@ -8,8 +8,8 @@ run_host() {
     host=$1
     attempt=1
     while [ "$attempt" -le 3 ]; do
-        if /lego --accept-tos --email="$EMAIL" --domains="$host" \
-            --http --http.address=:8080 --path=/data run; then
+        if /lego run --accept-tos --email="$EMAIL" --domains="$host" \
+            --http --http.address=:8080 --path=/data; then
             return 0
         fi
         echo "lego: attempt $attempt failed for $host" >&2
