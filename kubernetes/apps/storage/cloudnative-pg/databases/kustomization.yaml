@@ -8,4 +8,3 @@ resources:
   - ./norish.yaml
   - ./silo.yaml
   - ./sportarr.yaml
-  - ./vikunja.yaml

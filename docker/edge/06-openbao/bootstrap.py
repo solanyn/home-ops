@@ -52,12 +52,16 @@ HERMES_POLICY = "hermes-pod"
 HERMES_ROLE = "goyangi-hermes"
 HERMES_TTL = "1h"
 
-# Read everything, write only under generated/ (where PushSecret writes).
-ESO_POLICY_HCL = f"""# External Secrets Operator: read the KV mount, write only under generated/
+# Read everything; never write. Secrets are managed by humans or dedicated
+# one-off procedures, not by ESO or the Hermes pod.
+ESO_POLICY_HCL = f"""# External Secrets Operator: read-only on the KV mount
 path "{KV_MOUNT}/data/*"     {{ capabilities = ["read", "list"] }}
 path "{KV_MOUNT}/metadata/*" {{ capabilities = ["read", "list"] }}
-path "{KV_MOUNT}/data/generated/*"     {{ capabilities = ["create", "update", "read", "delete", "list"] }}
-path "{KV_MOUNT}/metadata/generated/*" {{ capabilities = ["create", "update", "read", "delete", "list"] }}
+"""
+
+HERMES_POLICY_HCL = f"""# Hermes agent pod (ai/hermes): read-only on the KV mount
+path "{KV_MOUNT}/data/*"     {{ capabilities = ["read", "list"] }}
+path "{KV_MOUNT}/metadata/*" {{ capabilities = ["read", "list"] }}
 """
 
 
@@ -233,6 +237,8 @@ def apply(bao: Bao, pems: list[str], replace: bool = False) -> None:
 
     bao.write(f"sys/policies/acl/{ESO_POLICY}", {"policy": ESO_POLICY_HCL})
     print(f"policy '{ESO_POLICY}' written")
+    bao.write(f"sys/policies/acl/{HERMES_POLICY}", {"policy": HERMES_POLICY_HCL})
+    print(f"policy '{HERMES_POLICY}' written")
 
     if not bao.has_auth("jwt"):
         bao.write("sys/auth/jwt", {"type": "jwt"})

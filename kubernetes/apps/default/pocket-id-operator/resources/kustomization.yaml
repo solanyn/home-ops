@@ -11,4 +11,3 @@ resources:
   - ./oidc-headscale.yaml
   - ./oidc-sonarr.yaml
   - ./oidc-bao.yaml
-  - ./oidc-vikunja.yaml

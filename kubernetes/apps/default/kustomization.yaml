@@ -19,7 +19,6 @@ resources:
   - ./chaski/ks.yaml
   - ./couchdb/ks.yaml
   - ./rustical/ks.yaml
-  - ./vikunja/ks.yaml
   - ./cleanrr/ks.yaml
   - ./element-web/ks.yaml
   - ./flaresolverr/ks.yaml
