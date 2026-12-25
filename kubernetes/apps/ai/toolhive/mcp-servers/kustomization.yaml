@@ -8,8 +8,6 @@ resources:
   - ./degoog-mcp
   - ./flux-operator-mcp
   - ./github-mcp
-  - ./grafana-mcp
-  - ./ha-mcp
   - ./kubectl-mcp
   - ./kubesearch
   - ./talos-mcp
