@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""Configure OpenBao for External Secrets Operator and Hermes (idempotent).
+"""Configure OpenBao's JWT auth and the OpenTofu bootstrap identity (idempotent).
 
-Creates the KV v2 mount, the read-only ESO policy, and JWT auth roles that let
-ESO and the Hermes pod authenticate with projected service-account tokens.
+Creates the JWT auth method, loads the cluster's service-account signing keys,
+and creates the scoped `tofu-openbao` policy and JWT role used by tofu-controller.
+The KV mount, application policies and application JWT roles are managed by
+OpenTofu in `opentofu/openbao/`.
 
 Why JWT and not Kubernetes auth: OpenBao runs on the VPS and cannot reach the
 cluster API server, so it cannot perform a TokenReview. Instead it validates
-ESO's token locally against a static copy of this cluster's service-account
-signing keys (JWKS), which are baked in here. There is therefore no bootstrap
-secret in the cluster, no callback from OpenBao to the API server, and no
-long-lived credential to rotate.
+cluster tokens locally against a static copy of the service-account signing
+keys (JWKS), loaded here. There is no long-lived bootstrap credential in the
+cluster and no callback from OpenBao to the API server.
 
-Because those keys are static, THIS IS THE THING TO RE-RUN IF ESO AUTH BREAKS
-after a cluster service-account signing key rotation:
+Because those keys are static, THIS IS THE THING TO RE-RUN IF ESO OR TOFU AUTH
+BREAKS after a cluster service-account signing key rotation:
 
     kubectl get --raw /openid/v1/jwks > jwks.json
     ./bootstrap.py --jwks jwks.json
 
-The mount, policy and role are only created if absent, and JWKS keys are
-merged rather than replaced, so re-running is always safe. Every run verifies
-its own result and fails loudly if the state does not match.
+JWKS keys are merged rather than replaced, so re-running is always safe. Every
+run verifies its own result and fails loudly if the state does not match.
 
 Secrets: the token comes from 1Password via `op read` (--token-ref) and is never
 printed. Only public JWKS material is written to OpenBao.
@@ -39,29 +39,41 @@ import urllib.request
 DEFAULT_ADDR = "https://bao.goyangi.io"
 DEFAULT_OP_TOKEN = "op://kubernetes/openbao/OPENBAO_ROOT_TOKEN"
 
-KV_MOUNT = "kv"
-ESO_SUBJECT = "system:serviceaccount:external-secrets:external-secrets"
-ESO_AUDIENCE = "openbao"
-ESO_POLICY = "eso-read"
-ESO_ROLE = "goyangi-eso"
-ESO_TTL = "1h"
+TOFU_SUBJECT = "system:serviceaccount:flux-system:tf-runner"
+TOFU_AUDIENCE = "openbao"
+TOFU_POLICY = "tofu-openbao"
+TOFU_ROLE = "tofu-openbao"
+TOFU_TTL = "1h"
+TOFU_MAX_TTL = "2h"
 
-HERMES_SUBJECT = "system:serviceaccount:ai:hermes"
-HERMES_AUDIENCE = "openbao"
-HERMES_POLICY = "hermes-pod"
-HERMES_ROLE = "goyangi-hermes"
-HERMES_TTL = "1h"
-
-# Read everything; never write. Secrets are managed by humans or dedicated
-# one-off procedures, not by ESO or the Hermes pod.
-ESO_POLICY_HCL = f"""# External Secrets Operator: read-only on the KV mount
-path "{KV_MOUNT}/data/*"     {{ capabilities = ["read", "list"] }}
-path "{KV_MOUNT}/metadata/*" {{ capabilities = ["read", "list"] }}
-"""
-
-HERMES_POLICY_HCL = f"""# Hermes agent pod (ai/hermes): read-only on the KV mount
-path "{KV_MOUNT}/data/*"     {{ capabilities = ["read", "list"] }}
-path "{KV_MOUNT}/metadata/*" {{ capabilities = ["read", "list"] }}
+# OpenTofu owns declarative OpenBao configuration (KV mount tuning, app policies
+# and app JWT roles). Keep this bootstrap identity narrow: no secret data paths
+# and no delete capability, so a bad Git change cannot detach the KV mount.
+TOFU_POLICY_HCL = """# OpenTofu controller: manage OpenBao configuration, not secret values
+path "sys/mounts" {
+  capabilities = ["read"]
+}
+path "sys/mounts/kv" {
+  capabilities = ["read", "create", "update", "sudo"]
+}
+path "sys/mounts/kv/tune" {
+  capabilities = ["read", "update"]
+}
+path "kv/config" {
+  capabilities = ["read", "create", "update"]
+}
+path "sys/policies/acl" {
+  capabilities = ["read", "list"]
+}
+path "sys/policies/acl/*" {
+  capabilities = ["read", "create", "update"]
+}
+path "auth/jwt/config" {
+  capabilities = ["read"]
+}
+path "auth/jwt/role/*" {
+  capabilities = ["read", "list", "create", "update"]
+}
 """
 
 
@@ -171,41 +183,31 @@ def jwks_to_pems(jwks: dict) -> list[str]:
 def check(bao: Bao, pems: list[str], replace: bool = False) -> bool:
     """Return True when everything is already in the desired state."""
     ok = True
-    if not bao.has_mount(KV_MOUNT):
-        print(f"  drift: kv mount '{KV_MOUNT}' missing")
-        ok = False
     if not bao.has_auth("jwt"):
         print("  drift: jwt auth method missing")
         ok = False
 
-    role = (bao.read(f"auth/jwt/role/{ESO_ROLE}") or {}).get("data", {})
-    if not role:
-        print(f"  drift: jwt role '{ESO_ROLE}' missing")
+    policy = (bao.read(f"sys/policies/acl/{TOFU_POLICY}") or {}).get("data", {}).get("policy")
+    if not policy:
+        print(f"  drift: bootstrap policy '{TOFU_POLICY}' missing")
         ok = False
-    else:
-        if role.get("bound_subject") != ESO_SUBJECT:
-            print(f"  drift: bound_subject={role.get('bound_subject')!r}")
-            ok = False
-        if role.get("bound_audiences") != [ESO_AUDIENCE]:
-            print(f"  drift: bound_audiences={role.get('bound_audiences')!r}")
-            ok = False
-        if role.get("token_policies") != [ESO_POLICY]:
-            print(f"  drift: token_policies={role.get('token_policies')!r}")
-            ok = False
+    elif policy.strip() != TOFU_POLICY_HCL.strip():
+        print(f"  drift: bootstrap policy '{TOFU_POLICY}' content differs")
+        ok = False
 
-    hermes_role = (bao.read(f"auth/jwt/role/{HERMES_ROLE}") or {}).get("data", {})
-    if not hermes_role:
-        print(f"  drift: jwt role '{HERMES_ROLE}' missing")
+    role = (bao.read(f"auth/jwt/role/{TOFU_ROLE}") or {}).get("data", {})
+    if not role:
+        print(f"  drift: jwt role '{TOFU_ROLE}' missing")
         ok = False
     else:
-        if hermes_role.get("bound_subject") != HERMES_SUBJECT:
-            print(f"  drift: {HERMES_ROLE} bound_subject={hermes_role.get('bound_subject')!r}")
+        if role.get("bound_subject") != TOFU_SUBJECT:
+            print(f"  drift: {TOFU_ROLE} bound_subject={role.get('bound_subject')!r}")
             ok = False
-        if hermes_role.get("bound_audiences") != [HERMES_AUDIENCE]:
-            print(f"  drift: {HERMES_ROLE} bound_audiences={hermes_role.get('bound_audiences')!r}")
+        if role.get("bound_audiences") != [TOFU_AUDIENCE]:
+            print(f"  drift: {TOFU_ROLE} bound_audiences={role.get('bound_audiences')!r}")
             ok = False
-        if hermes_role.get("token_policies") != [HERMES_POLICY]:
-            print(f"  drift: {HERMES_ROLE} token_policies={hermes_role.get('token_policies')!r}")
+        if role.get("token_policies") != [TOFU_POLICY]:
+            print(f"  drift: {TOFU_ROLE} token_policies={role.get('token_policies')!r}")
             ok = False
 
     cfg = (bao.read("auth/jwt/config") or {}).get("data", {})
@@ -226,20 +228,6 @@ def check(bao: Bao, pems: list[str], replace: bool = False) -> bool:
 
 
 def apply(bao: Bao, pems: list[str], replace: bool = False) -> None:
-    if not bao.has_mount(KV_MOUNT):
-        bao.write(f"sys/mounts/{KV_MOUNT}", {"type": "kv", "options": {"version": "2"}})
-        print(f"created kv v{mount_version(bao)} mount '{KV_MOUNT}'")
-    else:
-        print(f"kv mount '{KV_MOUNT}' present")
-
-    bao.write(f"{KV_MOUNT}/config", {"max_versions": 10})
-    print(f"kv '{KV_MOUNT}' max_versions=10")
-
-    bao.write(f"sys/policies/acl/{ESO_POLICY}", {"policy": ESO_POLICY_HCL})
-    print(f"policy '{ESO_POLICY}' written")
-    bao.write(f"sys/policies/acl/{HERMES_POLICY}", {"policy": HERMES_POLICY_HCL})
-    print(f"policy '{HERMES_POLICY}' written")
-
     if not bao.has_auth("jwt"):
         bao.write("sys/auth/jwt", {"type": "jwt"})
         print("jwt auth method enabled")
@@ -247,8 +235,8 @@ def apply(bao: Bao, pems: list[str], replace: bool = False) -> None:
         print("jwt auth method present")
 
     # Merged, not replaced: a stale committed JWKS must never be able to
-    # remove the key ESO is currently authenticating with. Use --replace for
-    # a deliberate rotation after confirming the new keys work.
+    # remove the key ESO or OpenTofu is currently authenticating with. Use
+    # --replace for a deliberate rotation after confirming the new keys work.
     cfg = (bao.read("auth/jwt/config") or {}).get("data", {})
     existing = cfg.get("jwt_validation_pubkeys") or []
     if replace:
@@ -264,32 +252,20 @@ def apply(bao: Bao, pems: list[str], replace: bool = False) -> None:
     print(f"jwt validation keys: {len(merged)} total"
           f" ({'replaced' if replace else f'{max(added, 0)} added, 0 removed'})")
 
-    bao.write(f"auth/jwt/role/{ESO_ROLE}", {
+    bao.write(f"sys/policies/acl/{TOFU_POLICY}", {"policy": TOFU_POLICY_HCL})
+    print(f"policy '{TOFU_POLICY}' written")
+
+    bao.write(f"auth/jwt/role/{TOFU_ROLE}", {
         "role_type": "jwt",
-        "bound_audiences": [ESO_AUDIENCE],
-        "bound_subject": ESO_SUBJECT,
+        "bound_audiences": [TOFU_AUDIENCE],
+        "bound_subject": TOFU_SUBJECT,
         "user_claim": "sub",
-        "token_policies": [ESO_POLICY],
-        "token_ttl": ESO_TTL,
+        "token_policies": [TOFU_POLICY],
+        "token_ttl": TOFU_TTL,
+        "token_max_ttl": TOFU_MAX_TTL,
     })
-    print(f"jwt role '{ESO_ROLE}' written "
-          f"(sub={ESO_SUBJECT}, aud={ESO_AUDIENCE}, ttl={ESO_TTL})")
-
-    bao.write(f"auth/jwt/role/{HERMES_ROLE}", {
-        "role_type": "jwt",
-        "bound_audiences": [HERMES_AUDIENCE],
-        "bound_subject": HERMES_SUBJECT,
-        "user_claim": "sub",
-        "token_policies": [HERMES_POLICY],
-        "token_ttl": HERMES_TTL,
-    })
-    print(f"jwt role '{HERMES_ROLE}' written "
-          f"(sub={HERMES_SUBJECT}, aud={HERMES_AUDIENCE}, ttl={HERMES_TTL})")
-
-
-def mount_version(bao: Bao) -> int:
-    mounts = (bao.read("sys/mounts") or {}).get("data", {})
-    return int((mounts.get(f"{KV_MOUNT}/", {}).get("options") or {}).get("version", 2))
+    print(f"jwt role '{TOFU_ROLE}' written "
+          f"(sub={TOFU_SUBJECT}, aud={TOFU_AUDIENCE}, ttl={TOFU_TTL})")
 
 
 def main() -> None:

@@ -91,8 +91,11 @@ service-account signing keys** (JWKS). No bootstrap secret lives in the cluster,
 nothing calls back to the API server, and there is no long-lived credential to
 rotate.
 
-`bootstrap.py` owns that config — KV v2 mount, read-only `eso-read` policy, and
-the `goyangi-eso` and `goyangi-hermes` JWT roles. Apply it from the Mac mini:
+`bootstrap.py` owns the bootstrap identity only: the JWT auth method/config,
+the cluster JWKS, and the scoped `tofu-openbao` role and policy used by
+tofu-controller. The KV v2 mount, application policies (`eso-read`,
+`hermes-pod`, etc.) and application JWT roles are managed declaratively in
+`opentofu/openbao/` (see its README). Apply the bootstrap step from the Mac mini:
 
 ```
 mise run //docker/edge:openbao-bootstrap
@@ -121,8 +124,10 @@ bootstrap can never fail a deploy.
 
 `bootstrap.py` reads the token from 1Password itself (`op read`, falling back to
 the `~/.op-token` service-account file when there is no interactive session), so
-no token is stored in the cluster or in doco-cd. The JWKS is read fresh from
-`kubectl` on every run rather than committed, so it cannot go stale.
+no bootstrap token is stored in the cluster or in doco-cd. The JWKS is read
+fresh from `kubectl` on every run rather than committed, so it cannot go stale.
+The OpenTofu controller obtains its own short-lived token through the
+`tofu-openbao` JWT role; no long-lived OpenBao token is stored in Kubernetes.
 
 ### When ESO auth breaks after a cluster key rotation
 
