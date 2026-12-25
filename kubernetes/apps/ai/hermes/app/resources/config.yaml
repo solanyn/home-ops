@@ -124,36 +124,8 @@ approvals:
     "mcp__*__github_merge_pull_request": ask
     "mcp__*__github_push_files": ask
     "mcp__*__github_update_pull_request_branch": ask
-    "mcp__*__grafana_mcp_grafana_api_request": ask
-    "mcp__*__grafana_mcp_alerting_rules_write": ask
-    "mcp__*__grafana_mcp_alerting_routing_write": ask
-    "mcp__*__grafana_mcp_alerting_silences_write": ask
-    "mcp__*__grafana_mcp_create_datasource": ask
-    "mcp__*__grafana_mcp_update_datasource": ask
-    "mcp__*__grafana_mcp_update_dashboard": ask
-    "mcp__*__grafana_mcp_update_alert_group": ask
-    "mcp__*__grafana_mcp_install_plugin": ask
-    "mcp__*__ha_ha_bulk_control": ask
-    "mcp__*__ha_ha_call_service(domain=homeassistant)": ask
-    "mcp__*__ha_ha_call_service(domain=hassio)": ask
-    "mcp__*__ha_ha_call_service(domain=lock)": ask
-    "mcp__*__ha_ha_call_service(domain=shell_command)": ask
-    "mcp__*__ha_ha_config_delete_*": ask
-    "mcp__*__ha_ha_config_remove_*": ask
-    "mcp__*__ha_ha_config_set_*": ask
-    "mcp__*__ha_ha_manage_app": ask
-    "mcp__*__ha_ha_manage_backup(action=delete)": ask
-    "mcp__*__ha_ha_manage_backup(action=restore)": ask
-    "mcp__*__ha_ha_manage_hacs": ask
-    "mcp__*__ha_ha_manage_updates(action=install)": ask
-    "mcp__*__ha_ha_reload_core": ask
-    "mcp__*__ha_ha_remove_*": ask
-    "mcp__*__ha_ha_restart": ask
-    "mcp__*__ha_ha_set_area_or_floor": ask
-    "mcp__*__ha_ha_set_device": ask
-    "mcp__*__ha_ha_set_entity": ask
-    "mcp__*__ha_ha_set_integration": ask
-    "mcp__*__ha_ha_set_zone": ask
+    "mcp__*__arr_radarr_add_movie": ask
+    "mcp__*__arr_sonarr_add_series": ask
 webapp:
   enabled: true
   host: 0.0.0.0
