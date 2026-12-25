@@ -18,9 +18,10 @@ Two independent halves, neither of which needs an OpenBao token or a 1Password r
 
      config/config.yaml         -> /opt/headscale/config/config.yaml
      config/extra_records.json  -> /opt/headscale/config/extra_records.json
+     config/policy.hujson       -> /opt/headscale/config/policy.hujson
 
    Without this, a rebuilt host starts Headscale with no config and crash-loops. These
-   two are seeded only when absent: Headplane's config editor is allowed to change them
+   three are seeded only when absent: Headplane's config editor is allowed to change them
    deliberately, so an existing file is reported as ``drift`` rather than overwritten.
    ``--force`` overwrites, ``--check`` never writes.
 
@@ -79,6 +80,7 @@ class RepoFile:
 REPO_FILES = (
     RepoFile("config/config.yaml", "/opt/headscale/config/config.yaml", "0644"),
     RepoFile("config/extra_records.json", "/opt/headscale/config/extra_records.json", "0644"),
+    RepoFile("config/policy.hujson", "/opt/headscale/config/policy.hujson", "0644"),
 )
 
 

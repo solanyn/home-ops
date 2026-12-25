@@ -1,0 +1,12 @@
+{
+  "tagOwners": {
+    "tag:k8s-operator": ["andrew@goyangi.io"],
+    "tag:k8s": ["tag:k8s-operator"],
+    "tag:router": ["andrew@goyangi.io"],
+    "tag:nas": ["andrew@goyangi.io"],
+    "tag:talos-nodes": ["andrew@goyangi.io"]
+  },
+  "acls": [
+    {"action": "accept", "src": ["*"], "dst": ["*:*"]}
+  ]
+}
