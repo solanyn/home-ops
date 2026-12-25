@@ -10,6 +10,12 @@ spec:
     name: miroir
   interval: 1h
   values:
+    agent:
+      resources:
+        limits:
+          memory: 1Gi
+        requests:
+          memory: 128Mi
     autoDiskfulAfter: 1h
     autoEvictAfter: 1h
     drbd:
