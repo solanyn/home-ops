@@ -8,3 +8,4 @@ external_secrets:
   TRAEFIK_CF_DNS_API_TOKEN: op://kubernetes/cloudflare/CLOUDFLARE_DNS_TOKEN
   VERSITYGW_ROOT_ACCESS_KEY: op://kubernetes/versitygw/VERSITYGW_ROOT_ACCESS_KEY
   VERSITYGW_ROOT_SECRET_KEY: op://kubernetes/versitygw/VERSITYGW_ROOT_SECRET_KEY
+  TAILSCALE_AUTHKEY_NAS: op://kubernetes/headscale-nodes/TAILSCALE_AUTHKEY_NAS

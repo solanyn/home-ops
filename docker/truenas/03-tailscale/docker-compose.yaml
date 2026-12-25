@@ -19,8 +19,9 @@ services:
       - /dev/net/tun:/dev/net/tun
     environment:
       TS_ACCEPT_DNS: "true"
+      TS_AUTHKEY: ${TAILSCALE_AUTHKEY_NAS:?TAILSCALE_AUTHKEY_NAS is required}
       TS_AUTH_ONCE: "true"
-      TS_EXTRA_ARGS: "--accept-routes"
+      TS_EXTRA_ARGS: "--login-server=https://headscale.goyangi.io --accept-routes"
       TS_HOSTNAME: truenas-scale
       TS_SOCKET: /var/run/tailscale/tailscaled.sock
       TS_STATE_DIR: /var/lib/tailscale
@@ -40,5 +41,7 @@ services:
       - no-new-privileges:true
     tmpfs:
       - /var/run/tailscale:mode=0755
+    # Doco-CD owns this path under the shared doco-cd dataset; fresh state avoids
+    # reusing the retired TrueNAS Tailscale app's SaaS state.
     volumes:
-      - /mnt/.ix-apps/app_mounts/tailscale/state:/var/lib/tailscale
+      - /mnt/world/doco-cd/tailscale:/var/lib/tailscale
