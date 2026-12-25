@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: tailscale-dns-k8s-gateway-tailnet
+  name: tailscale-dns-k8s-gateway-tailnet-headscale
   annotations:
     tailscale.com/hostname: dns
 spec:

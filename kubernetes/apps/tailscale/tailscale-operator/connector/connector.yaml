@@ -2,8 +2,9 @@
 apiVersion: tailscale.com/v1alpha1
 kind: Connector
 metadata:
-  name: home-cluster
+  name: home-cluster-headscale
 spec:
+  hostname: home-cluster-connector
   subnetRouter:
     advertiseRoutes:
       - 10.42.0.0/16
