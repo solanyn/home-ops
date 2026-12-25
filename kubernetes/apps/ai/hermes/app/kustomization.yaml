@@ -5,6 +5,7 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./httproute.yaml
+  - ./litellmkey.yaml
   - ./ocirepository.yaml
   - ./oidc.yaml
   - ./role.yaml

@@ -31,6 +31,8 @@ spec:
             envFrom:
               - secretRef:
                   name: norish-secret
+              - secretRef:
+                  name: norish-litellm
             probes:
               liveness:
                 enabled: true

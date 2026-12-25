@@ -49,16 +49,18 @@ spec:
               PAPERLESS_OCR_SKIP_ARCHIVE_FILE: with_text
               PAPERLESS_AI_ENABLED: true
               PAPERLESS_AI_LLM_BACKEND: openai-like
-              PAPERLESS_AI_LLM_MODEL: deepseek-v4-flash
+              PAPERLESS_AI_LLM_MODEL: simple-pool
               PAPERLESS_AI_LLM_ENDPOINT: https://litellm.goyangi.io/v1
               PAPERLESS_AI_LLM_EMBEDDING_BACKEND: openai-like
-              PAPERLESS_AI_LLM_EMBEDDING_MODEL: qwen3-embedding
+              PAPERLESS_AI_LLM_EMBEDDING_MODEL: bge-small-en
               PAPERLESS_AI_LLM_OUTPUT_LANGUAGE: en
               USERMAP_UID: 1000
               USERMAP_GID: 1000
             envFrom:
               - secretRef:
                   name: paperless-secret
+              - secretRef:
+                  name: paperless-litellm
             probes:
               liveness:
                 enabled: true

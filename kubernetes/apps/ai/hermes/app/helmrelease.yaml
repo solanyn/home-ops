@@ -144,6 +144,8 @@ spec:
             envFrom:
               - secretRef:
                   name: hermes
+              - secretRef:
+                  name: hermes-litellm
             securityContext:
               runAsUser: 0
               runAsGroup: 0
@@ -187,6 +189,8 @@ spec:
             envFrom:
               - secretRef:
                   name: hermes
+              - secretRef:
+                  name: hermes-litellm
             securityContext:
               runAsUser: 0
               runAsGroup: 0
@@ -241,6 +245,8 @@ spec:
             envFrom:
               - secretRef:
                   name: hermes
+              - secretRef:
+                  name: hermes-litellm
             args: ["dashboard", "--host", "0.0.0.0", "--port", "8642", "--isolated"]
             ports:
               - name: dashboard

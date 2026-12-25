@@ -1,0 +1,14 @@
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMVirtualKey
+metadata:
+  name: honcho
+spec:
+  keyAlias: honcho
+  models:
+    - cron-pool
+    - frontier-pool
+  proxyNamespace: ai
+  proxyRef: litellm
+  secretKey: LITELLM_API_KEY
+  secretName: honcho-litellm
