@@ -39,9 +39,11 @@ terminal:
 cron:
   preflight: false
   wrap_response: false
+context:
+  engine: lcm
 compression:
   enabled: true
-  threshold: 0.35
+  threshold: 0.75
   target_ratio: 0.20
   tail_mode: lean
   protect_last_n: 12
@@ -193,6 +195,14 @@ plugins:
     - matrix-flat-cron
     - hermes-session-reset-policy
     - hermes-mobile-app-connector
+    - hermes-lcm
+    - abeyance
+    - advanced-delegation
+    - babysit
+    - dreamer
+    - hermes-autonomous
+    - redaction-pack
+    - sieve
   disabled:
     - google
     - qqbot
