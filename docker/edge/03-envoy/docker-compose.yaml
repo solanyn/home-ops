@@ -1,25 +1,42 @@
 ---
 # Renovate: mirror.gcr.io/envoyproxy/envoy
 # Renovate: docker.io/library/alpine
-name: envoy-shadow
+# Renovate: ghcr.io/bjw-s-labs/caddy-l4
+name: envoy
 services:
+  caddy-acme:
+    container_name: caddy-acme
+    image: ghcr.io/bjw-s-labs/caddy-l4:2.11.9
+    restart: unless-stopped
+    environment:
+      CADDY_ACME_EMAIL: andrewchen1520@gmail.com
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    networks:
+      - default
+
   cert-sync:
-    container_name: envoy-shadow-cert-sync
+    container_name: envoy-cert-sync
     image: docker.io/library/alpine:3.25
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     entrypoint:
       - /bin/sh
-      - /etc/envoy-shadow/cert-sync.sh
+      - /etc/envoy/cert-sync.sh
     environment:
       CERT_SYNC_INTERVAL: "300"
+      ENVOY_ADMIN: envoy:9901
     volumes:
       - caddy-data:/caddy-src:ro
       - envoy-certs:/certs
     configs:
       - source: cert-sync
-        target: /etc/envoy-shadow/cert-sync.sh
+        target: /etc/envoy/cert-sync.sh
     healthcheck:
       test: ["CMD-SHELL", "test -f /certs/.synced"]
       interval: 5s
@@ -29,8 +46,8 @@ services:
     networks:
       - default
 
-  envoy-shadow:
-    container_name: envoy-shadow
+  envoy:
+    container_name: envoy
     image: mirror.gcr.io/envoyproxy/envoy:v1.40.2
     restart: unless-stopped
     security_opt:
@@ -44,8 +61,11 @@ services:
     depends_on:
       cert-sync:
         condition: service_healthy
+      caddy-acme:
+        condition: service_started
     ports:
-      - 127.0.0.1:10443:10443
+      - 80:80
+      - 443:443
     volumes:
       - envoy-certs:/certs:ro
     configs:
@@ -57,8 +77,13 @@ volumes:
   caddy-data:
     external: true
     name: 03-caddy-l4_caddy-data
+  caddy-config:
+    external: true
+    name: 03-caddy-l4_caddy-config
   envoy-certs:
 configs:
+  caddyfile:
+    file: ./config/Caddyfile
   envoy:
     file: ./config/envoy.yaml
   cert-sync:
