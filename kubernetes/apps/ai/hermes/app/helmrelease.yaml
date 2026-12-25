@@ -118,19 +118,13 @@ spec:
                   chmod 700 /opt/data/pending_messages
                 fi
 
-                # Seed the Git-managed skills over the PVC copies so the board and
-                # review guidance matches the deployed toolset on every start.
+                # Seed the Git-managed skills over the PVC copies so the coding
+                # workflow matches the deployed toolset on every start.
                 seed_dir=/etc/hermes-skills
                 install -d -o 10000 -g 10000 \
-                  /opt/data/skills/itsaplan-board \
-                  /opt/data/skills/software-development/coding-workflow \
-                  /opt/data/skills/devops/sdlc-review
-                install -o 10000 -g 10000 -m 644 "$seed_dir/itsaplan-board.md" \
-                  /opt/data/skills/itsaplan-board/SKILL.md
+                  /opt/data/skills/software-development/coding-workflow
                 install -o 10000 -g 10000 -m 644 "$seed_dir/coding-workflow.md" \
                   /opt/data/skills/software-development/coding-workflow/SKILL.md
-                install -o 10000 -g 10000 -m 644 "$seed_dir/sdlc-review.md" \
-                  /opt/data/skills/devops/sdlc-review/SKILL.md
 
                 # Best-effort plugin and tool installation as the service user so
                 # files stay owned by UID/GID 10000. A registry outage must not
@@ -140,7 +134,7 @@ spec:
                   PATH=/opt/data/homebrew/.linuxbrew/bin:/opt/data/homebrew/.linuxbrew/sbin:/opt/hermes/bin:/usr/local/bin:/usr/bin:/bin \
                   /bin/sh -c '
                     set -eu
-                    for plugin in hermes-mobile-app-connector hermes-session-reset-policy hermes-pushover-deliverables; do
+                    for plugin in hermes-mobile-app-connector hermes-session-reset-policy; do
                       if [ ! -d "/opt/data/plugins/$plugin" ]; then
                         /opt/hermes/bin/hermes plugins install "$plugin" --yes-deps --enable || true
                       fi

@@ -1,21 +1,20 @@
 ---
 name: coding-workflow
-description: "Composed coding workflow using Hermes skills + OpenCode: Plan → Execute → Debug → Review → Simplify. Use when tackling any coding task that benefits from structured approach."
+description: "Composed coding workflow: Plan → Execute → Debug → Review → Simplify. Use when tackling any coding task that benefits from a structured approach."
 version: 1.0.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
     hermes:
-        tags: [Coding, Workflow, OpenCode, Planning, Debugging, Review]
+        tags: [Coding, Workflow, Planning, Debugging, Review]
         related_skills:
-            [opencode, plan, systematic-debugging, spike, simplify-code, requesting-code-review]
+            [plan, systematic-debugging, spike, requesting-code-review, kanban-backlog-operations]
 ---
 
 # Coding Workflow
 
-Composed workflow using Hermes skills + OpenCode. Each step maps to a skill.
-Hermes orchestrates, OpenCode executes.
+Composed workflow using Hermes skills and native tools. Each step maps to a skill.
 
 ## When to Use
 
@@ -71,30 +70,9 @@ For cross-repository migrations, establish ownership before editing: keep applic
 
 For controller-ownership migrations, establish the live owner and reconciliation boundary before editing: preserve the existing workload identity, migrate all required deployment, secret, route, storage and monitoring fields into the new CRs, remove the old owner in the same GitOps change, and dry-run against the specific child Kustomization rather than the root. A root-level dry-run can falsely report unrelated resources for deletion. Do not leave two controllers managing the same Deployment or Service, and do not call a partial draft deployable.
 
-Load the OpenCode skill and hand the plan to OpenCode. Load the OpenCode skill and hand the plan to OpenCode. For a multi-step project, prefer one persistent project-scoped session on the user's existing OpenCode v2 server (Mac or in-cluster) across related tasks; do not launch a new server/session from the coordinator pod when the user has asked to use existing servers. Verify server/API auth, existing session identity, repo path, branch/worktree and dirty state before sending work; resume only a session whose repository context is confirmed. Do not attach a project task to a generic or stale session merely because its title sounds relevant. Reuse the persistent session for iterative project work; use one-shot runs only for self-contained tasks that do not depend on accumulated context.
+Execute the plan with Hermes' own tools (`terminal`, `read_file`, `write_file`, `patch`, `search_files`). For independent workstreams, `delegate_task` subagents or the `subagent-driven-development` skill can run the work in parallel; keep the repository in an isolated worktree when concurrency or review hygiene requires it. Do not use OpenCode — it is not part of the cluster or Hermes' workflow.
 
-```python
-skill_view(name="opencode")
-```
-
-**One-shot (simple tasks):**
-
-```bash
-opencode run 'Follow the plan at .hermes/plans/2026-08-08_120000-add-auth.md'
-```
-
-**Interactive (complex tasks):**
-
-```python
-terminal(command="opencode", workdir="~/project", background=true, pty=true)
-process(action="submit", session_id="<id>", data="Implement the plan at .hermes/plans/...")
-```
-
-**Attach to Mac session (continuity):**
-
-```bash
-opencode run --attach http://192.168.10.30:4096 'Continue the task from the plan'
-```
+Track queued or multi-step work on the Hermes Kanban board (`hermes kanban ...`, DB at `/opt/data/kanban.db`). Create a card with acceptance criteria, keep it updated as work proceeds, and complete it only after verification (`kanban-backlog-operations`, `kanban-worker-task-design`).
 
 ### Step 3: Debug
 
@@ -111,11 +89,7 @@ skill_view(name="systematic-debugging")
 3. **Test** — validate each hypothesis
 4. **Fix** — implement the minimal fix
 
-Delegate the fix to OpenCode:
-
-```bash
-opencode run 'Debug: <description of failure>. Fix root cause.'
-```
+Fix the root cause yourself; keep the change minimal and re-run the reproduction.
 
 ### Step 4: Review
 
@@ -141,85 +115,20 @@ improves readability, removes dead code.
 
 ## Pitfalls
 
-- **Skipping Plan.** Jumping straight to Execute causes rework. Even a
-  5-minute plan saves 30 minutes of coding wrong.
-- **Over-planning.** Don't spend hours on a plan for a 10-minute task.
-  Match plan depth to task complexity.
-- **Not reading the plan.** OpenCode needs the full plan path. Don't
-  summarize — give it the file.
-- **Forgetting Review.** Code that works isn't code that's done. Always
-  review before pushing.
-- **Skipping Simplify.** Working code accumulates complexity. The simplify
-  step keeps the codebase healthy.
-- **MiniMax M3 timeouts.** The default OpenCode model may hang on simple
-  tasks. Fall back with `--model litellm/oc-mimo-v2.5`.
-- **OpenCode attach timeouts.** The Mac server may timeout on long tasks.
-  Use `--format json` for machine-readable output.
-- **Board issues are updated, not completed.** Move an issue to the Done column with `itsaplan-mcp-productivity_update_issue`; there is no `complete` subcommand. See the `itsaplan-board` skill for project keys and columns.
+- **Skipping Plan.** Jumping straight to Execute causes rework. Even a 5-minute plan saves 30 minutes of coding wrong.
+- **Over-planning.** Don't spend hours on a plan for a 10-minute task. Match plan depth to task complexity.
+- **Not reading the plan.** Keep the plan file open; give yourself or a subagent the full path rather than a summary.
+- **Forgetting Review.** Code that works isn't code that's done. Always review before pushing.
+- **Skipping Simplify.** Working code accumulates complexity. Check for dead code and needless abstraction before finishing.
+- **Kanban cards are updated, not just completed.** A card's claimed completion is not evidence — check the artifact and state yourself.
 - **Completed is not verified.** Read the task result, run summary, attachments, and relevant tail of the worker log; classify the deliverable as live implementation, verified research, design-only, or unverified before reporting it. Keep task identity and completion state separate from claims: a print job accepted by a device proves submission, not physical output; a different implementation path does not prove the requested service works.
 - **Provider failures need a circuit breaker.** Pause and requeue affected work after a persistent provider 4xx/restriction; fix or switch the route and probe the exact completion/tool-call path before releasing more workers.
-- **OpenCode API messages often return empty.** The `/session/<id>` endpoint returns metadata but messages may be empty. Workarounds: check git diff in working directory, use SDK wrapper `scripts/opencode-sdk.mjs get-messages <sessionId>`, or check `time.updated` for activity.
-- **Can't inject context into existing OpenCode sessions.** Prepare context as a file and use `--file` flag when starting, or send as follow-up message via POST to `/session/<id>/message`.
-- **Search broadly for OpenCode sessions.** Similar titles exist (e.g. "Headless Game Streaming" vs "Headless Sunshine Game Streaming"). Present all matches, don't stop at first hit.
 
-## Board Coordinator Pattern (It's a Plan)
+## Task tracking (Hermes Kanban)
 
-Hermes uses the self-hosted It's a Plan board at https://plan.goyangi.io through the `productivity` MCP server. Do not use the retired Hermes Kanban toolset or the `hermes kanban` CLI; the board and its tools are the single tracking surface.
+Hermes Kanban is the primary task tracker: `hermes kanban` CLI against `/opt/data/kanban.db`. The `kanban` toolset is loaded only for dispatcher-spawned workers; as the coordinator use the CLI (`hermes kanban boards`, `create`, `show`, `assign`, `dispatch`). It's a Plan and its `productivity` MCP gateway are retired — do not call `itsaplan-*` tools or plan.goyangi.io. OpenCode is likewise retired from the cluster; do not use it or any OpenCode session.
 
-Choose board work or direct OpenCode delegation by task shape: create a board issue for tracked, queued work with explicit acceptance criteria; use a direct persistent OpenCode project session when tasks are iterative and benefit from accumulated context; use one-shot runs only for genuinely bounded work the coordinator manages synchronously. Evaluate dispatched-worker value from verified artifacts and lifecycle reliability, not issue counts or claimed completion alone. Only route an issue to OpenCode when it has an explicit eligibility marker and a verified adapter that preserves issue identity, logs, worktree isolation and coordinator verification. The preferred end state is an isolated, reviewable change; delegation is not permission to merge or mutate live infrastructure.
-
-When using a persistent OpenCode server as a worker, first verify the current repo origin/branch/dirty state, the server API/auth path, and whether its actual pod workspace contains the repo and required tools. A local clone or prepared ConfigMap is not pod access. Avoid presenting setup as complete until the workspace mount, task toolchain and a harmless end-to-end task are verified.
-
-For GitOps implementation, pull or fetch and fast-forward from the target branch before editing; Andrew explicitly expects the latest main baseline first. Inspect dirty state and preserve unrelated work, using an isolated worktree when the shared checkout is dirty. Present the exact proposed scope and material risks up front; after Andrew approves and concerns are resolved, proceed through checks and the authorized push/merge without another redundant approval prompt. Treat pushing and deploying/reconciling as separate authorizations unless both are explicitly included. If OpenCode runs with global `permission: allow`, account for that as broad tool autonomy: constrain its mounts, credentials and network at runtime, and independently verify the diff before delivery. For board integration, keep the issue authoritative and require explicit per-issue opt-in, idempotent create/update/comment handling, issue-isolated worktrees and coordinator control of consequential GitOps actions.
-
-For reference repository checkouts, group multiple branches/worktrees by their Git remote before treating a directory name as a repository; confirm with `git remote get-url origin`, branch and commit. Do not invent a repository purpose from its checkout-directory name.
-
-**When to use:**
-
-- Research tasks with a concrete repository/documentation deliverable
-- Multi-file coding or GitOps changes
-- Migrations that follow a known pattern
-- Any task where you want the agent to work independently
-
-**Coordinator workflow:**
-
-1. Choose the project: `HOMEOPS` for cluster, GitOps, storage and network work; `CRON` for scheduled jobs and notification pipelines; `HOBBY` for side builds; `INTAKE` for unsorted requests. Resolve columns with `itsaplan-mcp-productivity_get_project` before creating anything.
-2. Create the issue with explicit scope, acceptance criteria, exact validation and a no-live-mutation boundary: `itsaplan-mcp-productivity_create_issue` with `projectKey`, the `Todo` column id, a title and a markdown description.
-3. Add the detailed reprompt as a comment: `itsaplan-mcp-productivity_add_comment` with goal, paths, verification, pitfalls and the PR requirement.
-4. Assign coding work to the `tinker` profile and move the issue to `In Progress` with `itsaplan-mcp-productivity_update_issue`. Use other profiles only for genuinely non-coding work.
-5. Isolate repository-writing workers with a task worktree or branch when another worker or the coordinator may edit the same checkout, when tasks run concurrently, or when rollback/review needs a clean diff. Read-only research does not need a worktree. For one short, exclusive edit in a dedicated checkout, a worktree may add needless overhead; check the repo and active-worker state first.
-6. Choose the delivery path by risk: use a PR for shared, production-sensitive, multi-file or CI-gated changes; a small isolated change may be committed directly when the repository workflow and user authorization allow it. A board assignment alone does not authorize pushing, merging, or applying live infrastructure changes. Do not impose PRs mechanically on docs/research or low-risk work.
-7. Set `max_spawn`, per-profile concurrency, runtime and retry limits before releasing a batch; queued work is not permission to run every expensive worker concurrently.
-8. Treat a persistent provider error as a circuit-breaker condition: pause/requeue affected issues, fix or switch the route, then run one representative completion and tool-call probe before resuming the batch. For a worker auth failure, compare credentials without printing them: validate ExternalSecret readiness, pod Secret value metadata (length/prefix/hash), generated root and profile `.env` key names, and the profile's `${ENV_VAR}` references. In multiplexed gateways, secondary profiles must resolve their own scoped secrets and cannot borrow the default profile's ambient env. Check the worker's exact profile and config-resolution path before changing credentials.
-9. For changes that go through review, run repository validation, request the configured review, and open/update a PR; require human review before merge. For database-backed GitOps changes, establish the intended database topology first (dedicated vs shared) and mirror the reference's topology only when that is the agreed choice. Inspect current app-specific manifests, not just a repo-level database inventory. Keep CNPG artifacts non-duplicated and aligned with the intended layout: `cluster.yaml`, `database.yaml`, `databaserole.yaml`, and ExternalSecrets should each have a clear owner; separate files when matching the reference uses that organization. Ensure role Secrets are created in the same namespace the CNPG cluster watches, and app connection credentials/URIs point to the right service. For shared CNPG, verify every CNPG Database and DatabaseRole `spec.cluster.name`, Flux target namespace for CRs and password Secrets, app connection URIs, and network-policy egress against the actual shared cluster/service. Confirm access through the Kubernetes configuration, not Talos: Talos credentials are unnecessary for CRD/API validation. If the standard repository render wrapper invokes `talosctl config info`, inspect its bootstrap just recipes and rendered config inputs before concluding Talos access is required; an empty local `talosconfig` can break only that wrapper. Render the exact child Kustomization and inspect rendered CR kinds, namespaces, cluster names, generated Secret namespaces, bootstrap credentials, and app service references; a successful parent render alone is insufficient. Community examples establish patterns, not facts about our live cluster or a migration history. Check for duplicate HTTPRoutes when the Helm chart can generate one; disable one owner if a standalone route is needed for annotations. If wrapper/live validation is unavailable, report the limit honestly. Convert actionable findings into bounded follow-up work; never let reviewer and repair worker create an unbounded self-approving loop.
-10. Verify results with `itsaplan-mcp-productivity_get_issue_by_number` or `list_issues`, the issue comments, the worker run outcome, attachments/logs, and when applicable the remote branch/PR, CI and review output before moving the issue to `Done` with `update_issue`. Preserve unrelated edits in shared checkouts. For board batches, refresh Todo/In Progress state and prior failures first; inspect parent links and never bypass unresolved dependencies just to occupy workers. After dispatch, confirm an actual spawned run, then inspect terminal outcome, logs and artifacts; independently rerun claimed tests against durable source because summaries and attachments can disagree with the current code. If iteration limits repeatedly consume an issue, split the remaining checks into a bounded continuation instead of rerunning unchanged scope. Before dispatching a test, inspect its exact issue contract and verify the assigned profile can resolve each requested skill; a shared skill existing on disk does not prove it is discoverable by that profile. Use one tiny no-skill control and one isolated requested-skill probe to distinguish runtime/provider failures from skill discovery, then inspect terminal worker status and logs; spawn/claim alone is not a successful test. If credentials fail, stop retries and diagnose profile-scoped secret resolution before changing auth.
-
-**Reprompt best practices (what goes in the comment):**
-
-- **Goal** — what to accomplish
-- **Exact file paths** — where to make changes
-- **Reference repos** — joryirving/home-ops, etc.
-- **Verification** — how to test success
-- **Pitfalls** — known issues to avoid
-- **API keys** — where they're stored (1Password paths)
-
-**Example:**
-
-```
-DEPLOY: Free game notifier with Pushover notifications.
-- Image: ghcr.io/ctrl-research/free-games:v0.0.5
-- Scrape Epic (weekly Thu), Steam (daily), Twitch Drops
-- Send to Pushover via HTTP API (not Discord webhook)
-- Deploy as Deployment (has built-in cron) in default namespace
-- Store dedup state in PVC
-- Test: does it detect current free games?
-```
-
-## Model Selection
-
-- **Default:** `opencode-go/gpt-5.6-luna` (GPT-5.6 via OpenCode Go, 2x usage)
-- **Fallback:** `litellm/oc-mimo-v2.5` (fast, cheap, proven working)
-- **Attach to Mac:** Uses whatever model the Mac session was started with
+For GitOps implementation, pull or fast-forward from the target branch before editing; inspect dirty state and preserve unrelated work, using an isolated worktree when the shared checkout is dirty. Push and deploy/reconcile are separate authorizations. For reference repository checkouts, group branches/worktrees by Git remote before treating a directory name as a repository.
 
 ## Infrastructure CI and secret-provider changes
 
