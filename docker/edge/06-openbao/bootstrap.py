@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Configure OpenBao for External Secrets Operator and Hermes (idempotent).
+"""Configure OpenBao for External Secrets Operator, Hermes and the SSH CA (idempotent).
 
-Creates the KV v2 mount, the read-only ESO policy, and JWT auth roles that let
-ESO and the Hermes pod authenticate with projected service-account tokens.
+Creates the KV v2 mount, the read-only ESO policy, JWT auth roles that let ESO
+and the Hermes pod authenticate with projected service-account tokens, and the
+SSH user CA role, signer policy and signer AppRole. An existing non-ed25519 SSH
+CA is never replaced unless --rekey-ssh-ca is passed, because rekeying
+invalidates every host trust anchor.
 
 Why JWT and not Kubernetes auth: OpenBao runs on the VPS and cannot reach the
 cluster API server, so it cannot perform a TokenReview. Instead it validates
@@ -51,6 +54,36 @@ HERMES_AUDIENCE = "openbao"
 HERMES_POLICY = "hermes-pod"
 HERMES_ROLE = "goyangi-hermes"
 HERMES_TTL = "1h"
+
+# SSH user CA: one ed25519 CA signs short-lived user certificates. Hosts trust
+# the CA with TrustedUserCAKeys and restrict the accepted principal per host
+# with an AuthorizedPrincipalsFile (for example root@ucg on the UCG). The CA is
+# generated once and never silently rekeyed. The mac mini signs through a
+# dedicated AppRole whose policy only allows ssh/sign/<role>; no private key is
+# stored, and the signer secret ID lives out of band at
+# ~/.config/openbao/ssh-signer.env.
+SSH_CA_KEY_TYPE = "ssh-ed25519"
+SSH_ROLES = {
+    "ucg-root": {
+        "key_type": "ca",
+        "allow_user_certificates": True,
+        "allowed_users": "root@ucg",
+        "default_user": "root@ucg",
+        "allowed_extensions": "permit-pty",
+        "ttl": 600,
+        "max_ttl": 1800,
+        "allow_user_key_ids": True,
+        "allow_empty_principals": False,
+    },
+}
+SSH_SIGNER_POLICY = "ssh-signer-mac"
+SSH_SIGNER_POLICY_HCL = """path "ssh/sign/ucg-root" {
+  capabilities = ["update"]
+}
+"""
+SSH_SIGNER_ROLE = "ssh-signer-mac"
+SSH_SIGNER_TTL = 300
+SSH_SIGNER_MAX_TTL = 600
 
 # Read everything; never write. Secrets are managed by humans or dedicated
 # one-off procedures, not by ESO or the Hermes pod.
@@ -168,6 +201,98 @@ def jwks_to_pems(jwks: dict) -> list[str]:
     return pems
 
 
+def ssh_ca_type(bao: Bao) -> str | None:
+    ca = (bao.read("ssh/config/ca") or {}).get("data", {})
+    public_key = ca.get("public_key") or ""
+    return public_key.split(" ")[0] if public_key else None
+
+
+def check_ssh(bao: Bao) -> bool:
+    ok = True
+    if not bao.has_mount("ssh"):
+        print("  drift: ssh secrets engine missing")
+        return False
+    ca_type = ssh_ca_type(bao)
+    if ca_type is None:
+        print("  drift: ssh CA missing")
+        ok = False
+    elif ca_type != SSH_CA_KEY_TYPE:
+        print(f"  drift: ssh CA is {ca_type}, want {SSH_CA_KEY_TYPE}")
+        ok = False
+
+    for name, want in SSH_ROLES.items():
+        role = (bao.read(f"ssh/roles/{name}") or {}).get("data", {})
+        if not role:
+            print(f"  drift: ssh role '{name}' missing")
+            ok = False
+            continue
+        for field, value in want.items():
+            if role.get(field) != value:
+                print(f"  drift: ssh role '{name}' {field}={role.get(field)!r}")
+                ok = False
+
+    policy = (bao.read(f"sys/policies/acl/{SSH_SIGNER_POLICY}") or {}).get("data", {})
+    if (policy.get("policy") or "").strip() != SSH_SIGNER_POLICY_HCL.strip():
+        print(f"  drift: policy '{SSH_SIGNER_POLICY}' missing or stale")
+        ok = False
+
+    signer = (bao.read(f"auth/approle/role/{SSH_SIGNER_ROLE}") or {}).get("data", {})
+    if not signer:
+        print(f"  drift: approle '{SSH_SIGNER_ROLE}' missing")
+        ok = False
+    else:
+        if signer.get("token_policies") != [SSH_SIGNER_POLICY]:
+            print(f"  drift: {SSH_SIGNER_ROLE} token_policies={signer.get('token_policies')!r}")
+            ok = False
+        if int(signer.get("token_ttl") or 0) != SSH_SIGNER_TTL:
+            print(f"  drift: {SSH_SIGNER_ROLE} token_ttl={signer.get('token_ttl')!r}")
+            ok = False
+        if int(signer.get("token_max_ttl") or 0) != SSH_SIGNER_MAX_TTL:
+            print(f"  drift: {SSH_SIGNER_ROLE} token_max_ttl={signer.get('token_max_ttl')!r}")
+            ok = False
+    return ok
+
+
+def apply_ssh(bao: Bao, rekey: bool = False) -> None:
+    if not bao.has_mount("ssh"):
+        bao.write("sys/mounts/ssh", {"type": "ssh"})
+        print("enabled ssh secrets engine")
+
+    ca_type = ssh_ca_type(bao)
+    if ca_type is None or ca_type != SSH_CA_KEY_TYPE:
+        if ca_type is not None and not rekey:
+            raise SystemExit(
+                f"ERROR: ssh CA is {ca_type}, refusing to rekey without --rekey-ssh-ca "
+                "(rekeying invalidates existing host trust and leaves)"
+            )
+        bao.write("ssh/config/ca", {
+            "generate_signing_key": True,
+            "key_type": SSH_CA_KEY_TYPE,
+        })
+        print(f"{'rekeyed' if ca_type else 'generated'} ssh CA ({SSH_CA_KEY_TYPE})")
+    else:
+        print(f"ssh CA present ({ca_type})")
+
+    for name, cfg in SSH_ROLES.items():
+        bao.write(f"ssh/roles/{name}", cfg)
+        print(f"ssh role '{name}' written")
+
+    bao.write(f"sys/policies/acl/{SSH_SIGNER_POLICY}", {"policy": SSH_SIGNER_POLICY_HCL})
+    print(f"policy '{SSH_SIGNER_POLICY}' written")
+
+    if not bao.has_auth("approle"):
+        bao.write("sys/auth/approle", {"type": "approle"})
+        print("approle auth method enabled")
+    bao.write(f"auth/approle/role/{SSH_SIGNER_ROLE}", {
+        "token_policies": [SSH_SIGNER_POLICY],
+        "token_ttl": SSH_SIGNER_TTL,
+        "token_max_ttl": SSH_SIGNER_MAX_TTL,
+        "secret_id_ttl": 0,
+        "secret_id_num_uses": 0,
+    })
+    print(f"approle '{SSH_SIGNER_ROLE}' written")
+
+
 def check(bao: Bao, pems: list[str], replace: bool = False) -> bool:
     """Return True when everything is already in the desired state."""
     ok = True
@@ -222,10 +347,13 @@ def check(bao: Bao, pems: list[str], replace: bool = False) -> bool:
         elif not replace and not want.issubset(have):
             print("  drift: supplied JWKS keys are not all trusted yet")
             ok = False
+    if not check_ssh(bao):
+        ok = False
     return ok
 
 
-def apply(bao: Bao, pems: list[str], replace: bool = False) -> None:
+def apply(bao: Bao, pems: list[str], replace: bool = False,
+          rekey_ssh_ca: bool = False) -> None:
     if not bao.has_mount(KV_MOUNT):
         bao.write(f"sys/mounts/{KV_MOUNT}", {"type": "kv", "options": {"version": "2"}})
         print(f"created kv v{mount_version(bao)} mount '{KV_MOUNT}'")
@@ -286,6 +414,8 @@ def apply(bao: Bao, pems: list[str], replace: bool = False) -> None:
     print(f"jwt role '{HERMES_ROLE}' written "
           f"(sub={HERMES_SUBJECT}, aud={HERMES_AUDIENCE}, ttl={HERMES_TTL})")
 
+    apply_ssh(bao, rekey=rekey_ssh_ca)
+
 
 def mount_version(bao: Bao) -> int:
     mounts = (bao.read("sys/mounts") or {}).get("data", {})
@@ -302,6 +432,8 @@ def main() -> None:
                     help="1Password reference for a token with policy-write access")
     ap.add_argument("--replace", action="store_true",
                     help="replace trusted JWKS keys instead of merging (deliberate rotation)")
+    ap.add_argument("--rekey-ssh-ca", action="store_true",
+                    help="allow replacing a non-ed25519 SSH CA (invalidates existing host trust)")
     args = ap.parse_args()
 
     # Read the cluster's signing keys fresh by default, like jfroy/etincelle:
@@ -331,7 +463,7 @@ def main() -> None:
                          f"initialized={health.get('initialized')})")
 
     print(f"OpenBao {args.addr}: initialized, unsealed")
-    apply(bao, pems, replace=args.replace)
+    apply(bao, pems, replace=args.replace, rekey_ssh_ca=args.rekey_ssh_ca)
     print("verifying...")
     if not check(bao, pems, replace=args.replace):
         raise SystemExit("ERROR: state does not match after apply")
