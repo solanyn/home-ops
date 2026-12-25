@@ -2,8 +2,35 @@
 # Renovate: mirror.gcr.io/envoyproxy/envoy
 # Renovate: docker.io/library/alpine
 # Renovate: ghcr.io/bjw-s-labs/caddy-l4
+# Renovate: goacme/lego
 name: envoy
 services:
+  lego-acme:
+    container_name: lego-acme
+    image: goacme/lego:v5.10.3
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    entrypoint:
+      - /bin/sh
+      - /etc/lego/lego-run.sh
+    environment:
+      ACME_EMAIL: andrewchen1520@gmail.com
+      LEGO_CHECK_INTERVAL: "43200"
+      LEGO_STARTUP_DELAY: "10"
+    volumes:
+      - lego-data:/data
+    configs:
+      - source: lego-run
+        target: /etc/lego/lego-run.sh
+    healthcheck:
+      test: ["CMD", "/lego", "--version"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - default
+
   caddy-acme:
     container_name: caddy-acme
     image: ghcr.io/bjw-s-labs/caddy-l4:2.11.9
@@ -63,6 +90,8 @@ services:
         condition: service_healthy
       caddy-acme:
         condition: service_started
+      lego-acme:
+        condition: service_started
     ports:
       - 80:80
       - 443:443
@@ -80,10 +109,13 @@ volumes:
   caddy-config:
     external: true
     name: 03-caddy-l4_caddy-config
+  lego-data:
   envoy-certs:
 configs:
   caddyfile:
     file: ./config/Caddyfile
+  lego-run:
+    file: ./config/lego-run.sh
   envoy:
     file: ./config/envoy.yaml
   cert-sync:
