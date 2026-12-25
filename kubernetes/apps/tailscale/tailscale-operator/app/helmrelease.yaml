@@ -21,6 +21,7 @@ spec:
       valuesKey: client_secret
       targetPath: oauth.clientSecret
   values:
+    loginServer: https://headscale.goyangi.io
     operatorConfig:
       hostname: k8s
     apiServerProxyConfig:
