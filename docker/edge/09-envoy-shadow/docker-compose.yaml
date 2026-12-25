@@ -1,0 +1,69 @@
+---
+# Renovate: mirror.gcr.io/envoyproxy/envoy
+# Renovate: docker.io/library/alpine
+name: envoy-shadow
+services:
+  cert-sync:
+    container_name: envoy-shadow-cert-sync
+    image: docker.io/library/alpine:3.25
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    entrypoint:
+      - /bin/sh
+      - /etc/envoy-shadow/cert-sync.sh
+    environment:
+      CERT_SYNC_INTERVAL: "300"
+    volumes:
+      - caddy-data:/caddy-src:ro
+      - envoy-certs:/certs
+    configs:
+      - source: cert-sync
+        target: /etc/envoy-shadow/cert-sync.sh
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /certs/.synced"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 2s
+    networks:
+      - default
+
+  envoy-shadow:
+    container_name: envoy-shadow
+    image: mirror.gcr.io/envoyproxy/envoy:v1.40.2
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - envoy
+      - -c
+      - /etc/envoy/envoy.yaml
+      - --log-level
+      - info
+    depends_on:
+      cert-sync:
+        condition: service_healthy
+    ports:
+      - 127.0.0.1:10443:10443
+    volumes:
+      - envoy-certs:/certs:ro
+    configs:
+      - source: envoy
+        target: /etc/envoy/envoy.yaml
+    networks:
+      - default
+volumes:
+  caddy-data:
+    external: true
+    name: 03-caddy-l4_caddy-data
+  envoy-certs:
+configs:
+  envoy:
+    file: ./config/envoy.yaml
+  cert-sync:
+    file: ./config/cert-sync.sh
+networks:
+  default:
+    name: edge
+    external: true
