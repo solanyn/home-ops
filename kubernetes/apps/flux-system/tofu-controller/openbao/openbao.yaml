@@ -1,0 +1,29 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/raw.githubusercontent.com/flux-iac/tofu-controller/main/docs/api/v1alpha2/terraform.json
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: openbao
+spec:
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  path: ./opentofu/openbao
+  interval: 10m
+  approvePlan: auto
+  destroyResourcesOnDeletion: false
+  runnerPodTemplate:
+    spec:
+      volumes:
+        - name: openbao-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  audience: openbao
+                  expirationSeconds: 3600
+                  path: token
+      volumeMounts:
+        - name: openbao-token
+          mountPath: /var/run/secrets/openbao
+          readOnly: true
