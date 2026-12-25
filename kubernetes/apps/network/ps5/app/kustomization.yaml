@@ -10,6 +10,5 @@ configMapGenerator:
   - name: ps5-config
     files:
       - Caddyfile=./resources/Caddyfile
-      - dnsmasq.conf=./resources/dnsmasq.conf
 generatorOptions:
   disableNameSuffixHash: true

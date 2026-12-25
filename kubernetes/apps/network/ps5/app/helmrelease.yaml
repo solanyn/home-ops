@@ -15,28 +15,6 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
-          dnsmasq:
-            image:
-              repository: docker.io/dockurr/dnsmasq
-              tag: 2.93@sha256:b40fbaa3a9c3742d5943a4bec789dabc6c5c932b2db76a4e052c84f0b8d173a2
-            probes:
-              liveness: &dnsProbe
-                enabled: true
-                custom: true
-                spec:
-                  tcpSocket:
-                    port: 1053
-              readiness: *dnsProbe
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities: { drop: ["ALL"] }
-            resources:
-              requests:
-                cpu: 10m
-                memory: 32Mi
-              limits:
-                memory: 64Mi
           caddy:
             image:
               repository: docker.io/library/caddy
@@ -79,14 +57,6 @@ spec:
         annotations:
           lbipam.cilium.io/ips: 192.168.69.130
         ports:
-          dns-udp:
-            port: 53
-            protocol: UDP
-            targetPort: 1053
-          dns-tcp:
-            port: 53
-            protocol: TCP
-            targetPort: 1053
           http:
             port: 80
             targetPort: 8080
@@ -98,9 +68,6 @@ spec:
         type: configMap
         name: ps5-config
         globalMounts:
-          - path: /etc/dnsmasq.conf
-            subPath: dnsmasq.conf
-            readOnly: true
           - path: /etc/caddy/Caddyfile
             subPath: Caddyfile
             readOnly: true
