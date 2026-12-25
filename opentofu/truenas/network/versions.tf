@@ -4,7 +4,7 @@ terraform {
   required_providers {
     truenas = {
       source  = "truenas/truenas"
-      version = "1.11.1"
+      version = "1.12.0"
     }
   }
 }
