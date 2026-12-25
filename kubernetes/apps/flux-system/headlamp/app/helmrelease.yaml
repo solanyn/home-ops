@@ -16,10 +16,14 @@ spec:
       oidc:
         externalSecret:
           enabled: true
+          hasScopes: true
           name: headlamp-oidc
         secret:
           create: false
       pluginsDir: /build/plugins
+    env:
+      - name: OIDC_SCOPES
+        value: profile,email,groups
     fullnameOverride: headlamp
     initContainers:
       - name: headlamp-plugins

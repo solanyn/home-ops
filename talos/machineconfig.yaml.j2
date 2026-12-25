@@ -140,24 +140,6 @@ cluster:
     crt: op://kubernetes/talos/CLUSTER_AGGREGATORCA_CRT
     key: op://kubernetes/talos/CLUSTER_AGGREGATORCA_KEY
   allowSchedulingOnControlPlanes: true
-  apiServer:
-    auditPolicy:
-      apiVersion: audit.k8s.io/v1
-      kind: Policy
-      rules:
-        - level: Metadata
-    certSANs:
-      - 10.60.0.1
-      - 127.0.0.1
-      - 192.168.69.120
-      - "{{ ENV.IPV6_PREFIX }}:69::120"
-      - k8s.goyangi.io
-    disablePodSecurityPolicy: true
-    extraArgs:
-      enable-aggregator-routing: "true"
-      feature-gates: MutatingAdmissionPolicy=true,HPAScaleToZero=true
-      runtime-config: admissionregistration.k8s.io/v1beta1=true
-    image: registry.k8s.io/kube-apiserver:v1.38.0
   controllerManager:
     extraArgs:
       bind-address: 0.0.0.0
@@ -254,3 +236,65 @@ timeout: 5m
 apiVersion: v1alpha1
 kind: KubePrismConfig
 port: 7445
+{% if ENV.IS_CONTROLLER %}
+---
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+image: registry.k8s.io/kube-apiserver:v1.38.0
+extraArgs:
+  enable-aggregator-routing: "true"
+  feature-gates: MutatingAdmissionPolicy=true,HPAScaleToZero=true
+  runtime-config: admissionregistration.k8s.io/v1beta1=true
+certExtraSANs:
+  - 10.60.0.1
+  - 127.0.0.1
+  - 192.168.69.120
+  - "{{ ENV.IPV6_PREFIX }}:69::120"
+  - k8s.goyangi.io
+startupProbes: false
+---
+apiVersion: v1alpha1
+kind: KubeAuditPolicyConfig
+configuration:
+  apiVersion: audit.k8s.io/v1
+  kind: Policy
+  rules:
+    - level: Metadata
+---
+apiVersion: v1alpha1
+kind: KubeAuthorizerConfig
+name: node
+type: Node
+---
+apiVersion: v1alpha1
+kind: KubeAuthorizerConfig
+name: rbac
+type: RBAC
+---
+apiVersion: v1alpha1
+kind: KubeAuthenticationConfig
+configuration:
+  apiVersion: apiserver.config.k8s.io/v1
+  kind: AuthenticationConfiguration
+  anonymous:
+    enabled: true
+    conditions:
+      - path: /livez
+      - path: /readyz
+      - path: /healthz
+  jwt:
+    - issuer:
+        url: https://id.goyangi.io
+        audiences:
+          - headlamp
+      claimMappings:
+        username:
+          expression: claims.preferred_username
+        groups:
+          expression: claims.groups
+      userValidationRules:
+        - expression: "!user.username.startsWith('system:')"
+          message: "username must not use the reserved system: prefix"
+        - expression: "user.groups.all(g, !g.startsWith('system:'))"
+          message: "groups must not use the reserved system: prefix"
+{% endif %}
