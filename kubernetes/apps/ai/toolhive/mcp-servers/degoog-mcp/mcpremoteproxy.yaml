@@ -20,4 +20,4 @@ spec:
           name: degoog-secret
           key: DEGOOG_MCP_AUTHORIZATION
   groupRef:
-    name: mcp-tools
+    name: mcp-read

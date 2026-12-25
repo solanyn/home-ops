@@ -17,4 +17,5 @@ resources:
   - ./litellm/ks.yaml
   - ./degoog/ks.yaml
   - ./llmkube/ks.yaml
+  - ./mcp-bridge/ks.yaml
   - ./toolhive/ks.yaml

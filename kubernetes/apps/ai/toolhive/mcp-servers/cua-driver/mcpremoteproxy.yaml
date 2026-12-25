@@ -13,4 +13,4 @@ spec:
   allowPrivateEndpoint: true
   proxyPort: 8080
   groupRef:
-    name: mcp-tools
+    name: mcp-desktop

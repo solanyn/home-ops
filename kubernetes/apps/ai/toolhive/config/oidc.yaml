@@ -1,0 +1,149 @@
+---
+# Pocket ID wiring for the OIDC-gated vMCPs: one public client and one API
+# audience per server so an access token minted for one gateway cannot be
+# replayed to another. Short-lived access tokens and a short refresh-token
+# inactivity timeout keep elevation temporary.
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: mcp-home
+spec:
+  clientID: mcp-home
+  name: ToolHive MCP home and media
+  isPublic: true
+  pkceEnabled: true
+  deviceCodeEnabled: true
+  skipConsent: true
+  requiresReauthentication: true
+  accessTokenDurationMinutes: 15
+  refreshTokenDurationMinutes: 15
+  callbackUrls:
+    - http://127.0.0.1:19876/callback
+    - https://mcp-elevate.goyangi.io/home/callback
+  apiAccess:
+    - apiRef:
+        name: mcp-home
+      delegatedPermissions:
+        - access
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: mcp-admin
+spec:
+  clientID: mcp-admin
+  name: ToolHive MCP cluster administration
+  isPublic: true
+  pkceEnabled: true
+  deviceCodeEnabled: true
+  skipConsent: true
+  requiresReauthentication: true
+  accessTokenDurationMinutes: 15
+  refreshTokenDurationMinutes: 15
+  callbackUrls:
+    - http://127.0.0.1:19876/callback
+    - https://mcp-elevate.goyangi.io/admin/callback
+  apiAccess:
+    - apiRef:
+        name: mcp-admin
+      delegatedPermissions:
+        - access
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: mcp-desktop
+spec:
+  clientID: mcp-desktop
+  name: ToolHive MCP desktop automation
+  isPublic: true
+  pkceEnabled: true
+  deviceCodeEnabled: true
+  skipConsent: true
+  requiresReauthentication: true
+  accessTokenDurationMinutes: 15
+  refreshTokenDurationMinutes: 15
+  callbackUrls:
+    - http://127.0.0.1:19876/callback
+    - https://mcp-elevate.goyangi.io/desktop/callback
+  apiAccess:
+    - apiRef:
+        name: mcp-desktop
+      delegatedPermissions:
+        - access
+---
+# Audience for the mcp-home gateway: Pocket ID stamps this resource URI into
+# the access token's aud when a client asks for it (RFC 8707).
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDAPI
+metadata:
+  name: mcp-home
+spec:
+  name: ToolHive MCP home and media
+  resource: https://mcp-home.goyangi.io/mcp
+  permissions:
+    - key: access
+      name: Access
+      description: Call the ToolHive MCP home gateway
+---
+# Audience for the mcp-admin gateway: Pocket ID stamps this resource URI into
+# the access token's aud when a client asks for it (RFC 8707).
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDAPI
+metadata:
+  name: mcp-admin
+spec:
+  name: ToolHive MCP cluster administration
+  resource: https://mcp-admin.goyangi.io/mcp
+  permissions:
+    - key: access
+      name: Access
+      description: Call the ToolHive MCP admin gateway
+---
+# Audience for the mcp-desktop gateway: Pocket ID stamps this resource URI into
+# the access token's aud when a client asks for it (RFC 8707).
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDAPI
+metadata:
+  name: mcp-desktop
+spec:
+  name: ToolHive MCP desktop automation
+  resource: https://mcp-desktop.goyangi.io/mcp
+  permissions:
+    - key: access
+      name: Access
+      description: Call the ToolHive MCP desktop gateway
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPOIDCConfig
+metadata:
+  name: mcp-home-oidc
+  namespace: ai
+spec:
+  type: inline
+  inline:
+    issuer: https://id.goyangi.io
+    clientId: mcp-home
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPOIDCConfig
+metadata:
+  name: mcp-admin-oidc
+  namespace: ai
+spec:
+  type: inline
+  inline:
+    issuer: https://id.goyangi.io
+    clientId: mcp-admin
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPOIDCConfig
+metadata:
+  name: mcp-desktop-oidc
+  namespace: ai
+spec:
+  type: inline
+  inline:
+    issuer: https://id.goyangi.io
+    clientId: mcp-desktop

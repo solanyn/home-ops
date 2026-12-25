@@ -33,4 +33,4 @@ spec:
       key: token
       targetEnvName: GRAFANA_SERVICE_ACCOUNT_TOKEN
   groupRef:
-    name: mcp-tools
+    name: mcp-admin

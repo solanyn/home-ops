@@ -35,4 +35,4 @@ spec:
           persistentVolumeClaim:
             claimName: kubesearch
   groupRef:
-    name: mcp-tools
+    name: mcp-read

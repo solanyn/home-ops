@@ -28,4 +28,4 @@ spec:
     - name: UNIFI_VERIFY_SSL
       value: "false"
   groupRef:
-    name: mcp-tools
+    name: mcp-admin

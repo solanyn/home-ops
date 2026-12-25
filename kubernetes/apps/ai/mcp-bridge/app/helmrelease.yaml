@@ -1,0 +1,94 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mcp-bridge
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: mcp-bridge
+  interval: 10m
+  values:
+    controllers:
+      mcp-bridge:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: docker.io/library/python
+              tag: 3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+            command: [python, /app/bridge.py]
+            env:
+              PUBLIC_URL: https://mcp-elevate.goyangi.io
+              OIDC_ISSUER: https://id.goyangi.io
+              OIDC_SCOPE: openid profile email
+              TOOL_CACHE: /data
+              PORT: "8080"
+              PYTHONDONTWRITEBYTECODE: "1"
+              BRIDGE_INSTANCES: >-
+                [{"name":"admin","upstream":"http://vmcp-mcp-admin.ai.svc:4483/mcp","client_id":"mcp-admin"},{"name":"home","upstream":"http://vmcp-mcp-home.ai.svc:4483/mcp","client_id":"mcp-home"},{"name":"desktop","upstream":"http://vmcp-mcp-desktop.ai.svc:4483/mcp","client_id":"mcp-desktop"}]
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: &port 8080
+                  initialDelaySeconds: 5
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: *port
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+            securityContext: &security
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+              runAsNonRoot: true
+              runAsUser: 65534
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+    service:
+      app:
+        ports:
+          http:
+            port: 80
+            targetPort: *port
+    route:
+      app:
+        hostnames: ["mcp-elevate.goyangi.io"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+            sectionName: https
+    persistence:
+      data:
+        type: persistentVolumeClaim
+        existingClaim: mcp-bridge
+        globalMounts:
+          - path: /data
+      script:
+        type: configMap
+        name: mcp-bridge-script
+        defaultMode: 0555
+        globalMounts:
+          - path: /app/bridge.py
+            subPath: bridge.py
+            readOnly: true
+      tmp:
+        type: emptyDir

@@ -1,5 +1,5 @@
 ---
-# VirtualMCPServer aggregating all MCP workloads in the mcp-tools group.
+# Anonymous gateway: read-only and search tools only.
 # Uses prefix-based conflict resolution to namespace each tool.
 apiVersion: toolhive.stacklok.dev/v1beta1
 kind: VirtualMCPServer
@@ -8,7 +8,7 @@ metadata:
   namespace: ai
 spec:
   groupRef:
-    name: mcp-tools
+    name: mcp-read
   config:
     aggregation:
       conflictResolution: prefix
@@ -16,5 +16,96 @@ spec:
         prefixFormat: "{workload}_"
   incomingAuth:
     type: anonymous
+  outgoingAuth:
+    source: discovered
+---
+# Home and media tools. Callers must present a Pocket ID access token issued to
+# the mcp-home client; only Andrew's subject is permitted by Cedar.
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: VirtualMCPServer
+metadata:
+  name: mcp-home
+  namespace: ai
+spec:
+  groupRef:
+    name: mcp-home
+  config:
+    aggregation:
+      conflictResolution: prefix
+      conflictResolutionConfig:
+        prefixFormat: "{workload}_"
+  incomingAuth:
+    type: oidc
+    oidcConfigRef:
+      name: mcp-home-oidc
+      audience: https://mcp-home.goyangi.io/mcp
+      resourceUrl: https://mcp-home.goyangi.io/mcp
+      scopes: [openid, profile, email, access]
+    authzConfig:
+      type: inline
+      inline:
+        policies:
+          - 'permit(principal == Client::"095efe37-28fb-4332-9b91-74d16c25823a", action, resource);'
+        entitiesJson: "[]"
+  outgoingAuth:
+    source: discovered
+---
+# Cluster, network and repository administration tools.
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: VirtualMCPServer
+metadata:
+  name: mcp-admin
+  namespace: ai
+spec:
+  groupRef:
+    name: mcp-admin
+  config:
+    aggregation:
+      conflictResolution: prefix
+      conflictResolutionConfig:
+        prefixFormat: "{workload}_"
+  incomingAuth:
+    type: oidc
+    oidcConfigRef:
+      name: mcp-admin-oidc
+      audience: https://mcp-admin.goyangi.io/mcp
+      resourceUrl: https://mcp-admin.goyangi.io/mcp
+      scopes: [openid, profile, email, access]
+    authzConfig:
+      type: inline
+      inline:
+        policies:
+          - 'permit(principal == Client::"095efe37-28fb-4332-9b91-74d16c25823a", action, resource);'
+        entitiesJson: "[]"
+  outgoingAuth:
+    source: discovered
+---
+# Desktop automation tools.
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: VirtualMCPServer
+metadata:
+  name: mcp-desktop
+  namespace: ai
+spec:
+  groupRef:
+    name: mcp-desktop
+  config:
+    aggregation:
+      conflictResolution: prefix
+      conflictResolutionConfig:
+        prefixFormat: "{workload}_"
+  incomingAuth:
+    type: oidc
+    oidcConfigRef:
+      name: mcp-desktop-oidc
+      audience: https://mcp-desktop.goyangi.io/mcp
+      resourceUrl: https://mcp-desktop.goyangi.io/mcp
+      scopes: [openid, profile, email, access]
+    authzConfig:
+      type: inline
+      inline:
+        policies:
+          - 'permit(principal == Client::"095efe37-28fb-4332-9b91-74d16c25823a", action, resource);'
+        entitiesJson: "[]"
   outgoingAuth:
     source: discovered

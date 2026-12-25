@@ -1,8 +1,34 @@
 ---
+# Risk-tiered MCP groups. Each backend belongs to exactly one group, and each
+# group is aggregated by one VirtualMCPServer with its own caller policy.
 apiVersion: toolhive.stacklok.dev/v1beta1
 kind: MCPGroup
 metadata:
-  name: mcp-tools
+  name: mcp-read
   namespace: ai
 spec:
-  description: Optimised MCP tools for AI assistants
+  description: Read-only and search MCP tools for AI assistants
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPGroup
+metadata:
+  name: mcp-home
+  namespace: ai
+spec:
+  description: Home and media MCP tools (OIDC-gated)
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPGroup
+metadata:
+  name: mcp-admin
+  namespace: ai
+spec:
+  description: Cluster, network and repository administration MCP tools (OIDC-gated)
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPGroup
+metadata:
+  name: mcp-desktop
+  namespace: ai
+spec:
+  description: Desktop automation MCP tools (OIDC-gated)
