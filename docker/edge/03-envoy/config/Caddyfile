@@ -1,0 +1,41 @@
+{
+	email {$CADDY_ACME_EMAIL}
+	http_port 8080
+	https_port 8443
+
+	log default {
+		output stdout
+		format json
+	}
+}
+
+towonel.goyangi.io {
+	log
+	reverse_proxy towonel-hub:8443
+}
+
+bao.goyangi.io {
+	reverse_proxy openbao:8200
+}
+
+edge-doco-cd.goyangi.io {
+	reverse_proxy doco-cd:8880
+}
+
+id.goyangi.io {
+	reverse_proxy pocket-id:1411
+}
+
+headscale.goyangi.io {
+	reverse_proxy headscale:8080
+}
+
+headplane.goyangi.io {
+	# Headplane's UI always mounts under /admin (basename is fixed at build time).
+	redir / /admin/ 302
+	reverse_proxy headplane:3000
+}
+
+edge-gatus.goyangi.io {
+	reverse_proxy gatus:8080
+}

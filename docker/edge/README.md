@@ -1,6 +1,6 @@
 # Edge VPS (OVH)
 
-Public edge host for towonel tunnelling, caddy layer-4 ingress, crowdsec and gatus monitoring.
+Public edge host for towonel tunnelling, Envoy ingress, crowdsec and gatus monitoring.
 
 ## Provisioning (clickops — no Terraform)
 
@@ -42,7 +42,7 @@ ssh ubuntu@139.99.135.40 'docker network create edge'
 docker compose -f docker/edge/.doco-cd/docker-compose.app.yaml up -d
 ```
 
-doco-cd polls this repo every hour and applies `docker/edge/01-09` stacks: crowdsec, towonel (hub + edge), caddy-l4, gatus, pocket-id, openbao, headscale, tailscale (`edge-vps` client) and envoy-shadow (loopback-only shadow, see its README).
+doco-cd polls this repo every hour and applies `docker/edge/01-08` stacks: crowdsec, towonel (hub + edge), envoy (production ingress + internal ACME certificate manager, see `03-envoy/README.md`), gatus, pocket-id, openbao, headscale and tailscale (`edge-vps` client).
 
 ## Host data directories
 
@@ -55,7 +55,7 @@ ansible-playbook -i ansible/edge/hosts.ini ansible/edge/playbook.yaml --tags dat
 ## Verification
 
 - `ssh ubuntu@139.99.135.40` — key auth only, password auth disabled
-- `docker ps` — towonel-hub, caddy-l4, crowdsec, gatus running
+- `docker ps` — envoy, envoy-cert-sync, caddy-acme, towonel-hub, crowdsec, gatus running
 - `https://edge-doco-cd.goyangi.io` — doco-cd UI
 - `https://edge-gatus.goyangi.io` — status page
 
@@ -68,7 +68,7 @@ ansible-playbook -i ansible/edge/hosts.ini ansible/edge/playbook.yaml --tags ssh
 ## Host firewall
 
 The host runs ufw with a default-deny inbound policy and one allowlist: `22/tcp` (towonel tunnel
-entry), `22222/tcp` (admin SSH), `80/tcp` and `443/tcp` (Caddy/ACME), `3478/udp` (embedded DERP STUN)
+entry), `22222/tcp` (admin SSH), `80/tcp` and `443/tcp` (Envoy ingress/ACME), `3478/udp` (embedded DERP STUN)
 and `51820/udp` (tunnel WireGuard). Open nothing else without deciding to expose it deliberately.
 
 ufw alone is not the boundary on a Docker host: published container ports are DNAT'd and forwarded, so
