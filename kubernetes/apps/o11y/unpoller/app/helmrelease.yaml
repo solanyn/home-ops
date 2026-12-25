@@ -16,7 +16,7 @@ spec:
           app:
             image:
               repository: ghcr.io/unpoller/unpoller
-              tag: v5.12.0@sha256:55e82278cc53d03f2c9456f955e2b29fd84989a34645dd95130469ccb45c1f6b
+              tag: v5.14.0@sha256:789605ec74e649489abac91a84338b28e261ad1ca41f2697afcc76d263d835ca
             env:
               TZ: Australia/Sydney
               UP_UNIFI_DEFAULT_URL: https://192.168.1.1
