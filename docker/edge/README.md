@@ -42,7 +42,7 @@ ssh ubuntu@139.99.135.40 'docker network create edge'
 docker compose -f docker/edge/.doco-cd/docker-compose.app.yaml up -d
 ```
 
-doco-cd polls this repo every hour and applies `docker/edge/01-08` stacks: crowdsec, towonel (hub + edge), envoy (production ingress + internal ACME certificate manager, see `03-envoy/README.md`), gatus, pocket-id, openbao, headscale and tailscale (`edge-vps` client).
+doco-cd polls this repo every hour and applies `docker/edge/01-08` stacks: crowdsec, towonel (hub + edge), envoy (production ingress + lego ACME, see `03-envoy/README.md`), gatus, pocket-id, openbao, headscale and tailscale (`edge-vps` client).
 
 ## Host data directories
 
@@ -55,7 +55,7 @@ ansible-playbook -i ansible/edge/hosts.ini ansible/edge/playbook.yaml --tags dat
 ## Verification
 
 - `ssh ubuntu@139.99.135.40` — key auth only, password auth disabled
-- `docker ps` — envoy, envoy-cert-sync, caddy-acme, towonel-hub, crowdsec, gatus running
+- `docker ps` — envoy, envoy-cert-sync, lego-acme, towonel-hub, crowdsec, gatus running
 - `https://edge-doco-cd.goyangi.io` — doco-cd UI
 - `https://edge-gatus.goyangi.io` — status page
 

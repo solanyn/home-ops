@@ -22,24 +22,6 @@ static_resources:
             transport_protocol: tls
             server_names:
               - towonel.goyangi.io
-              - bao.goyangi.io
-              - edge-doco-cd.goyangi.io
-              - edge-gatus.goyangi.io
-              - id.goyangi.io
-              - headscale.goyangi.io
-              - headplane.goyangi.io
-            application_protocols:
-              - acme-tls/1
-          filters:
-            - name: envoy.filters.network.tcp_proxy
-              typed_config:
-                "@type": type.googleapis.com/envoy.extensions.filters.network.tcp_proxy.v3.TcpProxy
-                stat_prefix: caddy_acme_tls
-                cluster: caddy_acme_tls
-        - filter_chain_match:
-            transport_protocol: tls
-            server_names:
-              - towonel.goyangi.io
           transport_socket:
             name: envoy.transport_sockets.tls
             typed_config:
@@ -618,29 +600,3 @@ static_resources:
                     socket_address:
                       address: lego-acme
                       port_value: 8080
-    - name: caddy_acme
-      type: STRICT_DNS
-      dns_lookup_family: V4_ONLY
-      connect_timeout: 5s
-      load_assignment:
-        cluster_name: caddy_acme
-        endpoints:
-          - lb_endpoints:
-              - endpoint:
-                  address:
-                    socket_address:
-                      address: caddy-acme
-                      port_value: 8080
-    - name: caddy_acme_tls
-      type: STRICT_DNS
-      dns_lookup_family: V4_ONLY
-      connect_timeout: 5s
-      load_assignment:
-        cluster_name: caddy_acme_tls
-        endpoints:
-          - lb_endpoints:
-              - endpoint:
-                  address:
-                    socket_address:
-                      address: caddy-acme
-                      port_value: 8443

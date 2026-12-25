@@ -6,19 +6,19 @@ gateways.
 ## Shape
 
 - Publishes TCP `80` and `443`.
-- Terminates TLS for the local hostnames from the shared `envoy-certs` volume and
-  mirrors the previous Caddy routes: `towonel`, `bao`, `edge-doco-cd`, `id`,
-  `headscale`, `headplane` (with `/` -> `/admin/` 302) and `edge-gatus`.
+- Terminates TLS for the local hostnames from the shared `envoy-certs` volume:
+  `towonel`, `bao`, `edge-doco-cd`, `id`, `headscale`, `headplane` (with `/` ->
+  `/admin/` 302) and `edge-gatus`.
 - Any other TLS SNI is passed through to `towonel-hub:4443` with an upstream
   PROXY protocol v2 header.
-- Port `80` sends `/.well-known/acme-challenge/` to Caddy's internal HTTP
-  listener and redirects everything else to HTTPS with a `308`.
-- TLS-ALPN-01 challenges are passed through to Caddy's internal HTTPS listener.
-- Caddy remains the ACME issuer and certificate store in the `caddy-acme` service;
-  it no longer publishes ports or proxies production traffic. Its
-  `03-caddy-l4_caddy-data` volume is mounted read-only into `cert-sync`, which
-  copies certificates and keys into `envoy-certs` owned by Envoy's runtime user
-  (uid `101`).
+- Port `80` sends `/.well-known/acme-challenge/` to lego's internal HTTP
+  responder and redirects everything else to HTTPS with a `308`.
+- The `lego-acme` service manages certificates with HTTP-01 on internal `:8080`
+  using the provider-independent ACME flow, so it does not depend on a DNS
+  provider API. It checks and renews certificates every 12 hours and stores them
+  in the shared `lego-data` volume.
+- `cert-sync` copies lego's flat certificate files into `envoy-certs` under
+  per-host directories owned by Envoy's runtime user (uid `101`).
 - When `cert-sync` sees a renewed certificate or key it calls the Envoy admin
   `/quitquitquit` endpoint; Docker restarts the container and Envoy reloads the
   new certificates. The admin listener is restricted to `/quitquitquit` and is
@@ -37,19 +37,18 @@ gateways.
 From the trusted workstation:
 
 ```sh
-curl -I https://bao.goyangi.io/v1/sys/health
-curl -I https://headplane.goyangi.io/
-curl -I http://edge-gatus.goyangi.io/
+curl -sS -o /dev/null -w '%{http_code}\n' https://bao.goyangi.io/v1/sys/health
+curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://headplane.goyangi.io/
+curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' http://edge-gatus.goyangi.io/
 openssl s_client -connect 139.99.135.40:443 -servername foo.goyangi.io </dev/null
 ```
 
-The first two requests must match the application responses, the third must
-return a `308` to HTTPS and the last should negotiate against Towonel's
-certificate through the passthrough filter chain.
+The first response should be `200`, the second a `302` to `/admin/`, the third a
+`308` to HTTPS and the last should negotiate against Towonel's certificate
+through the passthrough filter chain.
 
 ## Rollback
 
-The previous public Caddy listener is retained in Git history. To roll back,
-restore the old `03-caddy-l4` stack and remove `03-envoy` in one commit;
-Doco-CD cleans up obsolete auto-discovered containers before deploying the
-restored stack.
+The previous Caddy ACME setup is retained in Git history. To roll back,
+restore the `caddy-acme` service and Caddy volumes and revert the `lego-acme`
+changes in one commit; Doco-CD reconciles the stack and reloads Envoy.
