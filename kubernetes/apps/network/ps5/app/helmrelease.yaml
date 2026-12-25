@@ -1,0 +1,124 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ps5
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: ps5
+  interval: 1h
+  values:
+    controllers:
+      ps5:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          dnsmasq:
+            image:
+              repository: docker.io/dockurr/dnsmasq
+              tag: 2.93@sha256:b40fbaa3a9c3742d5943a4bec789dabc6c5c932b2db76a4e052c84f0b8d173a2
+            probes:
+              liveness: &dnsProbe
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 1053
+              readiness: *dnsProbe
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 64Mi
+          caddy:
+            image:
+              repository: docker.io/library/caddy
+              tag: 2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+            env:
+              XDG_DATA_HOME: /data
+              XDG_CONFIG_HOME: /config
+            probes:
+              liveness: &caddyProbe
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 8443
+              readiness: *caddyProbe
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 64Mi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+    service:
+      ps5:
+        controller: ps5
+        type: LoadBalancer
+        ipFamilies: [IPv4]
+        ipFamilyPolicy: SingleStack
+        externalTrafficPolicy: Local
+        annotations:
+          lbipam.cilium.io/ips: 192.168.69.130
+        ports:
+          dns-udp:
+            port: 53
+            protocol: UDP
+            targetPort: 1053
+          dns-tcp:
+            port: 53
+            protocol: TCP
+            targetPort: 1053
+          http:
+            port: 80
+            targetPort: 8080
+          https:
+            port: 443
+            targetPort: 8443
+    persistence:
+      config:
+        type: configMap
+        name: ps5-config
+        globalMounts:
+          - path: /etc/dnsmasq.conf
+            subPath: dnsmasq.conf
+            readOnly: true
+          - path: /etc/caddy/Caddyfile
+            subPath: Caddyfile
+            readOnly: true
+      tls:
+        type: secret
+        name: ps5-tls
+        globalMounts:
+          - path: /tls
+            readOnly: true
+      data:
+        type: emptyDir
+        globalMounts:
+          - path: /data
+      caddy-config:
+        type: emptyDir
+        globalMounts:
+          - path: /config
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
