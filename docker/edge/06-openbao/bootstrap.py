@@ -59,7 +59,49 @@ path "sys/mounts/kv" {
 path "sys/mounts/kv/tune" {
   capabilities = ["read", "update"]
 }
+path "sys/mounts/ssh" {
+  capabilities = ["read", "create", "update", "sudo"]
+}
+path "sys/mounts/ssh/tune" {
+  capabilities = ["read", "update"]
+}
 path "kv/config" {
+  capabilities = ["read", "create", "update"]
+}
+path "sys/auth" {
+  capabilities = ["read"]
+}
+path "sys/auth/approle" {
+  capabilities = ["read", "create", "update", "sudo"]
+}
+path "sys/auth/approle/tune" {
+  capabilities = ["read", "update"]
+}
+path "sys/auth/jwt-github" {
+  capabilities = ["read", "create", "update", "sudo"]
+}
+path "sys/auth/jwt-github/tune" {
+  capabilities = ["read", "update"]
+}
+path "auth/jwt-github/config" {
+  capabilities = ["read", "create", "update"]
+}
+path "auth/jwt-github/role" {
+  capabilities = ["list"]
+}
+path "auth/jwt-github/role/*" {
+  capabilities = ["read", "list", "create", "update"]
+}
+path "auth/approle/role" {
+  capabilities = ["list"]
+}
+path "auth/approle/role/*" {
+  capabilities = ["read", "list", "create", "update"]
+}
+path "ssh/roles" {
+  capabilities = ["list"]
+}
+path "ssh/roles/*" {
   capabilities = ["read", "create", "update"]
 }
 path "sys/policies/acl" {
@@ -73,6 +115,12 @@ path "auth/jwt/config" {
 }
 path "auth/jwt/role/*" {
   capabilities = ["read", "list", "create", "update"]
+}
+path "sys/audit" {
+  capabilities = ["read"]
+}
+path "sys/audit/*" {
+  capabilities = ["read", "create", "update", "sudo"]
 }
 """
 

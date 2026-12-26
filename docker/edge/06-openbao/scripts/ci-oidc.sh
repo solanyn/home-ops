@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Configure GitHub Actions OIDC access to OpenBao. Idempotent.
 #
+# NOTE: OpenTofu (opentofu/openbao/jwt_github.tf) now owns the jwt-github mount
+# and home-ops-ci role, and the ci-read policy. This script is kept only as a
+# bootstrap/recovery helper; do not treat it as the source of truth.
+#
 # Creates a dedicated JWT auth mount that trusts GitHub's OIDC issuer, a
 # read-only policy for the paths CI needs, and a role bound to this repository.
 # The existing jwt mount stays untouched: it validates the cluster's
