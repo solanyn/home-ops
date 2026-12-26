@@ -332,6 +332,7 @@ static_resources:
                   cert: true
                 upgrade_configs:
                   - upgrade_type: websocket
+                  - upgrade_type: tailscale-control-protocol
                 access_log:
                   - name: envoy.access_loggers.file
                     typed_config:
