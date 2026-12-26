@@ -47,7 +47,7 @@ Do not delete the old item until `kopiur-repository-secret` reports synced.
 for the edge stack. Add:
 
 ```yaml
-OPENBAO_STATIC_SEAL_KEY: op://kubernetes/openbao/OPENBAO_STATIC_SEAL_KEY
+OPENBAO_STATIC_SEAL_KEY: op://edge/openbao/OPENBAO_STATIC_SEAL_KEY
 ```
 
 The compose file then consumes it with `:?`, so a missing value fails the deploy

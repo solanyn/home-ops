@@ -5,14 +5,14 @@ auto_discovery:
   depth: 1
   delete: true
 external_secrets:
-  POCKET_ID_ENCRYPTION_KEY: "op://kubernetes/pocket-id/ENCRYPTION_KEY"
-  SMTP_RELAY_HOSTNAME: "op://kubernetes/smtp-relay/SMTP_RELAY_HOSTNAME"
-  SMTP_RELAY_SERVER: "op://kubernetes/smtp-relay/SMTP_RELAY_SERVER"
-  SMTP_RELAY_USERNAME: "op://kubernetes/smtp-relay/SMTP_RELAY_USERNAME"
-  SMTP_RELAY_PASSWORD: "op://kubernetes/smtp-relay/SMTP_RELAY_PASSWORD"
-  GATUS_HEARTBEAT_TOKEN: op://kubernetes/gatus/GATUS_HEARTBEAT_TOKEN
-  GATUS_PUSHOVER_TOKEN: op://kubernetes/gatus/GATUS_PUSHOVER_TOKEN
-  GATUS_PUSHOVER_USER_KEY: op://kubernetes/pushover/PUSHOVER_USER_KEY
-  TOWONEL_INVITE_HASH_KEY: op://kubernetes/towonel/TOWONEL_INVITE_HASH_KEY
-  TAILSCALE_AUTHKEY_VPS: op://kubernetes/headscale-nodes/TAILSCALE_AUTHKEY_VPS
-  OPENBAO_STATIC_SEAL_KEY: op://kubernetes/openbao/OPENBAO_STATIC_SEAL_KEY
+  POCKET_ID_ENCRYPTION_KEY: "op://edge/pocket-id/ENCRYPTION_KEY"
+  SMTP_RELAY_HOSTNAME: "op://edge/smtp-relay/SMTP_RELAY_HOSTNAME"
+  SMTP_RELAY_SERVER: "op://edge/smtp-relay/SMTP_RELAY_SERVER"
+  SMTP_RELAY_USERNAME: "op://edge/smtp-relay/SMTP_RELAY_USERNAME"
+  SMTP_RELAY_PASSWORD: "op://edge/smtp-relay/SMTP_RELAY_PASSWORD"
+  GATUS_HEARTBEAT_TOKEN: op://edge/gatus/GATUS_HEARTBEAT_TOKEN
+  GATUS_PUSHOVER_TOKEN: op://edge/gatus/GATUS_PUSHOVER_TOKEN
+  GATUS_PUSHOVER_USER_KEY: op://edge/pushover/PUSHOVER_USER_KEY
+  TOWONEL_INVITE_HASH_KEY: op://edge/towonel/TOWONEL_INVITE_HASH_KEY
+  TAILSCALE_AUTHKEY_VPS: op://edge/headscale-nodes/TAILSCALE_AUTHKEY_VPS
+  OPENBAO_STATIC_SEAL_KEY: op://edge/openbao/OPENBAO_STATIC_SEAL_KEY

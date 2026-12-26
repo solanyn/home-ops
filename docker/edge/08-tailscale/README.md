@@ -5,7 +5,7 @@ Headscale control server as `edge-vps.tail.goyangi.io`. It runs with host
 networking so the host's own listeners are reachable over the tailnet.
 
 - Auth key: single-use Headscale key from 1Password
-  `op://kubernetes/headscale-nodes/TAILSCALE_AUTHKEY_VPS` (owned by `andrew`,
+  `op://edge/headscale-nodes/TAILSCALE_AUTHKEY_VPS` (owned by `andrew`,
   untagged). Doco-CD resolves it as `TAILSCALE_AUTHKEY_VPS`.
 - State: `tailscale-state` named volume; losing it only requires re-issuing a
   key and re-joining.

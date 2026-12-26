@@ -14,7 +14,7 @@ services:
       - no-new-privileges:true
     environment:
       # Injected at deploy time by Doco-CD from 1Password
-      # (op://kubernetes/openbao/OPENBAO_STATIC_SEAL_KEY); never committed.
+      # (op://edge/openbao/OPENBAO_STATIC_SEAL_KEY); never committed.
       OPENBAO_STATIC_SEAL_KEY: ${OPENBAO_STATIC_SEAL_KEY:?OPENBAO_STATIC_SEAL_KEY is required}
       # `bao` defaults to https://127.0.0.1:8200; the listener here is plain
       # HTTP behind Caddy, so every in-container CLI call needs this.

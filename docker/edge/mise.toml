@@ -6,7 +6,7 @@ EDGE_KEY = '{{ env.HOME }}/.ssh/edge_ssh'
 
 [tasks.openbao-check-secrets]
 description = "Check the 1Password seal-key reference is readable and well formed; prints no secrets"
-run = "06-openbao/scripts/check-secrets.sh 'op://kubernetes/openbao/OPENBAO_STATIC_SEAL_KEY'"
+run = "06-openbao/scripts/check-secrets.sh 'op://edge/openbao/OPENBAO_STATIC_SEAL_KEY'"
 
 [tasks.openbao-validate]
 description = "Validate the compose file and config.hcl against the VPS its own docker compose"
