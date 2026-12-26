@@ -24,13 +24,13 @@ Public values (`TOWONEL_PUBLIC_URL`, `CADDY_ACME_EMAIL`) are hardcoded in the co
 
 Create a dedicated `edge-doco-cd` 1Password service account scoped read-only to the `edge` vault. Its token, plus the API keys file and webhook secret, become `/opt/doco-cd/{1pw_token,api_keys.yaml,webhook_secret}`. doco-cd 0.134.0 removed `API_SECRET`/`API_SECRET_FILE`, so the API key lives in a YAML list (`- key: <value>` with `role: full`) mounted as `/run/secrets/api_keys`.
 
-The edge vault holds only what the VPS resolves (see `.doco-cd.yaml`); use the `edge-doco-cd` token (`op://edge/1password/OP_SERVICE_ACCOUNT_TOKEN`) rather than the shared `kubernetes` token.
+The edge vault holds only what the VPS resolves (see `.doco-cd.yaml`); use the dedicated `edge-doco-cd` token, kept in the `kubernetes` vault (`op://kubernetes/1password/EDGE_OP_SERVICE_ACCOUNT_TOKEN`), not in the `edge` vault itself.
 
 ## Bootstrap
 
 ```bash
 # 1. Run the bootstrap playbook (installs Docker + writes doco-cd secrets)
-export OP_EDGE_SERVICE_ACCOUNT_TOKEN="$(op read "op://edge/1password/OP_SERVICE_ACCOUNT_TOKEN")"
+export OP_EDGE_SERVICE_ACCOUNT_TOKEN="$(op read "op://kubernetes/1password/EDGE_OP_SERVICE_ACCOUNT_TOKEN")"
 export DOCO_CD_API_KEY="$(openssl rand -base64 32)"
 export DOCO_CD_WEBHOOK_SECRET="$(openssl rand -base64 32)"
 ansible-playbook -i ansible/edge/hosts.ini ansible/edge/playbook.yaml
