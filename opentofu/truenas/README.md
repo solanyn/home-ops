@@ -51,11 +51,14 @@ It is a manual runbook step; it does not run automatically at boot.
 ## Off-site replication to Cloudflare R2
 
 `cloudsync.tf` mirrors the Kopiur kopia repository to Cloudflare R2 bucket
-`kopiur` and CloudNativePG barman backups to `cloudnative-pg`, so the backups
-survive loss of the NAS or cluster. These names match the live versitygw
-buckets; `hermes-sessions` also exists in versitygw but is not mirrored by this
-root. The old Backblaze B2 credential is
-retained in TrueNAS while the B2 buckets are kept as a rollback copy.
+`kopiur`, CloudNativePG barman backups to `cloudnative-pg`, and Hermes session
+archives to `hermes-sessions`, so the backups survive loss of the NAS or
+cluster. These names match the live versitygw buckets. `bronze` (large raw
+ingest data) and `forgejo` (current contents are disposable actions logs and
+avatars) are deliberately not mirrored here; back up selected live lake tables
+or Forgejo objects separately if they become authoritative. The old Backblaze
+B2 credential is retained in TrueNAS while the B2 buckets are kept as a
+rollback copy.
 
 The live Kopiur repository is served by versitygw from its POSIX backend, so
 the mirrored path is `/mnt/world/versitygw/data/kopiur` (versitygw maps
@@ -85,6 +88,7 @@ variable. The bucket set is:
 
 - `kopiur` — Kopiur kopia repository mirror.
 - `cloudnative-pg` — CloudNativePG barman object-store mirror.
+- `hermes-sessions` — Hermes session archive mirror.
 
 To bootstrap a missing bucket from a trusted workstation with OpenBao auth,
 pass the values through the environment without echoing them:
@@ -97,10 +101,11 @@ aws s3api head-bucket --bucket kopiur --region auto || \
   aws s3api create-bucket --bucket kopiur --region auto
 ```
 
-Use the same `head-bucket`/`create-bucket` sequence for `cloudnative-pg`. Do not
-use `ListBuckets` output or object names from this file as the source of truth;
-verify the live bucket list before creating anything. Network access to R2 is
-HTTPS; no public access or custom domain is required.
+Use the same `head-bucket`/`create-bucket` sequence for `cloudnative-pg` and
+`hermes-sessions`. Do not use `ListBuckets` output or object names from this
+file as the source of truth; verify the live bucket list before creating
+anything. Network access to R2 is HTTPS; no public access or custom domain is
+required.
 
 `truenas-secret` receives the R2 credential through the `truenas` ExternalSecret
 as exactly three fields (`cloudflare_r2_access_key_id`,

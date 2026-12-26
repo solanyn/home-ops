@@ -20,9 +20,10 @@ locals {
   # Bucket directories behind the versitygw POSIX backend. Keeping these
   # derived from the compose VGW_BACKEND_ARGS mount avoids inventing a second
   # path, and keeps both tasks visibly relative to the same root.
-  versitygw_data_root = "/mnt/world/versitygw/data"
-  kopiur_repo_path    = "${local.versitygw_data_root}/kopiur"
-  cnpg_backup_path    = "${local.versitygw_data_root}/cloudnative-pg"
+  versitygw_data_root  = "/mnt/world/versitygw/data"
+  kopiur_repo_path     = "${local.versitygw_data_root}/kopiur"
+  cnpg_backup_path     = "${local.versitygw_data_root}/cloudnative-pg"
+  hermes_sessions_path = "${local.versitygw_data_root}/hermes-sessions"
 }
 
 # Adopt the pre-existing UI-created credential rather than recreating it, so
@@ -130,6 +131,32 @@ resource "truenas_cloudsync_task" "cnpg_r2" {
   }
   s3 {
     bucket = "cloudnative-pg"
+    folder = ""
+  }
+
+  transfers = 4
+  enabled   = true
+
+  exclude = [".sgwtmp/**", ".vgwlocks/**", ".DS_Store"]
+}
+
+# Hermes session archives: redacted gzipped JSONL written by the Hermes archive
+# job, bounded on the source side. Kept separate from the cluster backup chains
+# because the archive is small and not reproducible from the cluster.
+resource "truenas_cloudsync_task" "hermes_sessions_r2" {
+  description   = "Hermes session archives off-site copy to Cloudflare R2"
+  path          = local.hermes_sessions_path
+  credentials   = truenas_cloudsync_credentials.r2.id
+  direction     = "push"
+  transfer_mode = "sync"
+
+  # Stagger after the Kopiur and CNPG copies.
+  schedule {
+    minute = "30"
+    hour   = "7"
+  }
+  s3 {
+    bucket = "hermes-sessions"
     folder = ""
   }
 
