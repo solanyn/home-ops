@@ -26,8 +26,10 @@ tofu-controller (`kubernetes/apps/flux-system/tofu-controller/openbao`) using th
 This root uses the pinned `hashicorp/vault` provider `5.14.0`. The OpenBao
 project maintains a fork at `openbao/terraform-provider-vault`, but as of
 2026-12-26 it has no git tags, releases, or registry publication, and its
-`main` branch is on the upstream 5.14.0 base. Switching to a non-existent
-registry address would make the root unreproducible.
+`main` branch is behind the upstream `v5.14.0` tag with no OpenBao-specific
+changes. Switching to a non-existent registry address would make the root
+unreproducible; building the unreleased branch ourselves would also be older
+than the currently published upstream release.
 
 The provider is configured for OpenBao's API rather than Vault Enterprise:
 `skip_child_token = true` uses the JWT login token directly, no Vault namespace
