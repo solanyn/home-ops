@@ -16,6 +16,7 @@ spec:
         - k8s-1.internal
         - k8s-2.internal
         - router.internal
+        - 192.168.1.189
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/probe_v1.json
 apiVersion: monitoring.coreos.com/v1
