@@ -1,15 +1,15 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: ps5upload
+  name: ps5u
 spec:
   chartRef:
     kind: OCIRepository
-    name: ps5upload
+    name: ps5u
   interval: 10m
   values:
     controllers:
-      ps5upload:
+      ps5u:
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
@@ -30,7 +30,7 @@ spec:
               tag: 14.0.8@sha256:f919a6785bc127dab75234ecb755b41bb82609a2477727dc614f32a5359dc402
             env:
               PS5_ADDR: 192.168.1.189
-              PS5UPLOAD_ALLOW_HOST: ps5upload.goyangi.io
+              PS5UPLOAD_ALLOW_HOST: ps5u.goyangi.io
               PS5UPLOAD_ALLOW_IP: 192.168.1.0/24,192.168.10.0/24,10.42.0.0/16
               PS5UPLOAD_BROWSE_ROOTS: /packages
               PS5UPLOAD_HTTPS: "0"
@@ -55,7 +55,7 @@ spec:
                 protocol: TCP
     service:
       engine:
-        controller: ps5upload
+        controller: ps5u
         type: LoadBalancer
         annotations:
           lbipam.cilium.io/ips: 192.168.69.138
@@ -67,7 +67,7 @@ spec:
     route:
       engine:
         hostnames:
-          - ps5upload.goyangi.io
+          - ps5u.goyangi.io
         parentRefs:
           - name: envoy-internal
             namespace: network
