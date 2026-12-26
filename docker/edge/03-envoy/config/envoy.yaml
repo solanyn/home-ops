@@ -83,6 +83,7 @@ static_resources:
                   - name: envoy.filters.http.compressor.zstd
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      choose_first: true
                       compressor_library:
                         name: envoy.compression.zstd.compressor
                         typed_config:
@@ -169,6 +170,7 @@ static_resources:
                   - name: envoy.filters.http.compressor.zstd
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      choose_first: true
                       compressor_library:
                         name: envoy.compression.zstd.compressor
                         typed_config:
@@ -255,6 +257,7 @@ static_resources:
                   - name: envoy.filters.http.compressor.zstd
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      choose_first: true
                       compressor_library:
                         name: envoy.compression.zstd.compressor
                         typed_config:
@@ -341,6 +344,7 @@ static_resources:
                   - name: envoy.filters.http.compressor.zstd
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      choose_first: true
                       compressor_library:
                         name: envoy.compression.zstd.compressor
                         typed_config:
@@ -427,6 +431,7 @@ static_resources:
                   - name: envoy.filters.http.compressor.zstd
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      choose_first: true
                       compressor_library:
                         name: envoy.compression.zstd.compressor
                         typed_config:
@@ -515,6 +520,7 @@ static_resources:
                   - name: envoy.filters.http.compressor.zstd
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      choose_first: true
                       compressor_library:
                         name: envoy.compression.zstd.compressor
                         typed_config:
@@ -606,6 +612,7 @@ static_resources:
                   - name: envoy.filters.http.compressor.zstd
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      choose_first: true
                       compressor_library:
                         name: envoy.compression.zstd.compressor
                         typed_config:
@@ -679,6 +686,7 @@ static_resources:
                   - name: envoy.filters.http.compressor.zstd
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      choose_first: true
                       compressor_library:
                         name: envoy.compression.zstd.compressor
                         typed_config:
