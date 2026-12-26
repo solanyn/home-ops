@@ -21,6 +21,23 @@ tofu-controller (`kubernetes/apps/flux-system/tofu-controller/openbao`) using th
 - The `tofu-openbao` policy is deliberately limited to the KV mount config,
   policies, and JWT roles, and has no delete capability on those paths.
 
+## Provider compatibility
+
+This root uses the pinned `hashicorp/vault` provider `5.14.0`. The OpenBao
+project maintains a fork at `openbao/terraform-provider-vault`, but as of
+2026-12-26 it has no git tags, releases, or registry publication, and its
+`main` branch is on the upstream 5.14.0 base. Switching to a non-existent
+registry address would make the root unreproducible.
+
+The provider is configured for OpenBao's API rather than Vault Enterprise:
+`skip_child_token = true` uses the JWT login token directly, no Vault namespace
+is configured, and this root deliberately limits itself to KV v2 mount/config,
+policies, and application JWT roles. That set has been reconciled with no drift
+against OpenBao 2.7.4. Before adopting the dedicated provider later, test it
+against the existing state and confirm the resource addresses remain
+compatible; avoid adding resources with known upstream/OpenBao divergence
+unless they are canary-tested first.
+
 ## Adopting live resources
 
 Existing live resources are adopted with the `import` blocks in `imports.tf`.
