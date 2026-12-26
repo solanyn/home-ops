@@ -51,8 +51,10 @@ It is a manual runbook step; it does not run automatically at boot.
 ## Off-site replication to Cloudflare R2
 
 `cloudsync.tf` mirrors the Kopiur kopia repository to Cloudflare R2 bucket
-`goyangi-kopiur` and CloudNativePG barman backups to `goyangi-cnpg`, so the
-backups survive loss of the NAS or cluster. The old Backblaze B2 credential is
+`kopiur` and CloudNativePG barman backups to `cloudnative-pg`, so the backups
+survive loss of the NAS or cluster. These names match the live versitygw
+buckets; `hermes-sessions` also exists in versitygw but is not mirrored by this
+root. The old Backblaze B2 credential is
 retained in TrueNAS while the B2 buckets are kept as a rollback copy.
 
 The live Kopiur repository is served by versitygw from its POSIX backend, so
@@ -81,8 +83,8 @@ stored in OpenBao:
 The credential is read into process memory, never placed in Git or a plan
 variable. The bucket set is:
 
-- `goyangi-kopiur` — Kopiur kopia repository mirror.
-- `goyangi-cnpg` — CloudNativePG barman object-store mirror.
+- `kopiur` — Kopiur kopia repository mirror.
+- `cloudnative-pg` — CloudNativePG barman object-store mirror.
 
 To bootstrap a missing bucket from a trusted workstation with OpenBao auth,
 pass the values through the environment without echoing them:
@@ -91,11 +93,11 @@ pass the values through the environment without echoing them:
 export AWS_ACCESS_KEY_ID="$(bao kv get -field=CLOUDFLARE_WEBSITE_R2_ACCESS_KEY_ID kv/cloudflare)"
 export AWS_SECRET_ACCESS_KEY="$(bao kv get -field=CLOUDFLARE_WEBSITE_R2_SECRET_ACCESS_KEY kv/cloudflare)"
 export AWS_ENDPOINT_URL="$(bao kv get -field=CLOUDFLARE_R2_API_ENDPOINT kv/cloudflare)"
-aws s3api head-bucket --bucket goyangi-kopiur --region auto || \
-  aws s3api create-bucket --bucket goyangi-kopiur --region auto
+aws s3api head-bucket --bucket kopiur --region auto || \
+  aws s3api create-bucket --bucket kopiur --region auto
 ```
 
-Use the same `head-bucket`/`create-bucket` sequence for `goyangi-cnpg`. Do not
+Use the same `head-bucket`/`create-bucket` sequence for `cloudnative-pg`. Do not
 use `ListBuckets` output or object names from this file as the source of truth;
 verify the live bucket list before creating anything. Network access to R2 is
 HTTPS; no public access or custom domain is required.
@@ -124,7 +126,7 @@ Restore, in order:
 
 1. Disable the Cloud Sync tasks, so the mirror cannot overwrite restored data.
 2. Stop anything writing to the repository.
-3. Pull R2 `goyangi-kopiur` back to `/mnt/world/versitygw/data/kopiur`
+3. Pull R2 `kopiur` back to `/mnt/world/versitygw/data/kopiur`
    (a reverse Cloud Sync task, or `rclone copy`).
 4. Start versitygw, then confirm the bucket lists the expected shard prefixes.
 5. Point Kopiur at the repository and restore workloads from snapshots.

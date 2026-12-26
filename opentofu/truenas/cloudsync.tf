@@ -90,7 +90,7 @@ resource "truenas_cloudsync_task" "kopiur_r2" {
     hour   = "4"
   }
   s3 {
-    bucket = "goyangi-kopiur"
+    bucket = "kopiur"
     folder = ""
   }
 
@@ -129,7 +129,7 @@ resource "truenas_cloudsync_task" "cnpg_r2" {
     hour   = "5"
   }
   s3 {
-    bucket = "goyangi-cnpg"
+    bucket = "cloudnative-pg"
     folder = ""
   }
 
