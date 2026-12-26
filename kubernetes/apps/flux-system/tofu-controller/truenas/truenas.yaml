@@ -12,6 +12,28 @@ spec:
   path: ./opentofu/truenas
   interval: 10m
   approvePlan: auto
+  backendConfig:
+    customConfiguration: |
+      backend "s3" {
+        bucket                      = "opentofu-state"
+        key                         = "truenas/terraform.tfstate"
+        region                      = "auto"
+        use_path_style              = true
+        use_lockfile                = true
+        skip_credentials_validation = true
+        skip_metadata_api_check     = true
+        skip_region_validation      = true
+        skip_requesting_account_id  = true
+        endpoints = {
+          s3 = "https://25450dc0f239d4e727e3488cfb31b5c4.r2.cloudflarestorage.com"
+        }
+      }
+  backendConfigsFrom:
+    - kind: Secret
+      name: tofu-state-r2
+      keys:
+        - access_key
+        - secret_key
   vars:
     - name: truenas_host
       value: nas.goyangi.io

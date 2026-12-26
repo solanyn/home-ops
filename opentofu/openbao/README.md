@@ -34,9 +34,10 @@ tofu plan
 ```
 
 The tofu-controller `Terraform` object runs this root every 10 minutes with
-`approvePlan: auto`; state is stored in the controller's normal Kubernetes
-backend. The runner mounts a projected service-account token with audience
-`openbao` at `/var/run/secrets/openbao/token`.
+`approvePlan: auto`; state is stored in the shared Cloudflare R2 bucket
+`opentofu-state` at `openbao/terraform.tfstate` (see `../README.md`). The runner
+mounts a projected service-account token with audience `openbao` at
+`/var/run/secrets/openbao/token`.
 
 ## Prerequisites after a cluster or OpenBao rebuild
 
