@@ -141,10 +141,15 @@ jobs:
           body="$(jq -n --arg role home-ops-ci --arg jwt "$jwt" '{role:$role,jwt:$jwt}')"
           token="$(curl -fsS -X POST -H 'Content-Type: application/json' -d "$body" \
             https://bao.goyangi.io/v1/auth/jwt-github/login | jq -er '.auth.client_token')"
-          value="$(curl -fsS -H "X-Vault-Token: $token" \
-            https://bao.goyangi.io/v1/kv/data/unifi | jq -er '.data.data.UNIFI_API_KEY')"
-          echo "::add-mask::$value"
-          echo "UNIFI_API_KEY=$value" >> "$GITHUB_ENV"
+          kv="$(curl -fsS -H "X-Vault-Token: $token" \
+            https://bao.goyangi.io/v1/kv/data/unifi)"
+          api_key="$(printf '%s' "$kv" | jq -er '.data.data.UNIFI_API_KEY')"
+          ipv6_prefix="$(printf '%s' "$kv" | jq -er '.data.data.IPV6_PREFIX')"
+          echo "::add-mask::$api_key"
+          {
+            printf 'UNIFI_API_KEY=%s\n' "$api_key"
+            printf 'IPV6_PREFIX=%s\n' "$ipv6_prefix"
+          } >> "$GITHUB_ENV"
 
       - name: Init (K8s backend)
         working-directory: ./opentofu/unifi
@@ -161,6 +166,7 @@ jobs:
         working-directory: ./opentofu/unifi
         env:
           UNIFI_API_KEY: ${{ env.UNIFI_API_KEY }}
+          TF_VAR_ipv6_prefix: ${{ env.IPV6_PREFIX }}
         shell: bash
         run: |
           set -o pipefail
