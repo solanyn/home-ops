@@ -71,6 +71,12 @@ path "kv/config" {
 path "sys/auth" {
   capabilities = ["read"]
 }
+path "sys/mounts/auth" {
+  capabilities = ["read"]
+}
+path "sys/mounts/auth/*" {
+  capabilities = ["read"]
+}
 path "sys/auth/approle" {
   capabilities = ["read", "create", "update", "sudo"]
 }
