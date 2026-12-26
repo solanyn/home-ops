@@ -1,0 +1,86 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ps5upload
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: ps5upload
+  interval: 10m
+  values:
+    controllers:
+      ps5upload:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          hostNetwork: true
+          dnsPolicy: ClusterFirstWithHostNet
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+        containers:
+          engine:
+            image:
+              repository: ghcr.io/phantomptr/ps5upload-engine-webui
+              tag: 14.0.8@sha256:f919a6785bc127dab75234ecb755b41bb82609a2477727dc614f32a5359dc402
+            env:
+              PS5_ADDR: 192.168.1.189
+              PS5UPLOAD_ALLOW_IP: 192.168.1.189,192.168.10.0/24
+              PS5UPLOAD_BROWSE_ROOTS: /packages
+              PS5UPLOAD_PKG_HOST_IP: 192.168.69.138
+              PS5UPLOAD_HTTPS: "1"
+              TZ: Australia/Sydney
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: false
+              capabilities:
+                drop:
+                  - ALL
+            resources:
+              requests:
+                cpu: 100m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+            ports:
+              - name: http
+                containerPort: 19113
+                protocol: TCP
+              - name: https
+                containerPort: 19114
+                protocol: TCP
+    service:
+      engine:
+        controller: ps5upload
+        type: LoadBalancer
+        annotations:
+          lbipam.cilium.io/ips: 192.168.69.138
+        externalTrafficPolicy: Local
+        ports:
+          http:
+            port: 19113
+            protocol: TCP
+          https:
+            port: 19114
+            protocol: TCP
+    persistence:
+      state:
+        type: emptyDir
+        globalMounts:
+          - path: /data
+      packages:
+        type: nfs
+        server: nas.internal
+        path: /mnt/world/media/games
+        globalMounts:
+          - path: /packages
+            readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
