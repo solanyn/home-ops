@@ -31,3 +31,6 @@ spec:
         - truenas_api_key
         - backblaze_account_id
         - backblaze_application_key
+        - cloudflare_r2_access_key_id
+        - cloudflare_r2_secret_access_key
+        - cloudflare_r2_endpoint
