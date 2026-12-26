@@ -198,3 +198,18 @@ plugins:
     - google
     - qqbot
     - weixin
+skills:
+  disabled:
+    - box
+    - comfyui
+    - document-to-action-items
+    - evaluating-llms-harness
+    - inspecting-hermes-desktop-dom
+    - meeting-action-items
+    - microsoft-office
+    - openhue
+    - pretext
+    - sketch
+    - touchdesigner-mcp
+    - weights-and-biases
+    - xlsx
