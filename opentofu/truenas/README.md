@@ -10,6 +10,10 @@ that runs Doco-CD. Doco-CD remains the owner of the child Compose stacks under
   host NIC MTU.
 - Doco-CD: every child stack discovered below `docker/truenas/`.
 - Renovate: image updates in the Doco-CD bootstrap and child stack manifests.
+- Manually bootstrapped: the Cloudflare R2 off-site buckets. They are not
+  managed by this root or by a cluster-hosted OpenTofu state, so a cluster loss
+  cannot remove the destination of the cluster's backups. See "Off-site
+  replication to Cloudflare R2" below.
 
 The host NIC lives in the nested `network/` root because the `deevus/truenas`
 provider used by the main root has no interface resource. The nested root uses
@@ -44,33 +48,90 @@ The task is idempotent: it does nothing when `world` is online and mounted, and
 otherwise calls `pool.reimport` to re-run the import, mount and service setup.
 It is a manual runbook step; it does not run automatically at boot.
 
-## Off-site Kopiur replication
+## Off-site replication to Cloudflare R2
 
-`cloudsync.tf` mirrors the Kopiur kopia repository to Backblaze B2 bucket
-`goyangi-kopiur` so the backup survives loss of the NAS.
+`cloudsync.tf` mirrors the Kopiur kopia repository to Cloudflare R2 bucket
+`goyangi-kopiur` and CloudNativePG barman backups to `goyangi-cnpg`, so the
+backups survive loss of the NAS or cluster. The old Backblaze B2 credential is
+retained in TrueNAS while the B2 buckets are kept as a rollback copy.
 
-The live repository is served by versitygw from its POSIX backend, so the
-mirrored path is `/mnt/world/versitygw/data/kopiur` (versitygw maps
+The live Kopiur repository is served by versitygw from its POSIX backend, so
+the mirrored path is `/mnt/world/versitygw/data/kopiur` (versitygw maps
 `VGW_BACKEND_ARGS=/mnt/data` to `/mnt/world/versitygw/data`). Do not use
 `/mnt/world/kopiur` — that holds a superseded repository manifest, not live data.
 
-The task uses `transfer_mode = "sync"`, not `copy`. Data flows one way —
-cluster -> NAS -> B2 — so the cluster is always the source of truth and the NAS
-bucket is a derived copy. Mirroring it exactly keeps B2 bounded to the same
+The managed tasks use `transfer_mode = "sync"`, not `copy`. Data flows one way
+— cluster -> NAS -> R2 — so the cluster is always the source of truth and the
+NAS bucket is a derived copy. Mirroring it exactly keeps R2 bounded to the same
 retention window instead of accumulating a base backup per day forever.
 
-Because `sync` deletes at the destination, **disable the Cloud Sync tasks before
-a restore**. Otherwise the mirror reconciles the restored state back toward what
-the NAS currently holds.
+### Bootstrap and credential ownership
+
+The R2 buckets are a one-time bootstrap, not managed by this root. Creating the
+bucket that stores cluster state from inside the cluster root would make the
+root depend on its own state bucket. The existing R2 buckets are therefore
+listed here for documentation only and created with the account credentials
+stored in OpenBao:
+
+- KV path: `kv/cloudflare`
+- S3 endpoint: `CLOUDFLARE_R2_API_ENDPOINT`
+- access key: `CLOUDFLARE_WEBSITE_R2_ACCESS_KEY_ID`
+- secret key: `CLOUDFLARE_WEBSITE_R2_SECRET_ACCESS_KEY`
+
+The credential is read into process memory, never placed in Git or a plan
+variable. The bucket set is:
+
+- `goyangi-kopiur` — Kopiur kopia repository mirror.
+- `goyangi-cnpg` — CloudNativePG barman object-store mirror.
+
+To bootstrap a missing bucket from a trusted workstation with OpenBao auth,
+pass the values through the environment without echoing them:
+
+```sh
+export AWS_ACCESS_KEY_ID="$(bao kv get -field=CLOUDFLARE_WEBSITE_R2_ACCESS_KEY_ID kv/cloudflare)"
+export AWS_SECRET_ACCESS_KEY="$(bao kv get -field=CLOUDFLARE_WEBSITE_R2_SECRET_ACCESS_KEY kv/cloudflare)"
+export AWS_ENDPOINT_URL="$(bao kv get -field=CLOUDFLARE_R2_API_ENDPOINT kv/cloudflare)"
+aws s3api head-bucket --bucket goyangi-kopiur --region auto || \
+  aws s3api create-bucket --bucket goyangi-kopiur --region auto
+```
+
+Use the same `head-bucket`/`create-bucket` sequence for `goyangi-cnpg`. Do not
+use `ListBuckets` output or object names from this file as the source of truth;
+verify the live bucket list before creating anything. Network access to R2 is
+HTTPS; no public access or custom domain is required.
+
+`truenas-secret` receives the R2 credential through the `truenas` ExternalSecret
+as exactly three fields (`cloudflare_r2_access_key_id`,
+`cloudflare_r2_secret_access_key`, `cloudflare_r2_endpoint`) alongside the
+TrueNAS and retained Backblaze fields. The `truenas` Terraform object passes
+only those three variables to the tofu-controller runner; do not broaden the
+`cloudflare` extract to the whole KV path, because that path also contains
+Cloudflare DNS, tunnel and website tokens.
+
+> The account currently uses the existing `CLOUDFLARE_WEBSITE_R2_*` R2
+> credential because it is the only R2-capable credential in OpenBao. Replace
+> it with a dedicated bucket-scoped R2 credential when one is created, and
+> rotate the shared credential; do not add the Cloudflare API credential to the
+> `truenas-secret` Kubernetes Secret.
+
+### Restore and rollback
+
+Because `sync` deletes at the destination, **disable the Cloud Sync tasks
+before a restore**. Otherwise the mirror reconciles the restored state back
+toward what the NAS currently holds.
 
 Restore, in order:
 
 1. Disable the Cloud Sync tasks, so the mirror cannot overwrite restored data.
 2. Stop anything writing to the repository.
-3. Pull B2 `goyangi-kopiur` back to `/mnt/world/versitygw/data/kopiur`
+3. Pull R2 `goyangi-kopiur` back to `/mnt/world/versitygw/data/kopiur`
    (a reverse Cloud Sync task, or `rclone copy`).
 4. Start versitygw, then confirm the bucket lists the expected shard prefixes.
 5. Point Kopiur at the repository and restore workloads from snapshots.
+
+For rollback to Backblaze, point the two tasks back at the retained
+`backblaze-homelab` credential and their original B2 bucket names, then confirm
+the B2 copy before relying on it. The B2 buckets are not pruned by this root.
 
 versitygw is pinned by tag and digest because the on-disk shard layout is what
 the restore depends on; an unexpected `:latest` upgrade could change it.

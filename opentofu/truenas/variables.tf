@@ -63,3 +63,21 @@ variable "backblaze_application_key" {
   type        = string
   sensitive   = true
 }
+
+variable "cloudflare_r2_access_key_id" {
+  description = "Cloudflare R2 S3 access key ID for the off-site Cloud Sync credential."
+  type        = string
+  sensitive   = true
+}
+
+variable "cloudflare_r2_secret_access_key" {
+  description = "Cloudflare R2 S3 secret access key for the off-site Cloud Sync credential."
+  type        = string
+  sensitive   = true
+}
+
+variable "cloudflare_r2_endpoint" {
+  description = "Cloudflare R2 S3 API endpoint for the account."
+  type        = string
+  sensitive   = true
+}

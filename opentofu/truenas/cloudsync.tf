@@ -1,10 +1,10 @@
-# Off-site replication of the cluster's backup artifacts to Backblaze B2.
+# Off-site replication of the cluster's backup artifacts to Cloudflare R2.
 #
-# Data flow is one-directional: cluster -> NAS (versitygw) -> B2. The cluster is
-# always the source of truth; the NAS bucket is a derived copy, and B2 mirrors
+# Data flow is one-directional: cluster -> NAS (versitygw) -> R2. The cluster is
+# always the source of truth; the NAS bucket is a derived copy, and R2 mirrors
 # that derived copy. Nothing is ever written back up the chain during normal
-# operation, so a `sync` (delete-at-destination) is safe and keeps B2 bounded:
-# both sources are already retention-pruned, so mirroring them exactly means B2
+# operation, so a `sync` (delete-at-destination) is safe and keeps R2 bounded:
+# both sources are already retention-pruned, so mirroring them exactly means R2
 # cannot grow without bound.
 #
 # During a restore, disable the Cloud Sync tasks first. Otherwise the mirror
@@ -14,7 +14,7 @@
 # Paths are the versitygw POSIX backend directories, because VGW_BACKEND_ARGS
 # is /mnt/data mounted from /mnt/world/versitygw/data. A file-level mirror of
 # the bucket directory is therefore equivalent to mirroring the bucket itself,
-# and a restore is: pull B2 -> the same directory -> start versitygw.
+# and a restore is: pull R2 -> the same directory -> start versitygw.
 
 locals {
   # Bucket directories behind the versitygw POSIX backend. Keeping these
@@ -44,19 +44,42 @@ resource "truenas_cloudsync_credentials" "b2" {
   }
 
   lifecycle {
-    # Never destroy a credential on refresh-mode changes; it is shared state
-    # that a recreated resource would lose.
+    # Keep the old credential while the B2 buckets are retained for rollback.
     prevent_destroy = true
   }
 }
 
+# Cloudflare R2 credential used by the off-site Cloud Sync tasks. The R2
+# buckets are bootstrapped manually; they are not managed by this root (see
+# README) so this cluster-managed root does not depend on resources whose
+# state lives in the cluster.
+resource "truenas_cloudsync_credentials" "r2" {
+  name = "cloudflare-r2-homelab"
+
+  s3 {
+    access_key_id     = var.cloudflare_r2_access_key_id
+    secret_access_key = var.cloudflare_r2_secret_access_key
+    endpoint          = var.cloudflare_r2_endpoint
+    region            = "auto"
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+moved {
+  from = truenas_cloudsync_task.kopiur_b2
+  to   = truenas_cloudsync_task.kopiur_r2
+}
+
 # Kopiur kopia repository: snapshots of every backed-up cluster PVC.
-resource "truenas_cloudsync_task" "kopiur_b2" {
-  description = "Kopiur repository off-site copy to Backblaze B2"
+resource "truenas_cloudsync_task" "kopiur_r2" {
+  description = "Kopiur repository off-site copy to Cloudflare R2"
   path        = local.kopiur_repo_path
   # id is a String and credentials is a Number; the provider coerces, but the
   # value is only known after apply so it must not be wrapped in tonumber().
-  credentials   = truenas_cloudsync_credentials.b2.id
+  credentials   = truenas_cloudsync_credentials.r2.id
   direction     = "push"
   transfer_mode = "sync"
 
@@ -66,7 +89,7 @@ resource "truenas_cloudsync_task" "kopiur_b2" {
     minute = "30"
     hour   = "4"
   }
-  b2 {
+  s3 {
     bucket = "goyangi-kopiur"
     folder = ""
   }
@@ -83,14 +106,19 @@ resource "truenas_cloudsync_task" "kopiur_b2" {
   exclude = [".sgwtmp/**", ".vgwlocks/**", ".DS_Store"]
 }
 
+moved {
+  from = truenas_cloudsync_task.cnpg_b2
+  to   = truenas_cloudsync_task.cnpg_r2
+}
+
 # CloudNativePG barman object store: daily base backups plus WAL, pruned to
 # 14 days by barman's own retentionPolicy. Because that policy already bounds
-# the source, `sync` keeps B2 at roughly the same ~23 GiB instead of growing
+# the source, `sync` keeps R2 at roughly the same ~23 GiB instead of growing
 # by one ~1 GiB base backup per day forever.
-resource "truenas_cloudsync_task" "cnpg_b2" {
-  description   = "CloudNativePG backups off-site copy to Backblaze B2"
+resource "truenas_cloudsync_task" "cnpg_r2" {
+  description   = "CloudNativePG backups off-site copy to Cloudflare R2"
   path          = local.cnpg_backup_path
-  credentials   = truenas_cloudsync_credentials.b2.id
+  credentials   = truenas_cloudsync_credentials.r2.id
   direction     = "push"
   transfer_mode = "sync"
 
@@ -100,7 +128,7 @@ resource "truenas_cloudsync_task" "cnpg_b2" {
     minute = "30"
     hour   = "5"
   }
-  b2 {
+  s3 {
     bucket = "goyangi-cnpg"
     folder = ""
   }
