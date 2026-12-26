@@ -2,7 +2,7 @@
 apiVersion: monitoring.coreos.com/v1
 kind: Probe
 metadata:
-  name: ps5upload
+  name: ps5u
 spec:
   module: http_2xx
   prober:
@@ -13,5 +13,5 @@ spec:
         - http://192.168.69.138:19113/api/jobs
   metricRelabelings:
     - targetLabel: service
-      replacement: ps5upload-engine
+      replacement: ps5u
       action: replace

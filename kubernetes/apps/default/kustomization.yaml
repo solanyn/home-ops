@@ -55,7 +55,7 @@ resources:
   - ./radarr/ks.yaml
   - ./recyclarr/ks.yaml
   - ./romm/ks.yaml
-  - ./ps5upload/ks.yaml
+  - ./ps5u/ks.yaml
   - ./dufs/ks.yaml
   - ./silo/ks.yaml
   - ./sabnzbd/ks.yaml

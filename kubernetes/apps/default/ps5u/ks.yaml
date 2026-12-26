@@ -3,10 +3,10 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: ps5upload
+  name: ps5u
 spec:
   interval: 1h
-  path: ./kubernetes/apps/default/ps5upload/app
+  path: ./kubernetes/apps/default/ps5u/app
   prune: true
   sourceRef:
     kind: GitRepository
