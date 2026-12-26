@@ -31,7 +31,7 @@ spec:
             env:
               PS5_ADDR: 192.168.1.189
               PS5UPLOAD_ALLOW_HOST: ps5upload.goyangi.io
-              PS5UPLOAD_ALLOW_IP: 192.168.1.189,192.168.10.0/24,10.42.0.0/16
+              PS5UPLOAD_ALLOW_IP: 192.168.1.0/24,192.168.10.0/24,10.42.0.0/16
               PS5UPLOAD_BROWSE_ROOTS: /packages
               PS5UPLOAD_HTTPS: "0"
               PS5UPLOAD_PKG_HOST_IP: 192.168.69.138
