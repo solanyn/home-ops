@@ -27,6 +27,12 @@ static_resources:
             typed_config:
               "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
               common_tls_context:
+                tls_params:
+                  tls_minimum_protocol_version: TLSv1_2
+                  ecdh_curves:
+                    - X25519MLKEM768
+                    - X25519
+                    - P-256
                 alpn_protocols:
                   - h2
                   - http/1.1
@@ -60,6 +66,8 @@ static_resources:
 
                             "
                 route_config:
+                  request_headers_to_remove:
+                    - accept-encoding
                   name: https_towonel_routes
                   ignore_port_in_host_matching: true
                   virtual_hosts:
@@ -72,6 +80,27 @@ static_resources:
                           route:
                             cluster: towonel_hub
                 http_filters:
+                  - name: envoy.filters.http.compressor.zstd
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.zstd.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.zstd.compressor.v3.Zstd
+                  - name: envoy.filters.http.compressor.brotli
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.brotli.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.brotli.compressor.v3.Brotli
+                  - name: envoy.filters.http.compressor.gzip
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.gzip.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.gzip.compressor.v3.Gzip
                   - name: envoy.filters.http.router
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
@@ -84,6 +113,12 @@ static_resources:
             typed_config:
               "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
               common_tls_context:
+                tls_params:
+                  tls_minimum_protocol_version: TLSv1_2
+                  ecdh_curves:
+                    - X25519MLKEM768
+                    - X25519
+                    - P-256
                 alpn_protocols:
                   - h2
                   - http/1.1
@@ -117,6 +152,8 @@ static_resources:
 
                             "
                 route_config:
+                  request_headers_to_remove:
+                    - accept-encoding
                   name: https_bao_routes
                   ignore_port_in_host_matching: true
                   virtual_hosts:
@@ -129,6 +166,27 @@ static_resources:
                           route:
                             cluster: openbao
                 http_filters:
+                  - name: envoy.filters.http.compressor.zstd
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.zstd.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.zstd.compressor.v3.Zstd
+                  - name: envoy.filters.http.compressor.brotli
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.brotli.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.brotli.compressor.v3.Brotli
+                  - name: envoy.filters.http.compressor.gzip
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.gzip.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.gzip.compressor.v3.Gzip
                   - name: envoy.filters.http.router
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
@@ -141,6 +199,12 @@ static_resources:
             typed_config:
               "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
               common_tls_context:
+                tls_params:
+                  tls_minimum_protocol_version: TLSv1_2
+                  ecdh_curves:
+                    - X25519MLKEM768
+                    - X25519
+                    - P-256
                 alpn_protocols:
                   - h2
                   - http/1.1
@@ -174,6 +238,8 @@ static_resources:
 
                             "
                 route_config:
+                  request_headers_to_remove:
+                    - accept-encoding
                   name: https_edge-doco-cd_routes
                   ignore_port_in_host_matching: true
                   virtual_hosts:
@@ -186,6 +252,27 @@ static_resources:
                           route:
                             cluster: doco_cd
                 http_filters:
+                  - name: envoy.filters.http.compressor.zstd
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.zstd.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.zstd.compressor.v3.Zstd
+                  - name: envoy.filters.http.compressor.brotli
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.brotli.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.brotli.compressor.v3.Brotli
+                  - name: envoy.filters.http.compressor.gzip
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.gzip.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.gzip.compressor.v3.Gzip
                   - name: envoy.filters.http.router
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
@@ -198,6 +285,12 @@ static_resources:
             typed_config:
               "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
               common_tls_context:
+                tls_params:
+                  tls_minimum_protocol_version: TLSv1_2
+                  ecdh_curves:
+                    - X25519MLKEM768
+                    - X25519
+                    - P-256
                 alpn_protocols:
                   - h2
                   - http/1.1
@@ -231,6 +324,8 @@ static_resources:
 
                             "
                 route_config:
+                  request_headers_to_remove:
+                    - accept-encoding
                   name: https_edge-gatus_routes
                   ignore_port_in_host_matching: true
                   virtual_hosts:
@@ -243,6 +338,27 @@ static_resources:
                           route:
                             cluster: gatus
                 http_filters:
+                  - name: envoy.filters.http.compressor.zstd
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.zstd.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.zstd.compressor.v3.Zstd
+                  - name: envoy.filters.http.compressor.brotli
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.brotli.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.brotli.compressor.v3.Brotli
+                  - name: envoy.filters.http.compressor.gzip
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.gzip.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.gzip.compressor.v3.Gzip
                   - name: envoy.filters.http.router
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
@@ -255,6 +371,12 @@ static_resources:
             typed_config:
               "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
               common_tls_context:
+                tls_params:
+                  tls_minimum_protocol_version: TLSv1_2
+                  ecdh_curves:
+                    - X25519MLKEM768
+                    - X25519
+                    - P-256
                 alpn_protocols:
                   - h2
                   - http/1.1
@@ -288,6 +410,8 @@ static_resources:
 
                             "
                 route_config:
+                  request_headers_to_remove:
+                    - accept-encoding
                   name: https_id_routes
                   ignore_port_in_host_matching: true
                   virtual_hosts:
@@ -300,6 +424,27 @@ static_resources:
                           route:
                             cluster: pocket_id
                 http_filters:
+                  - name: envoy.filters.http.compressor.zstd
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.zstd.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.zstd.compressor.v3.Zstd
+                  - name: envoy.filters.http.compressor.brotli
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.brotli.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.brotli.compressor.v3.Brotli
+                  - name: envoy.filters.http.compressor.gzip
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.gzip.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.gzip.compressor.v3.Gzip
                   - name: envoy.filters.http.router
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
@@ -312,6 +457,12 @@ static_resources:
             typed_config:
               "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
               common_tls_context:
+                tls_params:
+                  tls_minimum_protocol_version: TLSv1_2
+                  ecdh_curves:
+                    - X25519MLKEM768
+                    - X25519
+                    - P-256
                 alpn_protocols:
                   - h2
                   - http/1.1
@@ -347,6 +498,8 @@ static_resources:
 
                             "
                 route_config:
+                  request_headers_to_remove:
+                    - accept-encoding
                   name: https_headscale_routes
                   ignore_port_in_host_matching: true
                   virtual_hosts:
@@ -359,6 +512,27 @@ static_resources:
                           route:
                             cluster: headscale
                 http_filters:
+                  - name: envoy.filters.http.compressor.zstd
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.zstd.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.zstd.compressor.v3.Zstd
+                  - name: envoy.filters.http.compressor.brotli
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.brotli.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.brotli.compressor.v3.Brotli
+                  - name: envoy.filters.http.compressor.gzip
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.gzip.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.gzip.compressor.v3.Gzip
                   - name: envoy.filters.http.router
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
@@ -371,6 +545,12 @@ static_resources:
             typed_config:
               "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
               common_tls_context:
+                tls_params:
+                  tls_minimum_protocol_version: TLSv1_2
+                  ecdh_curves:
+                    - X25519MLKEM768
+                    - X25519
+                    - P-256
                 alpn_protocols:
                   - h2
                   - http/1.1
@@ -404,6 +584,8 @@ static_resources:
 
                             "
                 route_config:
+                  request_headers_to_remove:
+                    - accept-encoding
                   name: https_headplane_routes
                   ignore_port_in_host_matching: true
                   virtual_hosts:
@@ -421,6 +603,27 @@ static_resources:
                           route:
                             cluster: headplane
                 http_filters:
+                  - name: envoy.filters.http.compressor.zstd
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.zstd.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.zstd.compressor.v3.Zstd
+                  - name: envoy.filters.http.compressor.brotli
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.brotli.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.brotli.compressor.v3.Brotli
+                  - name: envoy.filters.http.compressor.gzip
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.gzip.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.gzip.compressor.v3.Gzip
                   - name: envoy.filters.http.router
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
@@ -454,6 +657,8 @@ static_resources:
                         text_format_source:
                           inline_string: "[%START_TIME%] %REQ(:METHOD)% %REQ(X-ENVOY-ORIGINAL-PATH?:PATH)% %PROTOCOL% %RESPONSE_CODE% %REQ(:AUTHORITY)% peer=%DOWNSTREAM_REMOTE_ADDRESS%\n"
                 route_config:
+                  request_headers_to_remove:
+                    - accept-encoding
                   name: http_edge_routes
                   ignore_port_in_host_matching: true
                   virtual_hosts:
@@ -471,6 +676,27 @@ static_resources:
                             https_redirect: true
                             response_code: PERMANENT_REDIRECT
                 http_filters:
+                  - name: envoy.filters.http.compressor.zstd
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.zstd.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.zstd.compressor.v3.Zstd
+                  - name: envoy.filters.http.compressor.brotli
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.brotli.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.brotli.compressor.v3.Brotli
+                  - name: envoy.filters.http.compressor.gzip
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor
+                      compressor_library:
+                        name: envoy.compression.gzip.compressor
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.compression.gzip.compressor.v3.Gzip
                   - name: envoy.filters.http.router
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
