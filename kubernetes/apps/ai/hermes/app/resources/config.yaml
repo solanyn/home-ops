@@ -36,7 +36,7 @@ context:
   engine: lcm
 compression:
   enabled: true
-  threshold: 0.75
+  threshold: 0.4
   target_ratio: 0.20
   tail_mode: lean
   protect_last_n: 12
