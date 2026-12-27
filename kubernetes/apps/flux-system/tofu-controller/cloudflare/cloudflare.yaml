@@ -36,14 +36,14 @@ spec:
   vars:
     - name: account_id
       value: "25450dc0f239d4e727e3488cfb31b5c4"
+    - name: cloudflare_api_token
+      valueFrom:
+        secretKeyRef:
+          name: cloudflare-secret
+          key: CLOUDFLARE_R2_API_TOKEN
     - name: zone_id
       valueFrom:
         secretKeyRef:
           name: cloudflare-secret
           key: CLOUDFLARE_ZONE_ID
-  varsFrom:
-    - kind: Secret
-      name: cloudflare-secret
-      varsKeys:
-        - CLOUDFLARE_OPENTOFU_TOKEN
   destroyResourcesOnDeletion: false
