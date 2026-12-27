@@ -27,14 +27,21 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  components:
+    - ../../../../components/kopiur
   dependsOn:
     - name: pocket-id-operator
       namespace: default
+    - name: kopiur-repository
+      namespace: kopiur-system
   interval: 1h
   path: ./kubernetes/apps/default/pocket-id-operator/instance-handoff
   postBuild:
     substitute:
       APP: pocket-id
+      KOPIUR_CAPACITY: 5Gi
+      KOPIUR_PGID: "65532"
+      KOPIUR_PUID: "65532"
   prune: true
   sourceRef:
     kind: GitRepository

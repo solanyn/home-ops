@@ -4,7 +4,7 @@ kind: PocketIDInstance
 metadata:
   name: pocket-id
 spec:
-  image: ghcr.io/pocket-id/pocket-id:v3@sha256:a8ea109244b62dec1384f70715ba6a9b1a3a155f86c6bcf8792a08915f85611d
+  image: ghcr.io/pocket-id/pocket-id:v3.4.0@sha256:a8ea109244b62dec1384f70715ba6a9b1a3a155f86c6bcf8792a08915f85611d
   appUrl: https://id.goyangi.io
   encryptionKey:
     valueFrom:
@@ -12,11 +12,10 @@ spec:
         name: pocket-id-secret
         key: ENCRYPTION_KEY
   databaseUrl:
-    valueFrom:
-      secretKeyRef:
-        name: pocket-id-secret
-        key: DATABASE_URL
+    value: /app/data
   env:
+    - name: TRUST_PROXY
+      value: "true"
     - name: UPDATE_CHECK_DISABLED
       value: "true"
     - name: SESSION_DURATION
@@ -32,6 +31,21 @@ spec:
     - name: SMTP_TLS
       value: "none"
   persistence:
-    enabled: false
+    enabled: true
+    existingClaim: pocket-id
+    path: /app/data
+  replicas: 1
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    fsGroup: 65532
+    seccompProfile:
+      type: RuntimeDefault
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
   annotations:
     reloader.stakater.com/auto: "true"
