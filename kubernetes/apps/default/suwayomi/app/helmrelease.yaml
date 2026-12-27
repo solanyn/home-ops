@@ -152,6 +152,7 @@ spec:
             server.flareSolverrTimeout = 60
             server.flareSolverrSessionName = "suwayomi"
             server.flareSolverrSessionTtl = 15
+            server.flareSolverrAsResponseFallback = true
             server.webUIEnabled = true
             server.initialOpenInBrowserEnabled = false
             server.webUIInterface = "browser"
