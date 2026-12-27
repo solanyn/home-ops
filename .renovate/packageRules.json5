@@ -17,6 +17,13 @@
       respectLatest: false,
     },
     {
+      description: ["Custom regex versioning for Silo build tags"],
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/silo-server/silo-server"],
+      versioning: "regex:^build-(?<major>\\d+)$",
+      schedule: ["before 4am on Monday"],
+    },
+    {
       description: ["Custom versioning for mylar3"],
       matchDatasources: ["docker"],
       versioning: "regex:^version-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
