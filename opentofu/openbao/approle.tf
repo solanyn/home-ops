@@ -21,8 +21,8 @@ resource "vault_approle_auth_backend_role" "openbao_backup" {
   token_ttl             = 300
   token_max_ttl         = 900
   token_num_uses        = 10
-  secret_id_bound_cidrs = ["172.18.0.0/16"]
-  token_bound_cidrs     = ["172.18.0.0/16"]
+  secret_id_bound_cidrs = ["172.18.0.0/16", "172.16.7.0/24"]
+  token_bound_cidrs     = ["172.18.0.0/16", "172.16.7.0/24"]
 }
 
 resource "vault_approle_auth_backend_role" "ssh_signer_mac" {

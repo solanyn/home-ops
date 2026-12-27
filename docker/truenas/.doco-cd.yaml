@@ -9,3 +9,4 @@ external_secrets:
   VERSITYGW_ROOT_ACCESS_KEY: op://kubernetes/versitygw/VERSITYGW_ROOT_ACCESS_KEY
   VERSITYGW_ROOT_SECRET_KEY: op://kubernetes/versitygw/VERSITYGW_ROOT_SECRET_KEY
   TAILSCALE_AUTHKEY_NAS: op://kubernetes/headscale-nodes/TAILSCALE_AUTHKEY_NAS
+  OPENBAO_STATIC_SEAL_KEY: op://kubernetes/openbao/OPENBAO_STATIC_SEAL_KEY
