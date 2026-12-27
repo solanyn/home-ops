@@ -24,6 +24,7 @@ spec:
               CF_CACHE_ENABLED: "true"
               CF_COOKIE_TTL_MINUTES: "25"
               CF_LOG_COLOR: "false"
+              HOME: /home/app
               PORT: "8191"
               TZ: Australia/Sydney
             probes:
@@ -70,6 +71,11 @@ spec:
         sizeLimit: 100Mi
         globalMounts:
           - path: /app
+      home:
+        type: emptyDir
+        sizeLimit: 100Mi
+        globalMounts:
+          - path: /home/app
       shm:
         type: emptyDir
         medium: Memory
