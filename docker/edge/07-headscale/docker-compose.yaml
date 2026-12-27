@@ -49,7 +49,7 @@ services:
     restart: "no"
     entrypoint: ["/bin/sh", "/usr/local/bin/headscale-backup.sh"]
     environment:
-      BAO_ADDR: http://openbao:8200
+      BAO_ADDR: http://100.69.0.6:8200
       BAO_ROLE_ID: 4d593c28-c944-28a3-9d67-7042a8658198
       BAO_SECRET_ID_FILE: /run/secrets/openbao_backup_secret_id
       B2_ENDPOINT: https://s3.us-east-005.backblazeb2.com
