@@ -63,7 +63,7 @@ spec:
                   secretKeyRef:
                     name: silo-secret
                     key: SILO_TRANSCODE_NODE_KEY
-              SILO_TRANSCODE_NODES: '{"apiVersion":1,"nodes":{"100":{"url":"http://silo-transcode.default.svc.cluster.local:8080","key":{"fromEnv":"SILO_TRANSCODE_NODE_KEY"}}}}'
+              SILO_TRANSCODE_NODES: '{"apiVersion":1,"nodes":{"100":{"url":"http://silo-transcode-0.silo-transcode.default.svc.cluster.local:8080","key":{"fromEnv":"SILO_TRANSCODE_NODE_KEY"}}}}'
               # Pre-migration backup fails on the degraded backup store; skip once to apply pending migrations.
               SILO_SKIP_BACKUP_BEFORE_MIGRATE: "true"
             probes:
