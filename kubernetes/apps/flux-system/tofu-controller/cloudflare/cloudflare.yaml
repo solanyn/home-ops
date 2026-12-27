@@ -1,0 +1,49 @@
+---
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: cloudflare
+spec:
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  path: ./opentofu/cloudflare
+  interval: 10m
+  approvePlan: auto
+  backendConfig:
+    customConfiguration: |
+      backend "s3" {
+        bucket                      = "opentofu-state"
+        key                         = "cloudflare/terraform.tfstate"
+        region                      = "auto"
+        use_path_style              = true
+        use_lockfile                = true
+        skip_credentials_validation = true
+        skip_metadata_api_check     = true
+        skip_region_validation      = true
+        skip_requesting_account_id  = true
+        endpoints = {
+          s3 = "https://25450dc0f239d4e727e3488cfb31b5c4.r2.cloudflarestorage.com"
+        }
+      }
+  backendConfigsFrom:
+    - kind: Secret
+      name: tofu-state-r2
+      keys:
+        - access_key
+        - secret_key
+  vars:
+    - name: account_id
+      value: "25450dc0f239d4e727e3488cfb31b5c4"
+    - name: zone_id
+      valueFrom:
+        secretKeyRef:
+          name: cloudflare-secret
+          key: CLOUDFLARE_ZONE_ID
+  varsFrom:
+    - kind: Secret
+      name: cloudflare-secret
+      varsKeys:
+        - CLOUDFLARE_OPENTOFU_TOKEN
+  destroyResourcesOnDeletion: false
