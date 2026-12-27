@@ -2,7 +2,7 @@
 set -u
 
 EMAIL=${ACME_EMAIL:-andrewchen1520@gmail.com}
-DOMAINS="towonel.goyangi.io edge-doco-cd.goyangi.io edge-gatus.goyangi.io id.goyangi.io headscale.goyangi.io headplane.goyangi.io"
+DOMAINS="towonel.goyangi.io edge-doco-cd.goyangi.io edge-gatus.goyangi.io headscale.goyangi.io headplane.goyangi.io"
 
 run_host() {
     host=$1

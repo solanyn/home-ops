@@ -35,7 +35,7 @@ spec:
     - name: kopiur-repository
       namespace: kopiur-system
   interval: 1h
-  path: ./kubernetes/apps/default/pocket-id-operator/instance-handoff
+  path: ./kubernetes/apps/default/pocket-id-operator/instance
   postBuild:
     substitute:
       APP: pocket-id
