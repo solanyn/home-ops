@@ -33,17 +33,20 @@ spec:
       keys:
         - access_key
         - secret_key
+  runnerPodTemplate:
+    spec:
+      env:
+        - name: CLOUDFLARE_API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: cloudflare-secret
+              key: CLOUDFLARE_OPENTOFU_TOKEN
+        - name: TF_VAR_zone_id
+          valueFrom:
+            secretKeyRef:
+              name: cloudflare-secret
+              key: CLOUDFLARE_ZONE_ID
   vars:
     - name: account_id
       value: "25450dc0f239d4e727e3488cfb31b5c4"
-    - name: cloudflare_api_token
-      valueFrom:
-        secretKeyRef:
-          name: cloudflare-secret
-          key: CLOUDFLARE_OPENTOFU_TOKEN
-    - name: zone_id
-      valueFrom:
-        secretKeyRef:
-          name: cloudflare-secret
-          key: CLOUDFLARE_ZONE_ID
   destroyResourcesOnDeletion: false
