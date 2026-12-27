@@ -1,0 +1,246 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: honey
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: honey
+  interval: 10m
+  values:
+    controllers:
+      honey:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/dani3l0/honey
+              tag: v2.5.1@sha256:3a9bba2b1867bb1a802ee898378189a80dd75a1e2e17e389200e715acd5b6b06
+            command:
+              - /usr/local/bin/npm
+            args:
+              - run
+              - preview
+            env:
+              __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: honey.goyangi.io
+              TZ: Australia/Sydney
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: &port 4173
+                  initialDelaySeconds: 15
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *probes
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+    service:
+      app:
+        controller: honey
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        hostnames: ["{{ .Release.Name }}.goyangi.io"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+            sectionName: https
+    persistence:
+      config:
+        type: configMap
+        name: "{{ .Release.Name }}"
+        globalMounts:
+          - path: /app/dist/config/config.json
+            subPath: config.json
+            readOnly: true
+      home:
+        type: emptyDir
+        sizeLimit: 100Mi
+        globalMounts:
+          - path: /home/node
+      tmp:
+        type: emptyDir
+        sizeLimit: 100Mi
+        globalMounts:
+          - path: /tmp
+    configMaps:
+      config:
+        data:
+          config.json: |
+            {
+              "ui": {
+                "name": "goyangi",
+                "desc": "Home services",
+                "icon": "img/icon.png",
+                "wallpaper": "img/background.jpg",
+                "wallpaper_dark": "img/background-dark.jpg",
+                "dark_mode": "Auto",
+                "open_new_tab": true,
+                "ping_dots": false,
+                "ping_dots_setting_available": true,
+                "blur": true,
+                "animations": true,
+                "trusted_domains": ["cdn.jsdelivr.net"]
+              },
+              "services": [
+                {
+                  "name": "Hermes",
+                  "desc": "AI assistant",
+                  "href": "https://hermes.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/hermes.png"
+                },
+                {
+                  "name": "Home Assistant",
+                  "desc": "Home automation",
+                  "href": "https://home-assistant.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/home-assistant.png"
+                },
+                {
+                  "name": "OpenCloud",
+                  "desc": "Files and documents",
+                  "href": "https://opencloud.goyangi.io",
+                  "icon": "img/icon.png"
+                },
+                {
+                  "name": "Immich",
+                  "desc": "Photos and videos",
+                  "href": "https://photos.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/immich.png"
+                },
+                {
+                  "name": "Forgejo",
+                  "desc": "Git repositories",
+                  "href": "https://forgejo.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/forgejo.png"
+                },
+                {
+                  "name": "Silo",
+                  "desc": "Media library",
+                  "href": "https://silo.goyangi.io",
+                  "icon": "img/icon.png"
+                },
+                {
+                  "name": "RomM",
+                  "desc": "Game library",
+                  "href": "https://romm.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/romm.png"
+                },
+                {
+                  "name": "Audiobookshelf",
+                  "desc": "Audiobooks and podcasts",
+                  "href": "https://audiobookshelf.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/audiobookshelf.png"
+                },
+                {
+                  "name": "Kavita",
+                  "desc": "Reading library",
+                  "href": "https://kavita.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/kavita.png"
+                },
+                {
+                  "name": "Paperless",
+                  "desc": "Document archive",
+                  "href": "https://paperless.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/paperless-ngx.png"
+                },
+                {
+                  "name": "Octo",
+                  "desc": "Music streaming",
+                  "href": "https://octo.goyangi.io",
+                  "icon": "img/icon.png"
+                },
+                {
+                  "name": "Suwayomi",
+                  "desc": "Manga reader",
+                  "href": "https://suwayomi.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/suwayomi.png"
+                },
+                {
+                  "name": "Headscale",
+                  "desc": "Tailnet control",
+                  "href": "https://headplane.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/headplane.png"
+                },
+                {
+                  "name": "Headlamp",
+                  "desc": "Kubernetes dashboard",
+                  "href": "https://headlamp.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/headlamp.png"
+                },
+                {
+                  "name": "Grafana",
+                  "desc": "Metrics and dashboards",
+                  "href": "https://grafana.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/grafana.png"
+                },
+                {
+                  "name": "Qui",
+                  "desc": "Torrent manager",
+                  "href": "https://qui.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/qui.png"
+                },
+                {
+                  "name": "qBittorrent",
+                  "desc": "Torrent client",
+                  "href": "https://qbittorrent.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/qbittorrent.png"
+                },
+                {
+                  "name": "SABnzbd",
+                  "desc": "Usenet client",
+                  "href": "https://sabnzbd.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/sabnzbd.png"
+                },
+                {
+                  "name": "Prowlarr",
+                  "desc": "Indexer manager",
+                  "href": "https://prowlarr.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/prowlarr.png"
+                },
+                {
+                  "name": "Sonarr",
+                  "desc": "TV library",
+                  "href": "https://sonarr.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/sonarr.png"
+                },
+                {
+                  "name": "Radarr",
+                  "desc": "Movie library",
+                  "href": "https://radarr.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/radarr.png"
+                },
+                {
+                  "name": "Lidarr",
+                  "desc": "Music library",
+                  "href": "https://lidarr.goyangi.io",
+                  "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/lidarr.png"
+                }
+              ]
+            }

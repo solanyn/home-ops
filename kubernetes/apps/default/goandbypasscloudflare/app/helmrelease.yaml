@@ -1,0 +1,83 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: goandbypasscloudflare
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: goandbypasscloudflare
+  interval: 10m
+  values:
+    controllers:
+      goandbypasscloudflare:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/athuld/goandbypasscloudflare
+              tag: 3.0.9@sha256:6a4c7b93f47908c9fbf6ebf6bb173d21b59ecef0dedc39161df0f2d54554d070
+            env:
+              CF_BROWSERS: "2"
+              CF_CACHE_ENABLED: "true"
+              CF_COOKIE_TTL_MINUTES: "25"
+              CF_LOG_COLOR: "false"
+              PORT: "8191"
+              TZ: Australia/Sydney
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: &port 8191
+                  initialDelaySeconds: 60
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *probes
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 3Gi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+    service:
+      app:
+        controller: goandbypasscloudflare
+        ports:
+          http:
+            port: *port
+    persistence:
+      app:
+        type: emptyDir
+        sizeLimit: 100Mi
+        globalMounts:
+          - path: /app
+      shm:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 1Gi
+        globalMounts:
+          - path: /dev/shm
+      tmp:
+        type: emptyDir
+        sizeLimit: 1Gi
+        globalMounts:
+          - path: /tmp
