@@ -2,9 +2,10 @@
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDOIDCClient
 metadata:
-  name: hermes-dashboard
+  name: hermes
 spec:
-  clientID: hermes-dashboard
+  name: Hermes
+  clientID: hermes
   isPublic: true
   callbackUrls:
     - https://hermes.goyangi.io/auth/callback

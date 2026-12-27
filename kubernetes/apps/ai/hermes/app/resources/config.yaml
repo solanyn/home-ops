@@ -135,7 +135,7 @@ dashboard:
     provider: self-hosted
     self_hosted:
       issuer: https://id.goyangi.io/
-      client_id: hermes-dashboard
+      client_id: hermes
       scopes: "openid profile email"
 updates:
   pre_update_backup: false
