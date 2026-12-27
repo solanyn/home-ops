@@ -40,7 +40,7 @@ spec:
       valueFrom:
         secretKeyRef:
           name: cloudflare-secret
-          key: CLOUDFLARE_R2_API_TOKEN
+          key: CLOUDFLARE_OPENTOFU_TOKEN
     - name: zone_id
       valueFrom:
         secretKeyRef:
