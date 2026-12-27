@@ -4,8 +4,8 @@
 # administration: that stays on the root token and the bootstrap scripts.
 path "kv/data/*"     { capabilities = ["read", "list"] }
 path "kv/metadata/*" { capabilities = ["read", "list"] }
-path "kv/data/generated/*"     { capabilities = ["create", "update", "read", "delete", "list"] }
-path "kv/metadata/generated/*" { capabilities = ["create", "update", "read", "delete", "list"] }
+path "kv/data/generated/*"     { capabilities = ["create", "update", "patch", "read", "delete", "list"] }
+path "kv/metadata/generated/*" { capabilities = ["create", "update", "patch", "read", "delete", "list"] }
 path "sys/mounts"              { capabilities = ["read"] }
 path "sys/internal/ui/*"       { capabilities = ["read", "list"] }
 path "sys/capabilities-self"   { capabilities = ["update"] }
