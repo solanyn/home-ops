@@ -1,0 +1,18 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: openbao
+  annotations:
+    external-dns.kubernetes.io/exclude: "true"
+spec:
+  hostnames:
+    - bao.goyangi.io
+  parentRefs:
+    - name: envoy-external
+      namespace: network
+      sectionName: https
+  rules:
+    - backendRefs:
+        - name: openbao-nas
+          port: 8200
