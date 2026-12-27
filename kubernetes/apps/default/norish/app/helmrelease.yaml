@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: norishapp/norish
-              tag: 0.29.0-rc.11@sha256:80e2b7122e1e83237a21ec3a0a985b843cf0fffe78a662a6c7723e3ae5cbded9
+              tag: 0.29.0-rc.12@sha256:fa9a41ea0607fd5da32d3bc50ce160c22fe5c18eeb7b640d69eb28c02d260cb7
             env:
               PORT: &port 3000
               NODE_ENV: production
