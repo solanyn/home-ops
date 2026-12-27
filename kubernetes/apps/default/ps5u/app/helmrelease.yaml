@@ -27,7 +27,7 @@ spec:
           engine:
             image:
               repository: ghcr.io/phantomptr/ps5upload-engine-webui
-              tag: 14.0.10@sha256:8bad21ff5457fad9c93611a91accb48852fbcd5a0225a0425a094f4fdfbbed1a
+              tag: 14.0.12@sha256:1a8de9bd37e4a3c52a25fc8ce68b590fd5a11151f2f43751cd86233e9f50718f
             env:
               PS5_ADDR: ps5.internal
               PS5UPLOAD_ALLOW_HOST: ps5u.goyangi.io
