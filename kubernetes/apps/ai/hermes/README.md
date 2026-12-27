@@ -1,6 +1,6 @@
 # Hermes Agent
 
-Hermes runs its messaging gateway, dashboard and API server in a single pod. Its
+Hermes runs its messaging gateway, webapp and API server in a single pod. Its
 state, including the Matrix encryption store, is persisted on the Hermes PVC.
 
 ## Matrix account

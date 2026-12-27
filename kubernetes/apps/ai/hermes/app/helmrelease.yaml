@@ -230,52 +230,12 @@ spec:
                   periodSeconds: 10
                   timeoutSeconds: 10
                   failureThreshold: 30
-          dashboard:
-            image: *image
-            env:
-              HERMES_HOME: /opt/data
-              HOME: /opt/data
-              PATH: /opt/data/.local/share/mise/shims:/opt/data/home/.local/bin:/opt/hermes/bin:/usr/local/bin:/usr/bin:/bin
-              HERMES_GATEWAY_LOCK_DIR: /run/hermes/gateway-locks
-              GATEWAY_HEALTH_URL: http://localhost:8642
-              TZ: Australia/Sydney
-            securityContext:
-              runAsUser: 10000
-              runAsGroup: 10000
-            envFrom:
-              - secretRef:
-                  name: hermes
-              - secretRef:
-                  name: hermes-litellm
-            args: ["dashboard", "--host", "0.0.0.0", "--port", "8642", "--isolated"]
-            ports:
-              - name: dashboard
-                containerPort: 8642
-                protocol: TCP
-            probes:
-              liveness:
-                enabled: true
-                custom: true
-                spec:
-                  tcpSocket:
-                    port: 8642
-              readiness:
-                enabled: true
-                custom: true
-                spec:
-                  tcpSocket:
-                    port: 8642
     service:
       hermes:
         controller: hermes
         ports:
           api:
             port: 8643
-      dashboard:
-        controller: hermes
-        ports:
-          dashboard:
-            port: 8642
       webapp:
         controller: hermes
         ports:
