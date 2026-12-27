@@ -5,6 +5,7 @@
 resource "unifi_content_filter" "ps5_playstation_updates_telemetry" {
   name        = "PS5 - PlayStation updates and telemetry"
   client_macs = [unifi_client.ps5.mac]
+  categories  = ["MALWARE"]
 
   block_list = [
     # Telemetry / tracking (Money/PlayStation data collection)
