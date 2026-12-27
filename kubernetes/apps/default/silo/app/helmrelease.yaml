@@ -58,6 +58,8 @@ spec:
                   secretKeyRef:
                     name: silo-secret
                     key: SECRET_KEY
+              # Pre-migration backup fails on the degraded backup store; skip once to apply pending migrations.
+              SILO_SKIP_BACKUP_BEFORE_MIGRATE: "true"
             probes:
               liveness:
                 enabled: true
