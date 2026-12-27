@@ -148,7 +148,7 @@ spec:
             server.excludeCompleted = false
             server.updateMangas = true
             server.flareSolverrEnabled = true
-            server.flareSolverrUrl = "http://flaresolverr.default.svc.cluster.local:8191"
+            server.flareSolverrUrl = "http://goandbypasscloudflare.default.svc.cluster.local:8191"
             server.flareSolverrTimeout = 60
             server.flareSolverrSessionName = "suwayomi"
             server.flareSolverrSessionTtl = 15

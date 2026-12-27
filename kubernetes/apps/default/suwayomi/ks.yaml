@@ -10,7 +10,7 @@ spec:
   components:
     - ../../../../components/kopiur
   dependsOn:
-    - name: flaresolverr
+    - name: goandbypasscloudflare
       namespace: default
     - name: pocket-id-resources
       namespace: default

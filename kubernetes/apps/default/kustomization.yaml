@@ -21,7 +21,7 @@ resources:
   - ./rustical/ks.yaml
   - ./cleanrr/ks.yaml
   - ./element-web/ks.yaml
-  - ./flaresolverr/ks.yaml
+  - ./goandbypasscloudflare/ks.yaml
   - ./floppy/ks.yaml
   - ./forgejo/ks.yaml
   - ./forgejo-runner/ks.yaml
@@ -31,6 +31,7 @@ resources:
   - ./grimmory/ks.yaml
   - ./apple-health-ingester/ks.yaml
   - ./home-assistant/ks.yaml
+  - ./honey/ks.yaml
   - ./immich/ks.yaml
   - ./kavita/ks.yaml
   - ./livekit/ks.yaml
