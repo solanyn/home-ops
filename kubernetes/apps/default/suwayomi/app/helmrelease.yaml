@@ -151,7 +151,7 @@ spec:
             server.flareSolverrUrl = "http://goandbypasscloudflare.default.svc.cluster.local:8191"
             server.flareSolverrTimeout = 60
             server.flareSolverrSessionName = "suwayomi"
-            server.flareSolverrSessionTtl = 15
+            server.flareSolverrSessionTtl = 0
             server.flareSolverrAsResponseFallback = true
             server.webUIEnabled = true
             server.initialOpenInBrowserEnabled = false
