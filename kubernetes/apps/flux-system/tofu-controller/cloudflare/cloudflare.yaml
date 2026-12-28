@@ -38,6 +38,7 @@ spec:
       name: cloudflare-secret
       varsKeys:
         - cloudflare_api_token
+        - cloudflare_tunnel_id
         - zone_id
   runnerPodTemplate:
     spec:

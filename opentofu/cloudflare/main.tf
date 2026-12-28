@@ -199,3 +199,16 @@ resource "cloudflare_r2_bucket" "openbao" {
   account_id = var.account_id
   name       = "openbao"
 }
+
+variable "cloudflare_tunnel_id" {
+  type = string
+}
+
+resource "cloudflare_dns_record" "openbao" {
+  zone_id = var.zone_id
+  name    = "bao.goyangi.io"
+  type    = "CNAME"
+  content = "${var.cloudflare_tunnel_id}.cfargotunnel.com"
+  ttl     = 1
+  proxied = true
+}
