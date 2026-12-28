@@ -6,11 +6,20 @@ metadata:
   name: headscale
 spec:
   targetNamespace: default
+  components:
+    - ../../../../components/kopiur
   dependsOn:
     - name: openbao-store
       namespace: external-secrets
+    - name: pocket-id-resources
+      namespace: default
   interval: 1h
+  timeout: 5m
   path: ./kubernetes/apps/default/headscale/app
+  postBuild:
+    substitute:
+      APP: headscale
+      KOPIUR_CAPACITY: 1Gi
   prune: true
   sourceRef:
     kind: GitRepository

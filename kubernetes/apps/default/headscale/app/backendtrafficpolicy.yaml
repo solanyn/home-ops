@@ -1,0 +1,18 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: headscale
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: headscale
+  httpUpgrade:
+    - type: DERP
+    - type: websocket
+    - type: tailscale-control-protocol
+  timeout:
+    http:
+      connectionIdleTimeout: 1h
+      maxStreamDuration: 0s

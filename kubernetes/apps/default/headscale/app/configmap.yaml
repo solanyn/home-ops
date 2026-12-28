@@ -1,0 +1,74 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: headscale-config
+data:
+  config.yaml: |
+    server_url: https://headscale.goyangi.io
+    listen_addr: 0.0.0.0:8080
+    metrics_listen_addr: 127.0.0.1:9090
+    trusted_proxies: []
+    noise:
+      private_key_path: /var/lib/headscale/noise_private.key
+    prefixes:
+      v4: 100.69.0.0/24
+      v6: fd7a:115c:a1e0:69::/64
+    derp:
+      server:
+        enabled: true
+        region_id: 999
+        region_code: headscale
+        region_name: Headscale Embedded DERP
+        ipv4: 139.99.135.40
+        verify_clients: true
+        stun_listen_addr: 0.0.0.0:3478
+        private_key_path: /var/lib/headscale/derp_server_private.key
+      # Empty on purpose: relay goes through the embedded DERP above, not Tailscale's
+      # free DERP network. Restore the controlplane.tailscale.com map to get a fallback.
+      urls: []
+    database:
+      type: sqlite
+      sqlite:
+        path: /var/lib/headscale/db.sqlite
+    dns:
+      magic_dns: true
+      base_domain: tail.goyangi.io
+      override_local_dns: true
+      nameservers:
+        global:
+          - 1.1.1.1
+          - 1.0.0.1
+        split:
+          goyangi.io:
+            - fd7a:115c:a1e0:69::4
+      search_domains: []
+      extra_records_path: /etc/headscale/extra_records.json
+    unix_socket: /var/run/headscale/headscale.sock
+    unix_socket_permission: "0770"
+    policy:
+      mode: file
+      path: policy.hujson
+    log:
+      level: info
+    # OpenID Connect
+    oidc:
+      issuer: https://id.goyangi.io
+      client_id: headscale
+      client_secret: "file:/run/secrets/headscale-oidc"
+      require_provider_at_startup: false
+  policy.hujson: |
+    {
+      "tagOwners": {
+        "tag:k8s-operator": ["andrew@goyangi.io"],
+        "tag:k8s": ["tag:k8s-operator"],
+        "tag:router": ["andrew@goyangi.io"],
+        "tag:nas": ["andrew@goyangi.io"],
+        "tag:talos-nodes": ["andrew@goyangi.io"]
+      },
+      "acls": [
+        {"action": "accept", "src": ["*"], "dst": ["*:*"]}
+      ]
+    }
+  extra_records.json: |
+    []
