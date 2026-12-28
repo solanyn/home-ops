@@ -95,3 +95,47 @@ resource "unifi_port_forward" "livekit_turn_udp" {
     ip      = "any"
   }
 }
+
+resource "unifi_port_forward" "headscale_derp" {
+  name     = "Headscale DERP"
+  protocol = "tcp"
+  logging  = false
+
+  forward = {
+    ip   = "192.168.69.126"
+    port = "8443"
+  }
+
+  wan = {
+    interface  = "wan"
+    ip_address = "any"
+    port       = "8443"
+  }
+
+  source_limiting = {
+    enabled = false
+    ip      = "any"
+  }
+}
+
+resource "unifi_port_forward" "headscale_stun" {
+  name     = "Headscale STUN"
+  protocol = "udp"
+  logging  = false
+
+  forward = {
+    ip   = "192.168.69.140"
+    port = "3479"
+  }
+
+  wan = {
+    interface  = "wan"
+    ip_address = "any"
+    port       = "3479"
+  }
+
+  source_limiting = {
+    enabled = false
+    ip      = "any"
+  }
+}

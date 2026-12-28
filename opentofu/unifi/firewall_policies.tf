@@ -49,3 +49,47 @@ resource "unifi_firewall_policy" "allow_livekit_turn" {
     port_matching_type = "SPECIFIC"
   }
 }
+
+resource "unifi_firewall_policy" "allow_headscale_derp" {
+  name                 = "Allow Port Forward Headscale DERP"
+  action               = "ALLOW"
+  protocol             = "tcp"
+  logging              = false
+  create_allow_respond = true
+  enabled              = true
+
+  source = {
+    zone_id         = data.unifi_firewall_zone.external.id
+    matching_target = "ANY"
+  }
+
+  destination = {
+    zone_id            = data.unifi_firewall_zone.internal.id
+    matching_target    = "IP"
+    ips                = ["192.168.69.126"]
+    port               = "8443"
+    port_matching_type = "SPECIFIC"
+  }
+}
+
+resource "unifi_firewall_policy" "allow_headscale_stun" {
+  name                 = "Allow Port Forward Headscale STUN"
+  action               = "ALLOW"
+  protocol             = "udp"
+  logging              = false
+  create_allow_respond = true
+  enabled              = true
+
+  source = {
+    zone_id         = data.unifi_firewall_zone.external.id
+    matching_target = "ANY"
+  }
+
+  destination = {
+    zone_id            = data.unifi_firewall_zone.internal.id
+    matching_target    = "IP"
+    ips                = ["192.168.69.140"]
+    port               = "3479"
+    port_matching_type = "SPECIFIC"
+  }
+}
