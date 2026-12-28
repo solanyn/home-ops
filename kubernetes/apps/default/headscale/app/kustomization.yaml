@@ -7,6 +7,9 @@ resources:
   - ./backendtrafficpolicy.yaml
   - ./configmap.yaml
   - ./deployment.yaml
+  - ./derp-backendtrafficpolicy.yaml
+  - ./derp-httproute.yaml
   - ./externalsecret.yaml
   - ./httproute.yaml
+  - ./service-stun.yaml
   - ./service.yaml

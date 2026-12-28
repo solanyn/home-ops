@@ -1,0 +1,17 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: headscale-stun
+  annotations:
+    lbipam.cilium.io/ips: 192.168.69.140
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/name: headscale
+  ports:
+    - name: stun
+      port: 3479
+      targetPort: stun
+      protocol: UDP

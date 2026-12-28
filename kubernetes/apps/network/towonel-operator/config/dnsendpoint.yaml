@@ -43,6 +43,13 @@ spec:
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "false"
+    - dnsName: derp.goyangi.io
+      recordType: CNAME
+      targets:
+        - ipv4.goyangi.io
+      providerSpecific:
+        - name: external-dns.kubernetes.io/cloudflare-proxied
+          value: "false"
     - dnsName: external.goyangi.io
       recordType: CNAME
       targets:

@@ -20,13 +20,15 @@ data:
         region_id: 999
         region_code: headscale
         region_name: Headscale Embedded DERP
-        ipv4: 139.99.135.40
         verify_clients: true
-        stun_listen_addr: 0.0.0.0:3478
+        stun_listen_addr: 0.0.0.0:3479
         private_key_path: /var/lib/headscale/derp_server_private.key
-      # Empty on purpose: relay goes through the embedded DERP above, not Tailscale's
-      # free DERP network. Restore the controlplane.tailscale.com map to get a fallback.
+        add_region_to_map: false
+      # Serve one explicit map so the embedded relay is reachable through the home
+      # router via derp.goyangi.io, not the VPS address.
       urls: []
+      paths:
+        - /etc/headscale/derp-map.json
     database:
       type: sqlite
       sqlite:
@@ -72,3 +74,22 @@ data:
     }
   extra_records.json: |
     []
+  derp-map.json: |
+    {
+      "Regions": {
+        "999": {
+          "RegionID": 999,
+          "RegionCode": "headscale",
+          "RegionName": "Headscale Embedded DERP",
+          "Nodes": [
+            {
+              "Name": "999",
+              "RegionID": 999,
+              "HostName": "derp.goyangi.io",
+              "STUNPort": 3479,
+              "DERPPort": 8443
+            }
+          ]
+        }
+      }
+    }

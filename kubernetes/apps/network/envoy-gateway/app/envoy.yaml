@@ -80,6 +80,17 @@ spec:
         certificateRefs:
           - kind: Secret
             name: goyangi-io-tls
+    - name: derp
+      protocol: HTTPS
+      port: 8443
+      hostname: derp.goyangi.io
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: goyangi-io-tls
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/gateway.networking.k8s.io/gateway_v1.json
 apiVersion: gateway.networking.k8s.io/v1
