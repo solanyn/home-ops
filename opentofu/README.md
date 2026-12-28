@@ -19,13 +19,11 @@ OpenTofu root.
 
 Each Terraform object writes its state to a root-specific key:
 
-| Root                       | Terraform object              | Key                                 |
-| -------------------------- | ----------------------------- | ----------------------------------- |
-| `opentofu/openbao`         | `flux-system/openbao`         | `openbao/terraform.tfstate`         |
-| `opentofu/truenas`         | `flux-system/truenas`         | `truenas/terraform.tfstate`         |
-| `opentofu/truenas/network` | `flux-system/truenas-network` | `truenas-network/terraform.tfstate` |
-| `opentofu/unifi`           | `network/unifi`               | `unifi/terraform.tfstate`           |
-| `opentofu/cloudflare`      | `flux-system/cloudflare`      | `cloudflare/terraform.tfstate`      |
+| Root                  | Terraform object         | Key                            |
+| --------------------- | ------------------------ | ------------------------------ |
+| `opentofu/openbao`    | `flux-system/openbao`    | `openbao/terraform.tfstate`    |
+| `opentofu/unifi`      | `network/unifi`          | `unifi/terraform.tfstate`      |
+| `opentofu/cloudflare` | `flux-system/cloudflare` | `cloudflare/terraform.tfstate` |
 
 The backend uses `use_lockfile = true` (R2 conditional writes support this) and
 path-style S3 requests. The R2 access and secret keys are projected from OpenBao
