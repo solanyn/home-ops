@@ -2,6 +2,14 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   packageRules: [
     {
+      description: [
+        "Hold lk-jwt-service below 0.11: Continuwuity does not support the application-service mode required by 0.11.0",
+      ],
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/element-hq/lk-jwt-service"],
+      allowedVersions: "<0.11.0",
+    },
+    {
       description: ["Hermes Agent switched from CalVer to SemVer; stable SemVer tags only"],
       matchDatasources: ["docker"],
       matchPackageNames: ["nousresearch/hermes-agent"],
