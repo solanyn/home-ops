@@ -194,3 +194,8 @@ resource "cloudflare_r2_bucket" "hermes_sessions" {
   account_id = var.account_id
   name       = "hermes-sessions"
 }
+
+resource "cloudflare_r2_bucket" "openbao" {
+  account_id = var.account_id
+  name       = "openbao"
+}
