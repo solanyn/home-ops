@@ -18,6 +18,8 @@ spec:
     substitute:
       APP: headplane
       KOPIUR_CAPACITY: 1Gi
+      KOPIUR_CONTENT_CACHE_MB: "128"
+      KOPIUR_METADATA_CACHE_MB: "256"
   prune: true
   sourceRef:
     kind: GitRepository
