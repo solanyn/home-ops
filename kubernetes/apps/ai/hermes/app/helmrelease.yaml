@@ -29,7 +29,7 @@ spec:
           init:
             image: &image
               repository: nousresearch/hermes-agent
-              tag: v1.1.1@sha256:ddd4943cdf27b97202d3d045490bc4413cddfffd7d91ba7b04f06964b977ec6f
+              tag: canary.20261229T064713Z-v1.1.2@sha256:83724e7da65b6fda2681b57ff821e7e903b7bb75e207611581f0729b54435968
             command:
               - sh
               - -c
