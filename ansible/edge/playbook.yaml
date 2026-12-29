@@ -156,57 +156,6 @@
         mode: "0755"
       tags: [data-dirs]
 
-    - name: Create headscale directories
-      ansible.builtin.file:
-        path: "{{ item.path }}"
-        state: directory
-        owner: root
-        group: root
-        mode: "{{ item.mode }}"
-      loop:
-        - { path: /opt/headscale/config, mode: "0755" }
-        - { path: /opt/headscale/data, mode: "0750" }
-        - { path: /opt/headscale/run, mode: "0755" }
-        - { path: /opt/headscale/headplane, mode: "0750" }
-        - { path: /opt/headscale/backup/logs, mode: "0755" }
-      tags: [data-dirs, headscale-dirs]
-
-    - name: Create headscale secret directory
-      ansible.builtin.file:
-        path: /opt/headscale/secrets
-        state: directory
-        owner: root
-        group: root
-        mode: "0700"
-      tags: [data-dirs, headscale-dirs]
-
-    - name: Create openbao data directory
-      ansible.builtin.file:
-        path: /opt/openbao/data
-        state: directory
-        owner: "100"
-        group: "1000"
-        mode: "0750"
-      tags: [data-dirs]
-
-    - name: Create openbao backup directory
-      ansible.builtin.file:
-        path: /opt/openbao/backup
-        state: directory
-        owner: root
-        group: root
-        mode: "0700"
-      tags: [data-dirs]
-
-    - name: Create openbao backup log directory
-      ansible.builtin.file:
-        path: /opt/openbao/backup/logs
-        state: directory
-        owner: root
-        group: root
-        mode: "0755"
-      tags: [data-dirs]
-
     - name: Ensure SSH drop-in directory exists
       ansible.builtin.file:
         path: /etc/ssh/sshd_config.d
