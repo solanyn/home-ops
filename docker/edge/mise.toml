@@ -1,0 +1,12 @@
+[env]
+EDGE_HOST = '139.99.135.40'
+EDGE_USER = 'ubuntu'
+EDGE_PORT = '22222'
+EDGE_KEY = '{{ env.HOME }}/.ssh/edge_ssh'
+
+[tasks.tailscale-login]
+description = "Print the Headscale OIDC login URL for the edge-vps Tailscale node"
+run = '''
+ssh -i "$EDGE_KEY" -p "$EDGE_PORT" "$EDGE_USER@$EDGE_HOST" \
+  'sudo docker exec 08-tailscale-tailscale-1 tailscale up --login-server=https://headscale.goyangi.io --accept-routes'
+'''

@@ -21,7 +21,6 @@ services:
       - /dev/net/tun:/dev/net/tun
     environment:
       TS_ACCEPT_DNS: "false"
-      TS_AUTHKEY: ${TAILSCALE_AUTHKEY_VPS:?TAILSCALE_AUTHKEY_VPS is required}
       TS_AUTH_ONCE: "true"
       TS_EXTRA_ARGS: "--login-server=https://headscale.goyangi.io --accept-routes"
       TS_HOSTNAME: edge-vps
