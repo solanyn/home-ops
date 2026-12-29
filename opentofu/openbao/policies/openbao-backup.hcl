@@ -1,9 +1,6 @@
-# Offsite OpenBao backup job: read a Raft snapshot and the B2 upload credential.
-# No write, no delete, no restore, no other secret paths.
+# NAS OpenBao backup: read one Raft snapshot only.
+# The snapshot is encrypted on the NAS before off-host transfer; this role has
+# no access to KV application secrets or cloud upload credentials.
 path "sys/storage/raft/snapshot" {
-  capabilities = ["read"]
-}
-
-path "kv/data/backblaze" {
   capabilities = ["read"]
 }
