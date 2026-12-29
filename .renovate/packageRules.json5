@@ -10,10 +10,12 @@
       allowedVersions: "<0.11.0",
     },
     {
-      description: ["Hermes Agent switched from CalVer to SemVer; stable SemVer tags only"],
+      description: [
+        "Hermes Agent stable SemVer updates stay tracked even while pinned to a canary tag",
+      ],
       matchDatasources: ["docker"],
       matchPackageNames: ["nousresearch/hermes-agent"],
-      versioning: "semver",
+      versioning: "regex:^(?:canary\\.[^-]+-)?v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
       allowedVersions: "/^v?\\d+\\.\\d+\\.\\d+$/",
     },
     {
