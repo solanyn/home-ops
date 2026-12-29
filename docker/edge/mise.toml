@@ -4,7 +4,7 @@ EDGE_USER = 'ubuntu'
 EDGE_PORT = '22222'
 EDGE_KEY = '{{ env.HOME }}/.ssh/edge_ssh'
 
-[tasks.tailscale-login]
+[tasks.headscale]
 description = "Print the Headscale OIDC login URL for the edge-vps Tailscale node"
 run = '''
 ssh -i "$EDGE_KEY" -p "$EDGE_PORT" "$EDGE_USER@$EDGE_HOST" \

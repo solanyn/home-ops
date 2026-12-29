@@ -5,8 +5,8 @@ Headscale control server as `edge-vps.tail.goyangi.io`. It runs with host
 networking so the host's own listeners are reachable over the tailnet.
 
 - Auth: interactive Headscale OIDC. No 1Password auth key is used. After the
-  container starts, run `mise run //docker/edge:tailscale-login`, open the
-  printed login URL and complete OIDC.
+  container starts, run `mise run //docker/edge:headscale`, open the printed
+  login URL and complete OIDC.
 - State: `tailscale-state` named volume is the node credential; losing it
   requires rerunning the login task.
 - `TS_ACCEPT_DNS=false` keeps the VPS host resolver untouched; MagicDNS is not
