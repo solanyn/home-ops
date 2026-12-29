@@ -196,7 +196,6 @@ plugins:
     - dreamer
     - hermes-autonomous
     - redaction-pack
-    - sieve
   disabled:
     - google
     - qqbot
