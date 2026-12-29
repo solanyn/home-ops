@@ -6,7 +6,7 @@ and creates the scoped `tofu-openbao` policy and JWT role used by tofu-controlle
 The KV mount, application policies and application JWT roles are managed by
 OpenTofu in `opentofu/openbao/`.
 
-Why JWT and not Kubernetes auth: OpenBao runs on the VPS and cannot reach the
+Why JWT and not Kubernetes auth: OpenBao runs on the NAS and cannot reach the
 cluster API server, so it cannot perform a TokenReview. Instead it validates
 cluster tokens locally against a static copy of the service-account signing
 keys (JWKS), loaded here. There is no long-lived bootstrap credential in the
@@ -16,7 +16,7 @@ Because those keys are static, THIS IS THE THING TO RE-RUN IF ESO OR TOFU AUTH
 BREAKS after a cluster service-account signing key rotation:
 
     kubectl get --raw /openid/v1/jwks > jwks.json
-    ./bootstrap.py --jwks jwks.json
+    python3 bootstrap/openbao-bootstrap.py --jwks jwks.json
 
 JWKS keys are merged rather than replaced, so re-running is always safe. Every
 run verifies its own result and fails loudly if the state does not match.
@@ -179,8 +179,8 @@ def read_token(ref: str | None = None) -> str:
 
     Workstation use only: this script is run by hand from the trusted host, so
     the token comes straight from `op`. When no interactive 1Password session
-    exists (e.g. over ssh), fall back to the service-account token file that the
-    other edge scripts use (`OP_TOKEN_FILE`, default `~/.op-token`).
+    exists (e.g. over ssh), fall back to the service-account token file
+    (`OP_TOKEN_FILE`, default `~/.op-token`).
     """
     if not ref:
         raise SystemExit("ERROR: --token-ref is required")

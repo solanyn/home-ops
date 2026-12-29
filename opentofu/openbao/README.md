@@ -15,7 +15,7 @@ tofu-controller (`kubernetes/apps/flux-system/tofu-controller/openbao`) using th
   (role IDs are identifiers and do appear in state).
 - **Deliberately not managed:**
     - the `jwt/` auth backend, its validation keys, and the `tofu-openbao` policy
-      and role — created by `docker/edge/06-openbao/bootstrap.py`; managing them
+      and role — created by `bootstrap/openbao-bootstrap.py`; managing them
       here would be circular (the root authenticates through them);
     - the `oidc/` auth backend and its `admin` role — human Pocket ID login; the
       backend holds an OIDC client secret and the provider has no write-only
@@ -30,7 +30,7 @@ tofu-controller (`kubernetes/apps/flux-system/tofu-controller/openbao`) using th
 - The provider authenticates with a projected Kubernetes service-account JWT
   (`auth/jwt` role `tofu-openbao`, bound to `flux-system/tf-runner`). The
   bootstrap identity and JWT signing keys are created by
-  `docker/edge/06-openbao/bootstrap.py`; this root does not manage its own
+  `bootstrap/openbao-bootstrap.py`; this root does not manage its own
   bootstrap policy or role.
 - The `tofu-openbao` policy lets the runner create/update (never delete) the
   managed mounts, auth backends, roles, and policies; `sudo` is scoped to the
@@ -80,7 +80,7 @@ cutover plan, exposure options, and acceptance checks.
 
 ## Prerequisites after a cluster or OpenBao rebuild
 
-1. Run `docker/edge/06-openbao/bootstrap.py` with a bootstrap token to create the
+1. Run `bootstrap/openbao-bootstrap.py` with a bootstrap token to create the
    JWT auth method, merge the cluster JWKS, and create the `tofu-openbao` role
    and policy.
 2. Let tofu-controller reconcile this root to recreate/import the KV mount,

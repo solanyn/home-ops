@@ -95,7 +95,6 @@ Single cluster Kubernetes GitOps repository with FluxCD v2. Hierarchical pattern
 - `kubernetes/mise.toml` - Kubernetes workspace tasks
 - `talos/` - Talos Linux configuration
 - `talos/mise.toml` - Talos workspace tasks
-- `docker/edge/mise.toml` - Edge VPS tasks (OpenBao)
 - `third_party/` - Upstream manifests (flux-local CI)
 
 ### Application Patterns
@@ -875,7 +874,7 @@ dataFrom:
 
 ### Bootstrap
 
-`mise run //bootstrap:cluster` runs the stages in order: Talos machine config, Kubernetes bootstrap, kubeconfig, OpenBao JWKS seeding (`//docker/edge:openbao-bootstrap`), base manifests, core Helm releases, then restores the kubeconfig. Secrets for Talos rendering and bootstrap come from 1Password; in-cluster workloads read from OpenBao through the `openbao` ClusterSecretStore.
+`mise run //bootstrap:cluster` runs the stages in order: Talos machine config, Kubernetes bootstrap, kubeconfig, OpenBao JWKS seeding (`//bootstrap:openbao-bootstrap`), base manifests, core Helm releases, then restores the kubeconfig. Secrets for Talos rendering and bootstrap come from 1Password; in-cluster workloads read from OpenBao through the `openbao` ClusterSecretStore.
 
 ### Runtime verification
 

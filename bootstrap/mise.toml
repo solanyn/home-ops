@@ -11,6 +11,10 @@ run = [
   { task = ":kubeconfig" },
 ]
 
+[tasks.openbao-bootstrap]
+description = "Configure OpenBao JWT auth and the OpenTofu bootstrap identity"
+run = "python3 bootstrap/openbao-bootstrap.py"
+
 [tasks.openbao]
 description = "Seed OpenBao with the cluster's service-account JWKS so the openbao ClusterSecretStore can authenticate"
 hide = true
@@ -20,7 +24,7 @@ until [[ "$(kubectl get --raw /livez 2>/dev/null)" == "ok" ]]; do
     mise run //:log info "Waiting for the API server before seeding OpenBao" stage "$MISE_TASK_NAME"
     sleep 5
 done
-if ! mise run //docker/edge:openbao-bootstrap; then
+if ! mise run //bootstrap:openbao-bootstrap; then
     mise run //:log fatal "Failed to wire External Secrets to OpenBao" stage "$MISE_TASK_NAME"
 fi
 '''

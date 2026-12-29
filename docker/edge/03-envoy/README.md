@@ -7,8 +7,7 @@ gateways.
 
 - Publishes TCP `80` and `443`.
 - Terminates TLS for the local hostnames from the shared `envoy-certs` volume:
-  `towonel`, `bao`, `edge-doco-cd`, `id`, `headscale`, `headplane` (with `/` ->
-  `/admin/` 302) and `edge-gatus`.
+  `towonel`, `edge-doco-cd` and `edge-gatus`.
 - Any other TLS SNI is passed through to `towonel-hub:4443` with an upstream
   PROXY protocol v2 header.
 - Port `80` sends `/.well-known/acme-challenge/` to lego's internal HTTP
@@ -25,27 +24,21 @@ gateways.
   not published on the host.
 - Every HTTP connection manager sets `forward_client_cert_details:
   SANITIZE_SET` and forwards the certificate in the
-  `X-Forwarded-Client-Cert` header so the OpenBao client-certificate path can be
-  enabled later. Client certificate validation is not enabled yet because the
-  OpenBao device PKI CA does not exist; add a `validation_context` to the
-  `bao.goyangi.io` filter chain once it does, and configure OpenBao's listener
-  with `x_forwarded_for_client_cert_header = "X-Forwarded-Client-Cert"` and
-  decoders `["Envoy", "PEM"]`.
+  `X-Forwarded-Client-Cert` header.
 
 ## Test
 
 From the trusted workstation:
 
 ```sh
-curl -sS -o /dev/null -w '%{http_code}\n' https://bao.goyangi.io/v1/sys/health
-curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://headplane.goyangi.io/
+curl -sS -o /dev/null -w '%{http_code}\n' https://towonel.goyangi.io/
 curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' http://edge-gatus.goyangi.io/
 openssl s_client -connect 139.99.135.40:443 -servername foo.goyangi.io </dev/null
 ```
 
-The first response should be `200`, the second a `302` to `/admin/`, the third a
-`308` to HTTPS and the last should negotiate against Towonel's certificate
-through the passthrough filter chain.
+The first response should be `200`, the second a `308` to HTTPS and the last
+should negotiate against Towonel's certificate through the passthrough filter
+chain.
 
 ## Rollback
 
