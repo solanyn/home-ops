@@ -1,50 +1,4 @@
 ---
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: silo-postgres-owner
-spec:
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: openbao
-  target:
-    name: silo-postgres-owner
-    creationPolicy: Owner
-    template:
-      type: kubernetes.io/basic-auth
-      data:
-        username: silo_owner
-        password: "{{ .SILO_POSTGRES_OWNER_PASSWORD }}"
-  dataFrom:
-    - extract:
-        key: silo
-    - extract:
-        key: cloudnative-pg
----
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: silo-postgres-app
-spec:
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: openbao
-  target:
-    name: silo-postgres-app
-    creationPolicy: Owner
-    template:
-      type: kubernetes.io/basic-auth
-      data:
-        username: silo
-        password: "{{ .SILO_POSTGRES_PASSWORD }}"
-  dataFrom:
-    - extract:
-        key: silo
-    - extract:
-        key: cloudnative-pg
----
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
@@ -56,9 +10,12 @@ spec:
   login: true
   createrole: true
   createdb: true
-  passwordSecret:
-    name: silo-postgres-owner
   databaseRoleReclaimPolicy: retain
+  password:
+    mode: generate
+    criteria:
+      length: 32
+      symbols: 0
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
@@ -71,9 +28,12 @@ spec:
   login: true
   inRoles:
     - silo_owner
-  passwordSecret:
-    name: silo-postgres-app
   databaseRoleReclaimPolicy: retain
+  password:
+    mode: generate
+    criteria:
+      length: 32
+      symbols: 0
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -87,3 +47,43 @@ spec:
   extensions:
     - name: vector
       ensure: present
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: silo-owner-password
+spec:
+  refreshInterval: 1m
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: silo-owner-password
+  data:
+    - match:
+        secretKey: password
+        remoteRef:
+          remoteKey: silo
+          property: SILO_POSTGRES_OWNER_PASSWORD
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: silo-app-password
+spec:
+  refreshInterval: 1m
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: silo-app-password
+  data:
+    - match:
+        secretKey: password
+        remoteRef:
+          remoteKey: silo
+          property: SILO_POSTGRES_PASSWORD
