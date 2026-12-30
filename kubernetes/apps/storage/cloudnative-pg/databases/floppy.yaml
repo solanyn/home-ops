@@ -1,50 +1,4 @@
 ---
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: floppy-postgres-owner
-spec:
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: openbao
-  target:
-    name: floppy-postgres-owner
-    creationPolicy: Owner
-    template:
-      type: kubernetes.io/basic-auth
-      data:
-        username: floppy_owner
-        password: "{{ .FLOPPY_POSTGRES_OWNER_PASSWORD }}"
-  dataFrom:
-    - extract:
-        key: floppy
-    - extract:
-        key: cloudnative-pg
----
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: floppy-postgres-app
-spec:
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: openbao
-  target:
-    name: floppy-postgres-app
-    creationPolicy: Owner
-    template:
-      type: kubernetes.io/basic-auth
-      data:
-        username: floppy
-        password: "{{ .FLOPPY_POSTGRES_PASSWORD }}"
-  dataFrom:
-    - extract:
-        key: floppy
-    - extract:
-        key: cloudnative-pg
----
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
@@ -56,9 +10,12 @@ spec:
   login: true
   createrole: true
   createdb: true
-  passwordSecret:
-    name: floppy-postgres-owner
   databaseRoleReclaimPolicy: retain
+  password:
+    mode: generate
+    criteria:
+      length: 32
+      symbols: 0
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
@@ -71,9 +28,12 @@ spec:
   login: true
   inRoles:
     - floppy_owner
-  passwordSecret:
-    name: floppy-postgres-app
   databaseRoleReclaimPolicy: retain
+  password:
+    mode: generate
+    criteria:
+      length: 32
+      symbols: 0
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -84,3 +44,43 @@ spec:
     name: postgres
   name: floppy
   owner: floppy_owner
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: floppy-owner-password
+spec:
+  refreshInterval: 1m
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: floppy-owner-password
+  data:
+    - match:
+        secretKey: password
+        remoteRef:
+          remoteKey: floppy
+          property: FLOPPY_POSTGRES_OWNER_PASSWORD
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: floppy-app-password
+spec:
+  refreshInterval: 1m
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: floppy-app-password
+  data:
+    - match:
+        secretKey: password
+        remoteRef:
+          remoteKey: floppy
+          property: FLOPPY_POSTGRES_PASSWORD

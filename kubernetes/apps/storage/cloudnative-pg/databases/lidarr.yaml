@@ -1,50 +1,4 @@
 ---
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: lidarr-postgres-owner
-spec:
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: openbao
-  target:
-    name: lidarr-postgres-owner
-    creationPolicy: Owner
-    template:
-      type: kubernetes.io/basic-auth
-      data:
-        username: lidarr_owner
-        password: "{{ .LIDARR_POSTGRES_PASSWORD }}"
-  dataFrom:
-    - extract:
-        key: lidarr
-    - extract:
-        key: cloudnative-pg
----
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: lidarr-postgres-app
-spec:
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: openbao
-  target:
-    name: lidarr-postgres-app
-    creationPolicy: Owner
-    template:
-      type: kubernetes.io/basic-auth
-      data:
-        username: lidarr
-        password: "{{ .LIDARR_POSTGRES_PASSWORD }}"
-  dataFrom:
-    - extract:
-        key: lidarr
-    - extract:
-        key: cloudnative-pg
----
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
@@ -56,9 +10,12 @@ spec:
   login: true
   createrole: true
   createdb: true
-  passwordSecret:
-    name: lidarr-postgres-owner
   databaseRoleReclaimPolicy: retain
+  password:
+    mode: generate
+    criteria:
+      length: 32
+      symbols: 0
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
@@ -71,9 +28,12 @@ spec:
   login: true
   inRoles:
     - lidarr_owner
-  passwordSecret:
-    name: lidarr-postgres-app
   databaseRoleReclaimPolicy: retain
+  password:
+    mode: generate
+    criteria:
+      length: 32
+      symbols: 0
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -94,3 +54,43 @@ spec:
     name: postgres
   name: lidarr_log
   owner: lidarr_owner
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: lidarr-owner-password
+spec:
+  refreshInterval: 1m
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: lidarr-owner-password
+  data:
+    - match:
+        secretKey: password
+        remoteRef:
+          remoteKey: lidarr
+          property: LIDARR_POSTGRES_OWNER_PASSWORD
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: lidarr-app-password
+spec:
+  refreshInterval: 1m
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: lidarr-app-password
+  data:
+    - match:
+        secretKey: password
+        remoteRef:
+          remoteKey: lidarr
+          property: LIDARR_POSTGRES_PASSWORD
