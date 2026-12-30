@@ -7,12 +7,22 @@ tofu-controller (`kubernetes/apps/flux-system/tofu-controller/openbao`) using th
 `hashicorp/vault` provider against `https://bao.goyangi.io`.
 
 The `goyangi-eso` policy keeps its normal read-only KV access and grants write
-access only to the explicit flat KV entries ESO publishes to (the 30 entries
-listed in `eso-read.hcl`); it cannot create, update, or delete any other KV
-entry. ESO's `PushSecret` pushes a single property, so it merges into the
-existing entry and leaves the other fields alone. That narrow exception
-supports publishing in-cluster generated credentials without making ESO a
-general KV writer.
+access only to the explicit flat KV entries ESO publishes to — in
+`eso-read.hcl`: `audiobookshelf`, `autobrr`, `bazarr`, `bindery`, `continuwuity`,
+`floppy`, `flux`, `forgejo`, `grafana`, `grimmory`, `headlamp`, `headplane`,
+`headscale`, `immich`, `kavita`, `lidarr`, `litellm`, `norish`, `prowlarr`,
+`qui`, `radarr`, `recyclarr`, `romarr`, `romm`, `rustical`, `sabnzbd`, `silo`,
+`sonarr`, `sportarr`, `suwayomi`. For each entry the policy grants
+`kv/data/<entry>` `create`, `update`, `patch` and `read`, and
+`kv/metadata/<entry>` `create`, `update` and `read`; it cannot create, update,
+or delete any other KV entry. ESO's `PushSecret` pushes a single property with
+`deletionPolicy: None`, so it merges into the existing entry and leaves the
+other fields alone. That narrow exception supports publishing in-cluster
+generated credentials without making ESO a general KV writer: CloudNativePG
+`DatabaseRole` passwords (`<APP>_POSTGRES_PASSWORD`,
+`<APP>_POSTGRES_OWNER_PASSWORD`), Pocket ID OIDC client credentials
+(`<APP>_OIDC_CLIENT_ID`, `<APP>_OIDC_CLIENT_SECRET`) and the Kalino LiteLLM
+virtual key (`KALINO_API_KEY` in `kv/litellm`).
 
 An existing Vault secret must be tagged `custom_metadata: {managed-by:
 external-secrets}` before ESO will update it ("secret not managed by
