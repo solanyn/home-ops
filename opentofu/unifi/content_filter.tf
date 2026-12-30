@@ -80,7 +80,5 @@ resource "unifi_content_filter" "ps5_playstation_updates_telemetry" {
     "gs2.ww.prod.dl.playstation.net.edgesuite.net",
     "gst.prod.dl.playstation.net",
     "gst.prod.dl.playstation.net.edgesuite.net",
-    "sgst.prod.dl.playstation.net",
-    "sgst.prod.dl.playstation.net.edgesuite.net",
   ]
 }
