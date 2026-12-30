@@ -15,3 +15,28 @@ spec:
     - name: user
   secret:
     name: immich-oidc
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: immich-oidc
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: immich-oidc
+  data:
+    - match:
+        secretKey: client_id
+        remoteRef:
+          remoteKey: immich
+          property: IMMICH_OIDC_CLIENT_ID
+    - match:
+        secretKey: client_secret
+        remoteRef:
+          remoteKey: immich
+          property: IMMICH_OIDC_CLIENT_SECRET
