@@ -84,6 +84,10 @@ rules:
   - apiGroups: ["external-secrets.io"]
     resources: [externalsecrets]
     verbs: ["get", "patch"]
+  # Read PushSecret status to verify ESO writes without exposing source Secrets.
+  - apiGroups: ["external-secrets.io"]
+    resources: [pushsecrets]
+    verbs: ["get", "list", "watch"]
 
   # Optional integrations (harmless if absent).
   - apiGroups: ["metrics.k8s.io"]
