@@ -80,6 +80,10 @@ rules:
   - apiGroups: ["external-secrets.io"]
     resources: [clusterExternalSecrets, clusterSecretStores]
     verbs: ["get", "list", "watch"]
+  # ExternalSecret annotate triggers a resync after PushSecret writes.
+  - apiGroups: ["external-secrets.io"]
+    resources: [externalSecrets]
+    verbs: ["get", "patch"]
 
   # Optional integrations (harmless if absent).
   - apiGroups: ["metrics.k8s.io"]
