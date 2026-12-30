@@ -15,3 +15,28 @@ spec:
     name: continuwuity-oidc
     keys:
       clientSecret: CONTINUWUITY_OAUTH__OIDC__CLIENT_SECRET
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: continuwuity-oidc
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: continuwuity-oidc
+  data:
+    - match:
+        secretKey: client_id
+        remoteRef:
+          remoteKey: continuwuity
+          property: CONTINUWUITY_OIDC_CLIENT_ID
+    - match:
+        secretKey: CONTINUWUITY_OAUTH__OIDC__CLIENT_SECRET
+        remoteRef:
+          remoteKey: continuwuity
+          property: CONTINUWUITY_OIDC_CLIENT_SECRET

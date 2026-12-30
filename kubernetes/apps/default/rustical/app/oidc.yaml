@@ -15,3 +15,28 @@ spec:
     name: rustical-oidc
     keys:
       clientSecret: client_secret
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: rustical-oidc
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: rustical-oidc
+  data:
+    - match:
+        secretKey: client_id
+        remoteRef:
+          remoteKey: rustical
+          property: RUSTICAL_OIDC_CLIENT_ID
+    - match:
+        secretKey: client_secret
+        remoteRef:
+          remoteKey: rustical
+          property: RUSTICAL_OIDC_CLIENT_SECRET

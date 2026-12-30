@@ -15,3 +15,28 @@ spec:
     name: norish-oidc
     keys:
       clientSecret: client_secret
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: norish-oidc
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: norish-oidc
+  data:
+    - match:
+        secretKey: client_id
+        remoteRef:
+          remoteKey: norish
+          property: NORISH_OIDC_CLIENT_ID
+    - match:
+        secretKey: client_secret
+        remoteRef:
+          remoteKey: norish
+          property: NORISH_OIDC_CLIENT_SECRET

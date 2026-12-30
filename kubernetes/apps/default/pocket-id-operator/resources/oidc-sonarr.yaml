@@ -16,3 +16,28 @@ spec:
     name: sonarr-oidc
     keys:
       clientSecret: client-secret
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: sonarr-oidc
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: sonarr-oidc
+  data:
+    - match:
+        secretKey: client_id
+        remoteRef:
+          remoteKey: sonarr
+          property: SONARR_OIDC_CLIENT_ID
+    - match:
+        secretKey: client-secret
+        remoteRef:
+          remoteKey: sonarr
+          property: SONARR_OIDC_CLIENT_SECRET

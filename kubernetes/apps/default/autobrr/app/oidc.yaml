@@ -13,3 +13,28 @@ spec:
     - name: admin
   secret:
     name: autobrr-oidc
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: autobrr-oidc
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: autobrr-oidc
+  data:
+    - match:
+        secretKey: client_id
+        remoteRef:
+          remoteKey: autobrr
+          property: AUTOBRR_OIDC_CLIENT_ID
+    - match:
+        secretKey: client_secret
+        remoteRef:
+          remoteKey: autobrr
+          property: AUTOBRR_OIDC_CLIENT_SECRET
