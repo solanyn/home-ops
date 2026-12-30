@@ -49,5 +49,5 @@ rules:
 
   # External Secrets — namespaced only. ClusterSecretStore is in clusterrole.yaml.
   - apiGroups: ["external-secrets.io"]
-    resources: [externalSecrets, secretStores]
+    resources: [externalsecrets, secretstores]
     verbs: ["get", "list", "watch"]
