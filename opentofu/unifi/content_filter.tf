@@ -67,5 +67,20 @@ resource "unifi_content_filter" "ps5_playstation_updates_telemetry" {
     "huk01.ps5.update.playstation.net",
     "hus01.ps5.update.playstation.net",
 
+    # Game update and content CDN hosts
+    "a0.ww.np.dl.playstation.net",
+    "a1.ww.np.dl.playstation.net",
+    "a2.ww.np.dl.playstation.net",
+    "b0.ww.np.dl.playstation.net",
+    "b0.ww.np.dl.playstation.net.edgesuite.net",
+    "gs-sec.ww.np.dl.playstation.net",
+    "gs.ww.np.dl.playstation.net",
+    "gs.ww.np.dl.playstation.net.edgesuite.net",
+    "gs2.ww.prod.dl.playstation.net",
+    "gs2.ww.prod.dl.playstation.net.edgesuite.net",
+    "gst.prod.dl.playstation.net",
+    "gst.prod.dl.playstation.net.edgesuite.net",
+    "sgst.prod.dl.playstation.net",
+    "sgst.prod.dl.playstation.net.edgesuite.net",
   ]
 }
