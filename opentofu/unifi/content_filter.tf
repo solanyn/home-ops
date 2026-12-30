@@ -67,10 +67,5 @@ resource "unifi_content_filter" "ps5_playstation_updates_telemetry" {
     "huk01.ps5.update.playstation.net",
     "hus01.ps5.update.playstation.net",
 
-    # PS5 update package download host. The check service (gs2) and the metadata
-    # hosts stay reachable so the shell's GameUpdateCheck completes instead of
-    # blocking the game launch.
-    "gst.prod.dl.playstation.net",
-    "gst.prod.dl.playstation.net.edgesuite.net",
   ]
 }
