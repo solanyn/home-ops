@@ -76,6 +76,27 @@ rules:
     resources: [kustomizations]
     verbs: ["patch", "update"]
 
+  # Read generated DB role status during the ESO migration verification.
+  - apiGroups: ["postgresql.cnpg.io"]
+    resources: [databaseroles]
+    verbs: ["get", "list", "watch"]
+
+  # Read only CNPG-generated password Secrets for migration hash verification.
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames:
+      - norish-owner-password
+      - norish-app-password
+      - silo-owner-password
+      - silo-app-password
+      - sportarr-owner-password
+      - sportarr-app-password
+      - lidarr-owner-password
+      - lidarr-app-password
+      - floppy-owner-password
+      - floppy-app-password
+    verbs: ["get"]
+
   # External Secrets cluster-scoped kinds.
   - apiGroups: ["external-secrets.io"]
     resources: [clusterexternalsecrets, clustersecretstores]
