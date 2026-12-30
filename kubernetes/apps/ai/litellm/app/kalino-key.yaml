@@ -1,0 +1,34 @@
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMVirtualKey
+metadata:
+  name: kalino
+spec:
+  keyAlias: kalino
+  models:
+    - frontier-pool
+    - simple-pool
+  proxyNamespace: ai
+  proxyRef: litellm
+  secretKey: OPENAI_API_KEY
+  secretName: kalino-litellm
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: kalino-key
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: kalino-litellm
+  data:
+    - match:
+        secretKey: OPENAI_API_KEY
+        remoteRef:
+          remoteKey: litellm
+          property: KALINO_API_KEY
