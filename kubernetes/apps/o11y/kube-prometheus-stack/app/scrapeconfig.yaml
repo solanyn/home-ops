@@ -19,6 +19,22 @@ spec:
 apiVersion: monitoring.coreos.com/v1alpha1
 kind: ScrapeConfig
 metadata:
+  name: ps5-exporter
+spec:
+  staticConfigs:
+    - targets:
+        - ps5.internal:9100
+  metricsPath: /metrics
+  scrapeInterval: 30s
+  relabelings:
+    - action: replace
+      targetLabel: job
+      replacement: ps5-exporter
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/scrapeconfig_v1alpha1.json
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
   name: smartctl-exporter
 spec:
   staticConfigs:
