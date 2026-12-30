@@ -78,7 +78,7 @@ spec:
       name: openbao
   selector:
     secret:
-      name: postgres-norish-app
+      name: norish-app-password
   data:
     - match:
         secretKey: password
