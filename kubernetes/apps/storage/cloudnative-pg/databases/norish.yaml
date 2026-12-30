@@ -58,7 +58,7 @@ spec:
       name: openbao
   selector:
     secret:
-      name: postgres-norish_owner-password
+      name: norish-owner-password
   data:
     - match:
         secretKey: password
