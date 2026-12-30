@@ -9,6 +9,7 @@ resources:
   - ./externalsecret.yaml
   - ./grafanadashboard.yaml
   - ./hooks.yaml
+  - ./kalino-key.yaml
   - ./litellmproxy.yaml
   - ./oidc.yaml
   - ./prometheusrule.yaml
