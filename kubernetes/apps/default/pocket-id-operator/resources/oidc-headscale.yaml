@@ -5,7 +5,7 @@ metadata:
   name: headscale
 spec:
   clientID: headscale
-  clientSecretOverlap: "15m"
+  clientSecretOverlap: 15m
   notes: Headscale node enrollment
   callbackUrls:
     - https://headscale.goyangi.io/oidc/callback
@@ -15,3 +15,28 @@ spec:
     name: headscale-oidc
     keys:
       clientSecret: client-secret
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: headscale-oidc
+spec:
+  refreshInterval: 15m
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: headscale-oidc
+  data:
+    - match:
+        secretKey: client_id
+        remoteRef:
+          remoteKey: headscale
+          property: HEADSCALE_OIDC_CLIENT_ID
+    - match:
+        secretKey: client-secret
+        remoteRef:
+          remoteKey: headscale
+          property: HEADSCALE_OIDC_CLIENT_SECRET

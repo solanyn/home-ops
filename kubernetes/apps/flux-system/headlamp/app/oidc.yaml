@@ -18,3 +18,28 @@ spec:
       clientID: OIDC_CLIENT_ID
       clientSecret: OIDC_CLIENT_SECRET
       issuerUrl: OIDC_ISSUER_URL
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: headlamp-oidc
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: headlamp-oidc
+  data:
+    - match:
+        secretKey: OIDC_CLIENT_ID
+        remoteRef:
+          remoteKey: headlamp
+          property: HEADLAMP_OIDC_CLIENT_ID
+    - match:
+        secretKey: OIDC_CLIENT_SECRET
+        remoteRef:
+          remoteKey: headlamp
+          property: HEADLAMP_OIDC_CLIENT_SECRET

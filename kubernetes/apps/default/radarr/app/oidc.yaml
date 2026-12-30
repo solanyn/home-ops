@@ -16,3 +16,28 @@ spec:
     name: radarr-oidc
     keys:
       clientSecret: client-secret
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: radarr-oidc
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: radarr-oidc
+  data:
+    - match:
+        secretKey: client_id
+        remoteRef:
+          remoteKey: radarr
+          property: RADARR_OIDC_CLIENT_ID
+    - match:
+        secretKey: client-secret
+        remoteRef:
+          remoteKey: radarr
+          property: RADARR_OIDC_CLIENT_SECRET

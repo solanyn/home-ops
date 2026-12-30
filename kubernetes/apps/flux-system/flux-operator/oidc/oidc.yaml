@@ -15,3 +15,28 @@ spec:
       namespace: default
   secret:
     name: flux-oidc
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: flux-oidc
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: flux-oidc
+  data:
+    - match:
+        secretKey: client_id
+        remoteRef:
+          remoteKey: flux
+          property: FLUX_OIDC_CLIENT_ID
+    - match:
+        secretKey: client_secret
+        remoteRef:
+          remoteKey: flux
+          property: FLUX_OIDC_CLIENT_SECRET

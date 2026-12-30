@@ -13,3 +13,28 @@ spec:
     - name: admin
   secret:
     name: recyclarr-oidc
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: recyclarr-oidc
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: recyclarr-oidc
+  data:
+    - match:
+        secretKey: client_id
+        remoteRef:
+          remoteKey: recyclarr
+          property: RECYCLARR_OIDC_CLIENT_ID
+    - match:
+        secretKey: client_secret
+        remoteRef:
+          remoteKey: recyclarr
+          property: RECYCLARR_OIDC_CLIENT_SECRET

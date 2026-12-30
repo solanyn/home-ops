@@ -13,3 +13,28 @@ spec:
     - name: user
   secret:
     name: kavita-oidc
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: kavita-oidc
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: openbao
+  selector:
+    secret:
+      name: kavita-oidc
+  data:
+    - match:
+        secretKey: client_id
+        remoteRef:
+          remoteKey: kavita
+          property: KAVITA_OIDC_CLIENT_ID
+    - match:
+        secretKey: client_secret
+        remoteRef:
+          remoteKey: kavita
+          property: KAVITA_OIDC_CLIENT_SECRET
