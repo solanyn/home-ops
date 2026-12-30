@@ -6,6 +6,22 @@ with their roles, policies, and application JWT roles. It is reconciled by
 tofu-controller (`kubernetes/apps/flux-system/tofu-controller/openbao`) using the
 `hashicorp/vault` provider against `https://bao.goyangi.io`.
 
+The `goyangi-eso` policy keeps its normal read-only KV access and grants write
+access only to the explicit flat KV entries ESO publishes to (the 30 entries
+listed in `eso-read.hcl`); it cannot create, update, or delete any other KV
+entry. ESO's `PushSecret` pushes a single property, so it merges into the
+existing entry and leaves the other fields alone. That narrow exception
+supports publishing in-cluster generated credentials without making ESO a
+general KV writer.
+
+An existing Vault secret must be tagged `custom_metadata: {managed-by:
+external-secrets}` before ESO will update it ("secret not managed by
+external-secrets"). `bootstrap/openbao-bootstrap.py` sets that tag on the
+pre-existing entries (idempotent, reported as drift in its check pass); ESO
+sets it itself for entries it creates. ESO rewrites the whole `custom_metadata`
+map as just `{managed-by: external-secrets}` on each value-changing push, so do
+not rely on extra custom metadata there.
+
 ## Security boundary
 
 - **Secret values are not managed here.** Never add `vault_kv_secret_v2` with

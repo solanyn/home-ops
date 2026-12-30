@@ -46,6 +46,44 @@ TOFU_ROLE = "tofu-openbao"
 TOFU_TTL = "1h"
 TOFU_MAX_TTL = "2h"
 
+# Pre-existing flat KV entries that ESO PushSecret is allowed to merge into.
+# ESO writes `custom_metadata: {managed-by: external-secrets}` only on entries it
+# changes, and refuses to touch an existing entry without that label, so it has
+# to be established here once. Entries ESO creates itself get the label on first
+# push and do not need to be listed while absent.
+ESO_MANAGED_ENTRIES = (
+    "audiobookshelf",
+    "autobrr",
+    "bazarr",
+    "bindery",
+    "continuwuity",
+    "floppy",
+    "flux",
+    "forgejo",
+    "grafana",
+    "grimmory",
+    "headlamp",
+    "headplane",
+    "headscale",
+    "immich",
+    "kavita",
+    "lidarr",
+    "litellm",
+    "norish",
+    "prowlarr",
+    "qui",
+    "radarr",
+    "recyclarr",
+    "romarr",
+    "romm",
+    "rustical",
+    "sabnzbd",
+    "silo",
+    "sonarr",
+    "sportarr",
+    "suwayomi",
+)
+
 # OpenTofu owns declarative OpenBao configuration (KV mount tuning, app policies
 # and app JWT roles). Keep this bootstrap identity narrow: no secret data paths
 # and no delete capability, so a bad Git change cannot detach the KV mount.
@@ -234,6 +272,16 @@ def jwks_to_pems(jwks: dict) -> list[str]:
     return pems
 
 
+def eso_managed_state(bao: Bao, entry: str) -> str:
+    """Return 'tagged', 'untagged' or 'missing' for a KV entry's ESO label."""
+    meta = (bao.read(f"kv/metadata/{entry}") or {}).get("data")
+    if not meta:
+        return "missing"
+    if (meta.get("custom_metadata") or {}).get("managed-by") == "external-secrets":
+        return "tagged"
+    return "untagged"
+
+
 def check(bao: Bao, pems: list[str], replace: bool = False) -> bool:
     """Return True when everything is already in the desired state."""
     ok = True
@@ -278,6 +326,11 @@ def check(bao: Bao, pems: list[str], replace: bool = False) -> bool:
         elif not replace and not want.issubset(have):
             print("  drift: supplied JWKS keys are not all trusted yet")
             ok = False
+
+    for entry in ESO_MANAGED_ENTRIES:
+        if eso_managed_state(bao, entry) == "untagged":
+            print(f"  drift: kv/{entry} missing custom_metadata managed-by=external-secrets")
+            ok = False
     return ok
 
 
@@ -320,6 +373,17 @@ def apply(bao: Bao, pems: list[str], replace: bool = False) -> None:
     })
     print(f"jwt role '{TOFU_ROLE}' written "
           f"(sub={TOFU_SUBJECT}, aud={TOFU_AUDIENCE}, ttl={TOFU_TTL})")
+
+    # ESO PushSecret will only update a KV entry whose metadata says ESO manages
+    # it. Tag the pre-existing entries once; existing entries with no data are
+    # skipped (ESO creates those itself and stamps the label).
+    tagged = 0
+    for entry in ESO_MANAGED_ENTRIES:
+        if eso_managed_state(bao, entry) != "untagged":
+            continue
+        bao.write(f"kv/metadata/{entry}", {"custom_metadata": {"managed-by": "external-secrets"}})
+        tagged += 1
+    print(f"eso-managed kv entries: {tagged} tagged of {len(ESO_MANAGED_ENTRIES)} candidates")
 
 
 def main() -> None:
