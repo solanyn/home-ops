@@ -5,6 +5,7 @@ kind: Kustomization
 metadata:
   name: flux-oidc
 spec:
+  targetNamespace: flux-system
   dependsOn:
     - name: pocket-id-instance
       namespace: default

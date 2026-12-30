@@ -20,7 +20,6 @@ apiVersion: external-secrets.io/v1alpha1
 kind: PushSecret
 metadata:
   name: flux-oidc
-  namespace: flux-system
 spec:
   refreshInterval: 1h
   deletionPolicy: None
