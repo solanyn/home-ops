@@ -1,0 +1,15 @@
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPRemoteProxy
+metadata:
+  name: ps5upload
+spec:
+  # PS5Upload's engine serves MCP on its own API port; proxy the existing
+  # Deployment rather than running a second engine.
+  remoteUrl: http://ps5u.default.svc.cluster.local:19113/mcp
+  transport: streamable-http
+  # Required: remoteUrl is an in-cluster service DNS name.
+  allowPrivateEndpoint: true
+  proxyPort: 8080
+  groupRef:
+    name: mcp-tools
