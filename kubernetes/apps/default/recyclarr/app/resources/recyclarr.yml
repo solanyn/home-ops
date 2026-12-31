@@ -36,6 +36,14 @@ sonarr:
         name: WEB-1080p HEVC
         reset_unmatched_scores:
           enabled: true
+        qualities:
+          - name: WEB 1080p
+            enabled: true
+            qualities:
+              - WEBDL-1080p
+              - WEBRip-1080p
+          - name: Bluray-1080p
+            enabled: true
         quality_definition:
           type: series
           qualities:
@@ -44,6 +52,10 @@ sonarr:
               preferred: 25
               max: 45
             - name: WEBRip-1080p
+              min: 5
+              preferred: 25
+              max: 45
+            - name: Bluray-1080p
               min: 5
               preferred: 25
               max: 45
