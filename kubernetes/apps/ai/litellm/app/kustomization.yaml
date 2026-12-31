@@ -12,6 +12,7 @@ resources:
   - ./kalino-key.yaml
   - ./litellmproxy.yaml
   - ./oidc.yaml
+  - ./poddisruptionbudget.yaml
   - ./prometheusrule.yaml
   - ./servicemonitor.yaml
   - ./vmrule.yaml
