@@ -26,11 +26,12 @@
       respectLatest: false,
     },
     {
-      description: ["Custom regex versioning for Silo build tags"],
+      description: ["Track Silo SemVer releases while ignoring build and CalVer tags"],
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/silo-server/silo-server"],
-      versioning: "regex:^build-(?<major>\\d+)$",
-      schedule: ["before 4am on Monday"],
+      versioning: "regex:^(?:build-(?<prerelease>\\d+)|v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+))$",
+      allowedVersions: "/^v?(?:0|[1-9]\\d{0,2})\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)$/",
+      ignoreUnstable: true,
     },
     {
       description: ["Custom versioning for mylar3"],
