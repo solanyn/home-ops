@@ -34,6 +34,7 @@ spec:
               ROMM_DB_DRIVER: postgresql
               ROMM_BASE_URL: https://romm.goyangi.io
               MAX_ASSET_UPLOAD_SIZE_BYTES: "4294967296"
+              ROM_CONVERTO_ENABLED: true
               DISABLE_DOWNLOAD_ENDPOINT_AUTH: true
               TZ: Australia/Sydney
               DISABLE_USERPASS_LOGIN: "true"
@@ -113,3 +114,8 @@ spec:
               structure:
                 default: "roms/{platform}/{game}"
                 firmware: "bios/{platform}"
+            converto:
+              download_conversion_enabled: true
+              platform_formats:
+                "3ds": z3ds
+                ps2: chd
