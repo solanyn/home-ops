@@ -86,16 +86,17 @@ printf '%s\n' "$cert" >"$tmp/id-cert.pub"
 unset cert
 chmod 600 "$tmp/id-cert.pub"
 
-ssh_args=()
+ssh_opts=(
+  -o IdentitiesOnly=yes
+  -o PasswordAuthentication=no
+  -o KbdInteractiveAuthentication=no
+  -o "CertificateFile=$tmp/id-cert.pub"
+  -o "IdentityFile=$tmp/id"
+)
 if [[ -n "${SSH_PORT:-}" ]]; then
-  ssh_args+=(-p "$SSH_PORT")
+  ssh_opts+=(-p "$SSH_PORT")
 fi
 
-ssh \
-  -o IdentitiesOnly=yes \
-  -o PasswordAuthentication=no \
-  -o KbdInteractiveAuthentication=no \
-  -o "CertificateFile=$tmp/id-cert.pub" \
-  -o "IdentityFile=$tmp/id" \
-  "${ssh_args[@]}" \
-  "$target" "$@"
+# The remote command arguments are intentionally expanded on the client side.
+# shellcheck disable=SC2029
+ssh "${ssh_opts[@]}" "$target" "$@"
