@@ -34,6 +34,9 @@ spec:
                   - Job
                 minPodLifetimeSeconds: 1800
             - name: RemoveDuplicates
+              args:
+                excludeOwnerKinds:
+                  - Cluster
             - name: RemovePodsViolatingInterPodAntiAffinity
             - name: RemovePodsViolatingNodeAffinity
               args:
