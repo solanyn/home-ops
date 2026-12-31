@@ -10,5 +10,6 @@ resources:
   - ./github-mcp
   - ./kubectl-mcp
   - ./kubesearch
+  - ./ps5upload-mcp
   - ./talos-mcp
   - ./unifi-mcp

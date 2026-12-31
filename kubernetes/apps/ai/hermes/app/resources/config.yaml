@@ -118,6 +118,12 @@ approvals:
     "mcp__*__github_update_pull_request_branch": ask
     "mcp__*__arr_radarr_add_movie": ask
     "mcp__*__arr_sonarr_add_series": ask
+    "mcp__*__ps5upload_saves_restore": ask
+    "mcp__*__ps5upload_saves_restore_to_console": ask
+    "mcp__*__ps5upload_files_delete": ask
+    "mcp__*__ps5upload_games_unregister": ask
+    "mcp__*__ps5upload_shell_run": ask
+    "mcp__*__ps5upload_payloads_send": ask
 webapp:
   enabled: true
   host: 0.0.0.0
@@ -209,3 +215,6 @@ skills:
     - weights-and-biases
     - xlsx
     - github
+mcp_servers:
+  toolhive:
+    url: "http://vmcp-mcp-gateway.ai.svc:4483/mcp"
