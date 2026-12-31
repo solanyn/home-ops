@@ -10,13 +10,12 @@
       allowedVersions: "<0.11.0",
     },
     {
-      description: [
-        "Hermes Agent stable SemVer updates stay tracked even while pinned to a canary tag",
-      ],
+      description: ["Track Hermes Agent canary builds and ignore stable or CalVer tags"],
       matchDatasources: ["docker"],
       matchPackageNames: ["nousresearch/hermes-agent"],
-      versioning: "regex:^(?:canary\\.[^-]+-)?v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
-      allowedVersions: "/^v?\\d+\\.\\d+\\.\\d+$/",
+      versioning: "regex:^canary\\.(?<prerelease>\\d{8}T\\d{6}Z)-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+      allowedVersions: "/^canary\\.\\d{8}T\\d{6}Z-v\\d+\\.\\d+\\.\\d+$/",
+      ignoreUnstable: false,
     },
     {
       description: ["Norish RCs and other prereleases must not be proposed by Renovate"],
@@ -47,11 +46,12 @@
       allowedVersions: "/^rocm-6\\./",
     },
     {
-      description: ["Custom regex versioning for SearXNG CalVer SHA tags"],
+      description: ["Track SearXNG SemVer releases while excluding CalVer and SHA tags"],
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/searxng/searxng"],
-      ignoreUnstable: false,
-      versioning: "regex:^(?<major>\\d{4})\\.(?<minor>\\d{1,2})\\.(?<patch>\\d{1,2})-(?<prerelease>[0-9a-f]+)$",
+      ignoreUnstable: true,
+      versioning: "semver",
+      allowedVersions: "/^v?(?:0|[1-9]\\d{0,2})\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)$/",
     },
     {
       description: ["Hold kubectl-mcp-server at 1.24.0 (rohitg00#93 crashloop in toolhive)"],
