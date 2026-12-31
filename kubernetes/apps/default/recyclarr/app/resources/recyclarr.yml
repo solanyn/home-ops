@@ -56,7 +56,7 @@ sonarr:
         trash_ids:
           - 5d9fd1b1e06cd8a475462f40214b7df6 # FLUX
         assign_scores_to:
-          - trash_id: 72dae194fc92bf828f32cde7744e51a1 # WEB-1080p
+          - name: WEB-1080p
             score: 100
           - name: WEB-1080p HEVC
             score: 100
@@ -71,7 +71,7 @@ sonarr:
           - e1a997ddb54e3ecbfe06341ad323c458 # Obfuscated
           - 06d66ab109d4d2eddb2794d21526d140 # Retags
         assign_scores_to:
-          - trash_id: 72dae194fc92bf828f32cde7744e51a1 # WEB-1080p
+          - name: WEB-1080p
           - name: WEB-1080p HEVC
           - trash_id: d1498e7d189fbe6c7110ceaabb7473e6 # WEB-2160p
           - trash_id: c4cadd6b35b95f62c3d47a408e53e2f7 # WEB-2160p (Combined)
