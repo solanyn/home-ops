@@ -19,6 +19,31 @@ spec:
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
+  name: frontier-pool-vercel-glm53
+spec:
+  modelName: frontier-pool
+  proxyRef: litellm
+  params:
+    model: openai/zai/glm-5.3
+    apiBase: https://ai-gateway.vercel.sh/v1
+    apiKeyRef:
+      name: litellm
+      key: VERCEL_AI_GATEWAY_API_KEY
+    additional:
+      order: 2
+  info:
+    mode: chat
+    maxInputTokens: 1000000
+    supportsFunctionCalling: true
+    supportsPromptCaching: true
+    extra:
+      input_cost_per_token: 1.4e-06
+      output_cost_per_token: 4.4e-06
+      cache_read_input_token_cost: 1.4e-07
+---
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
   name: frontier-pool-opencode-go
 spec:
   modelName: frontier-pool
@@ -30,7 +55,7 @@ spec:
       name: litellm
       key: OPENCODE_API_KEY
     additional:
-      order: 2
+      order: 3
       provider_affinity_header: x-opencode-session
       extra_headers:
         User-Agent: litellm/1.110.4
