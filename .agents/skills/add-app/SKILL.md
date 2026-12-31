@@ -65,6 +65,7 @@ Register the app in the namespace-level `kustomization.yaml` in alphabetical ord
 - Never put credentials in manifests.
 - Use the existing Pocket ID CR pattern for OIDC clients.
 - Use `ExternalSecret` with the `openbao` ClusterSecretStore.
+- For generated OIDC, LiteLLM, or CNPG credentials published back to OpenBao, load `.agents/instructions/pushsecret.instructions.md` and the `pushsecret-openbao` skill; don't point app authors to sorting guidance. Preserve flat per-app merge targets, explicit policy paths, `deletionPolicy: None`, and private boolean-only source/value verification.
 
 ## Validation
 
