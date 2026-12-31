@@ -25,3 +25,4 @@ The repository's `AGENTS.md` is authoritative. These rules supplement it for cod
 - Verify the relevant Helm chart and container image sources when versions change.
 - For live fixes, check Flux status, HelmRelease status, workload rollout, recent logs, and externally visible behaviour.
 - Do not approve a change solely because the YAML parses.
+- For PushSecret changes, review flat per-app merge destinations, explicit OpenBao policy entries, and `deletionPolicy: None`. Require private boolean-only source/value verification where equality is claimed; never expose values or derived secret material in review output. Load `.agents/instructions/pushsecret.instructions.md` for the checklist.

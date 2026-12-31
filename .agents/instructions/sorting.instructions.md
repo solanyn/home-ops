@@ -32,6 +32,12 @@ For the usual 1Password-backed secret:
 - When selecting, renaming, or formatting output keys, use `target.template.data`; for example, `Authorization: "Bearer {{ .MCP_ACCESS_TOKEN }}"`. Keep credentials out of manifests.
 - Preserve specialized existing configurations. If a different retrieval structure is required, explain the concrete reason instead of silently introducing a new pattern.
 
+## PushSecret conventions
+
+Before adding or changing a PushSecret, read `.agents/instructions/pushsecret.instructions.md`, the repo OpenBao README, and the `pushsecret-openbao` skill. Push exactly one property into the existing flat `kv/<app>` entry; never create a generated or OIDC side path. Set `deletionPolicy: None` explicitly. OpenBao policy writes must be explicit per-entry data/metadata paths, never wildcard writes.
+
+For generated source values, use the exact Secret name, namespace, and key emitted by its owner. Honor Pocket ID CR source-name/key overrides; exclude public PKCE clients and the OpenBao `bao` client. For CNPG use the cluster-role `-password` Secret's `password` key and the existing app/owner KV property. Check destination field collisions and preserve siblings. Validate rendered identity, namespace, source and target mapping, deletion policy, and live per-object Ready status. Verify equality only in private memory with match/mismatch-only output; never print or persist values or derived secret material.
+
 ## HelmRelease rules for app-template
 
 This section gives instructions specifically for HelmReleases that are based on the `app-template` chart. In this repository, that is typically identified by `spec.chartRef.name: app-template`.
