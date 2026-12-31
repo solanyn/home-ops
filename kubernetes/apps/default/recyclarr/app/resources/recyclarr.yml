@@ -41,12 +41,12 @@ sonarr:
           qualities:
             - name: WEBDL-1080p
               min: 5
-              preferred: 18
-              max: 30
+              preferred: 25
+              max: 45
             - name: WEBRip-1080p
               min: 5
-              preferred: 18
-              max: 30
+              preferred: 25
+              max: 45
         upgrade:
           allowed: true
           until_quality: WEB 1080p
