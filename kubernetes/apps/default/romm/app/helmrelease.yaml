@@ -33,6 +33,7 @@ spec:
               PLAYMATCH_API_ENABLED: true
               ROMM_DB_DRIVER: postgresql
               ROMM_BASE_URL: https://romm.goyangi.io
+              MAX_ASSET_UPLOAD_SIZE_BYTES: "4294967296"
               DISABLE_DOWNLOAD_ENDPOINT_AUTH: true
               TZ: Australia/Sydney
               DISABLE_USERPASS_LOGIN: "true"
