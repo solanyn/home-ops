@@ -186,12 +186,8 @@ plugins:
     - hermes-session-reset-policy
     - hermes-mobile-app-connector
     - hermes-lcm
-    - abeyance
     - advanced-delegation
-    - babysit
     - browserless
-    - dreamer
-    - hermes-autonomous
     - redaction-pack
   disabled:
     - google
