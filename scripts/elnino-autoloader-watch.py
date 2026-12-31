@@ -1,7 +1,7 @@
 import json, urllib.request, hashlib, os, sys
 
 API = 'https://api.github.com/repos/eymenhuda/elnino-autoloader/releases/latest'
-CAT = '/opt/data/workspace/wt-elnino-source/ps5/payloads/elnino-autoloader.json'
+CAT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'ps5', 'payloads', 'elnino-autoloader.json')
 
 def main():
     req = urllib.request.Request(API, headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'hermes-elnino-release-watch'})
