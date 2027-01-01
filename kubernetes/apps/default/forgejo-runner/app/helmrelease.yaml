@@ -74,7 +74,21 @@ spec:
               requests:
                 cpu: 100m
                 memory: 256Mi
+            volumeMounts:
+              - name: openbao-token
+                mountPath: /var/run/secrets/openbao
+                readOnly: true
         restartPolicy: Never
+        serviceAccountName: forgejo-ci
+        volumes:
+          - name: openbao-token
+            projected:
+              defaultMode: 0440
+              sources:
+                - serviceAccountToken:
+                    audience: openbao
+                    expirationSeconds: 3600
+                    path: token
       podspec-dind.yaml: |-
         initContainers:
           - name: dind
@@ -128,9 +142,21 @@ spec:
               - name: docker-certs
                 mountPath: /certs
                 readOnly: true
+              - name: openbao-token
+                mountPath: /var/run/secrets/openbao
+                readOnly: true
+        serviceAccountName: forgejo-ci
         volumes:
           - name: docker-storage
             emptyDir: {}
           - name: docker-certs
             emptyDir: {}
+          - name: openbao-token
+            projected:
+              defaultMode: 0440
+              sources:
+                - serviceAccountToken:
+                    audience: openbao
+                    expirationSeconds: 3600
+                    path: token
         restartPolicy: Never
