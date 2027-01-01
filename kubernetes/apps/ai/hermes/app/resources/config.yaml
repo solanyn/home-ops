@@ -222,7 +222,7 @@ mcp_servers:
     command: "ssh"
     args:
       - "-T"
-      - "mac.internal"
+      - "Mac.internal"
       - "/Users/andrew/.local/bin/cua mcp --sandbox desk"
     timeout: 180
     connect_timeout: 30
