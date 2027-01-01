@@ -4,6 +4,7 @@ locals {
     "bootstrap",
     "ci-read",
     "eso-read",
+    "forgejo-ci",
     "hermes-pod",
     "mac-mini",
     "mac-mini-admin",
