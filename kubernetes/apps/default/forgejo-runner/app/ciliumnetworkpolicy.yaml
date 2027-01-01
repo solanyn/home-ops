@@ -56,3 +56,9 @@ spec:
         - ports:
             - protocol: TCP
               port: "8200"
+    - toCIDR:
+        - 192.168.69.121/32
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "443"
