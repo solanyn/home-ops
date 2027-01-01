@@ -18,8 +18,8 @@ toolsets:
   - hermes-cli
   - kanban
 terminal:
-  backend: cua
-  cwd: "~"
+  backend: local
+  cwd: /opt/data/workspace
   timeout: 180
   persistent_shell: true
   home_mode: auto
@@ -186,7 +186,6 @@ session_reset:
 browser:
   cloud_provider: browserless
 bot_desktop:
-  # Follows terminal.backend: the Cua Space on mac.internal hosts the screen.
   placement: auto
 plugins:
   enabled:
