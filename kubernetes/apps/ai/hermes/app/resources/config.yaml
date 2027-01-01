@@ -18,8 +18,8 @@ toolsets:
   - hermes-cli
   - kanban
 terminal:
-  backend: local
-  cwd: /opt/data/workspace
+  backend: cua
+  cwd: "~"
   timeout: 180
   persistent_shell: true
   home_mode: auto
@@ -185,6 +185,9 @@ session_reset:
   at_hour: 4
 browser:
   cloud_provider: browserless
+bot_desktop:
+  # Follows terminal.backend: the Cua Space on mac.internal hosts the screen.
+  placement: auto
 plugins:
   enabled:
     - honcho
@@ -195,6 +198,16 @@ plugins:
     - advanced-delegation
     - browserless
     - redaction-pack
+    - cua-spaces
+  entries:
+    cua-spaces:
+      settings:
+        # Kept Space on the Mac mini (direct host, no Cua relay).
+        space: hermes-default
+        on: host:mac-mini
+        image: linux
+        desktop: true
+        delete_on_exit: false
   disabled:
     - google
     - qqbot
