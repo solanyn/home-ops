@@ -175,6 +175,8 @@ spec:
               HERMES_GATEWAY_HANDOFF_DIR: /run/hermes/gateway-handoff
               HERMES_GATEWAY_RESTART_MARKER: /run/hermes/gateway-restarting
               HERMES_WORKSPACE_ROOT: /opt/data/workspace
+              CUA_HOME: /opt/data/.cua
+              DO_NOT_TRACK: "1"
               TZ: Australia/Sydney
             ports:
               - name: api
