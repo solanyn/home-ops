@@ -42,8 +42,8 @@ spec:
               port: "8088"
             - protocol: TCP
               port: "8089"
-    - toCIDRSet:
-        - cidrGroupRef: internet
+    - toEntities:
+        - world
       toPorts:
         - ports:
             - protocol: TCP
