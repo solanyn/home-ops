@@ -5,7 +5,7 @@ metadata:
   name: unifi-mcp
   namespace: ai
 spec:
-  image: ghcr.io/sirkirby/unifi-network-mcp:0.65.0@sha256:80e75d9bbf86f0903f9fce730a613149e07aba5c8344e0f85982550fb75ef377
+  image: ghcr.io/sirkirby/unifi-network-mcp:0.67.0@sha256:27de574c79ed7c4488c0677f2d122e409b3deafdd1838100ac1510e8a285603d
   transport: streamable-http
   proxyMode: streamable-http
   proxyPort: 8080
