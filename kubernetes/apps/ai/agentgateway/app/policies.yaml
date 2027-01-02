@@ -41,7 +41,7 @@ spec:
       request:
         set:
           - name: x-opencode-session
-            value: 'has(request.headers["x-opencode-session"]) ? request.headers["x-opencode-session"] : "agentgateway-opencode-go"'
+            value: '"x-opencode-session" in request.headers ? request.headers["x-opencode-session"] : "agentgateway-opencode-go"'
           - name: User-Agent
             value: '"agentgateway/1.0 (home-ops)"'
 ---

@@ -13,6 +13,9 @@ spec:
     rbac:
       gatewayNamespaces:
         - ai
+    serviceAccount:
+      create: true
+      name: agentgateway-controller
     monitoring:
       enabled: true
       grafanaDashboard:
