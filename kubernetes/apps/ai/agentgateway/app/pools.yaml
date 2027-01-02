@@ -53,10 +53,6 @@ spec:
             name: openrouter-qwen4-35b
           priority: 2
 ---
-# DeepSeek peak windows are 01:00-04:00 and 06:00-10:00 UTC on weekdays; all
-# other hours bill deepseek-v4.1-flash at the discounted off-peak rate on Go.
-# Outside those windows background traffic burns the cheap tier and leaves
-# glm-5.3-flash to carry interactive work during peak.
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
@@ -69,37 +65,18 @@ spec:
       sectionName: llm
   visibility: Public
   virtualModel:
-    conditional:
-      targets:
-        - when: "!(getDayOfWeek(timestamp(request.startTime)) >= 1 && getDayOfWeek(timestamp(request.startTime)) <= 5 && ((getHours(timestamp(request.startTime)) >= 1 && getHours(timestamp(request.startTime)) < 4) || (getHours(timestamp(request.startTime)) >= 6 && getHours(timestamp(request.startTime)) < 10)))"
-          modelRef:
-            name: cron-deepseek
-        - modelRef:
-            name: simple-pool
----
-apiVersion: agentgateway.dev/v1alpha1
-kind: AgentgatewayModel
-metadata:
-  name: cron-deepseek
-spec:
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: Gateway
-      name: agentgateway
-      sectionName: llm
-  visibility: Public
-  virtualModel:
     failover:
       targets:
         - modelRef:
-            name: go-deepseek-v41-flash
+            name: go-hy4-flash
           priority: 0
         - modelRef:
-            name: vercel-deepseek-v41-flash
+            name: vercel-glm-53-flash
           priority: 1
         - modelRef:
-            name: openrouter-deepseek-v41-flash
+            name: openrouter-hy41-flash
           priority: 2
+
 ---
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel

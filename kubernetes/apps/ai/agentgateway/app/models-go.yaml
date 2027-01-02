@@ -52,11 +52,12 @@ spec:
       eviction:
         duration: 60s
         consecutiveFailures: 1
+
 ---
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
-  name: go-deepseek-v41-flash
+  name: go-hy4-flash
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
@@ -73,7 +74,7 @@ spec:
         key: OPENCODE_API_KEY
     transformations:
       - field: model
-        expression: '"deepseek-v4.1-flash"'
+        expression: '"hy4-flash"'
     health:
       unhealthyCondition: "response.code >= 500 || response.code == 429"
       eviction:
