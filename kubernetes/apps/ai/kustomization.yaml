@@ -16,5 +16,4 @@ resources:
   - ./honcho/ks.yaml
   - ./degoog/ks.yaml
   - ./llmkube/ks.yaml
-  - ./model-router/ks.yaml
   - ./toolhive/ks.yaml
