@@ -1,0 +1,65 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: agentgateway-auth
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+  traffic:
+    apiKeyAuthentication:
+      mode: Strict
+      secretRef:
+        name: agentgateway
+    authorization:
+      action: Require
+      policy:
+        matchExpressions:
+          - >-
+            request.method != "POST" ||
+            (apiKey.client == "hermes" ? json(request.body).model in ["cron-pool", "decisions-pool", "frontier-pool", "hermes-pool", "simple-pool"] :
+            apiKey.client == "honcho" ? json(request.body).model in ["cron-pool", "embedding-pool", "frontier-pool"] :
+            apiKey.client == "norish" ? json(request.body).model == "simple-pool" :
+            apiKey.client == "paperless" ? json(request.body).model == "simple-pool" :
+            apiKey.client == "vgc" ? json(request.body).model in ["frontier-pool", "simple-pool"] :
+            apiKey.client == "kalino" ? json(request.body).model in ["frontier-pool", "simple-pool"] :
+            apiKey.client == "jev-router" ? json(request.body).model == "decisions-pool" : false)
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: agentgateway-opencode-headers
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+  traffic:
+    transformation:
+      request:
+        set:
+          - name: x-opencode-session
+            value: 'has(request.headers["x-opencode-session"]) ? request.headers["x-opencode-session"] : "agentgateway-opencode-go"'
+          - name: User-Agent
+            value: '"agentgateway/1.0 (home-ops)"'
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: agentgateway-retry
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+  traffic:
+    retry:
+      attempts: 2
+      backoff: 1s
+      codes:
+        - 429
+        - 502
+        - 503
+        - 504

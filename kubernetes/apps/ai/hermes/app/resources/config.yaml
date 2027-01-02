@@ -1,13 +1,13 @@
-_config_version: 54
+_config_version: 55
 model:
-  default: frontier-pool
-  provider: litellm
-  base_url: http://litellm.ai.svc.cluster.local:4000/v1
+  default: hermes-pool
+  provider: agentgateway
+  base_url: http://agentgateway.ai.svc.cluster.local:4000/v1
 providers:
-  litellm:
-    api: http://litellm.ai.svc.cluster.local:4000/v1
+  agentgateway:
+    api: http://agentgateway.ai.svc.cluster.local:4000/v1
     api_key: ${OPENAI_API_KEY}
-    default_model: frontier-pool
+    default_model: hermes-pool
     transport: chat_completions
     session_affinity_header: x-opencode-session
 moa:

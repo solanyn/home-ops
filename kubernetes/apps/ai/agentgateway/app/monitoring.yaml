@@ -1,0 +1,66 @@
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: agentgateway
+spec:
+  groups:
+    - name: agentgateway.rules
+      interval: 30s
+      rules:
+        - alert: AgentGatewayGoAllowanceReached
+          expr: |-
+            sum by (backend) (increase(agentgateway_requests_total{status="429", backend=~"go-.*"}[15m])) > 0
+          keep_firing_for: 15m
+          annotations:
+            summary: OpenCode Go refused a request for {{ $labels.backend }}
+            description: >-
+              The Go Plus allowance rejected an upstream request. The 5-hour window resets on
+              its own schedule; fallback providers are serving until then.
+          labels:
+            severity: critical
+            category: capacity
+        - alert: AgentGatewayVercelTokenPassExhausted
+          expr: |-
+            sum by (backend) (increase(agentgateway_requests_total{status="429", backend=~"vercel-.*"}[15m])) > 0
+          keep_firing_for: 15m
+          annotations:
+            summary: Vercel Token Pass refused a request for {{ $labels.backend }}
+            description: >-
+              The Vercel AI Gateway rejected an upstream request, which usually means the Token
+              Pass allowance is exhausted. Only pay-as-you-go OpenRouter remains as fallback.
+          labels:
+            severity: critical
+            category: capacity
+        - alert: AgentGatewaySpilloverActive
+          expr: |-
+            sum(rate(agentgateway_requests_total{backend=~"vercel-.*|openrouter-.*"}[15m])) > 0
+          for: 15m
+          annotations:
+            summary: AgentGateway is serving from backup providers
+            description: >-
+              Vercel or OpenRouter backends have carried traffic for 15 minutes straight. The
+              Go Plus tier is evicted or unhealthy, so subscription quota is not being used.
+          labels:
+            severity: warning
+            category: capacity
+        - alert: AgentGatewayUpstreamErrors
+          expr: |-
+            sum by (backend) (rate(agentgateway_requests_total{status=~"5.."}[15m])) > 0
+          for: 10m
+          annotations:
+            summary: AgentGateway upstream {{ $labels.backend }} returning 5xx
+            description: Upstream providers are returning server errors. Check provider health and pool failover.
+          labels:
+            severity: warning
+            category: gateway
+        - alert: AgentGatewayNoTraffic
+          expr: |-
+            (sum(increase(agentgateway_requests_total[6h])) or vector(0)) == 0
+          for: 30m
+          annotations:
+            summary: AgentGateway has served no requests for 6 hours
+            description: Hermes and its consumers route through agentgateway; no traffic usually means the gateway is unreachable or consumers are down.
+          labels:
+            severity: warning
+            category: gateway

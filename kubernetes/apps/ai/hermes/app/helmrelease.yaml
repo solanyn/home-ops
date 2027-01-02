@@ -68,7 +68,7 @@ spec:
                   done
                 fi
 
-                # Ensure every profile has a correctly named LiteLLM key. Keep the key
+                # Ensure every profile has a correctly named agentgateway key. Keep the key
                 # in the synced Kubernetes Secret, never in Git or profile config.
                 for profile in /opt/data/profiles/*; do
                   if [ -d "$profile" ]; then
@@ -145,7 +145,7 @@ spec:
               - secretRef:
                   name: hermes
               - secretRef:
-                  name: hermes-litellm
+                  name: hermes-agentgateway
             securityContext:
               runAsUser: 0
               runAsGroup: 0
@@ -192,7 +192,7 @@ spec:
               - secretRef:
                   name: hermes
               - secretRef:
-                  name: hermes-litellm
+                  name: hermes-agentgateway
             securityContext:
               runAsUser: 0
               runAsGroup: 0

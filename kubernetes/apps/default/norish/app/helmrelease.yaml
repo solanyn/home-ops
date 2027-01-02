@@ -32,7 +32,7 @@ spec:
               - secretRef:
                   name: norish-secret
               - secretRef:
-                  name: norish-litellm
+                  name: norish-agentgateway
             probes:
               liveness:
                 enabled: true

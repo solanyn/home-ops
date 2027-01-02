@@ -9,12 +9,12 @@ components:
 
 resources:
   - ./namespace.yaml
+  - ./agentgateway/ks.yaml
   - ./deeptutor/ks.yaml
   - ./hermes/ks.yaml
   - ./hermes/rbac-ks.yaml
   - ./honcho/ks.yaml
-  - ./litellm-operator/ks.yaml
-  - ./litellm/ks.yaml
+  - ./jev-router/ks.yaml
   - ./degoog/ks.yaml
   - ./llmkube/ks.yaml
   - ./toolhive/ks.yaml
