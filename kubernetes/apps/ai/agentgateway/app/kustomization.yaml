@@ -17,6 +17,7 @@ resources:
   - ./parameters.yaml
   - ./policies.yaml
   - ./pools.yaml
+  - ./ui.yaml
 configMapGenerator:
   - name: agentgateway-dashboard
     files:
