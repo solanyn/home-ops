@@ -29,6 +29,3 @@ spec:
       backendRefs:
         - name: agentgateway-ui
           port: 15000
-    - backendRefs:
-        - name: agentgateway
-          port: 4000

@@ -24,7 +24,6 @@ spec:
             apiKey.client == "norish" ? json(request.body).model == "simple-pool" :
             apiKey.client == "paperless" ? json(request.body).model == "simple-pool" :
             apiKey.client == "vgc" ? json(request.body).model in ["frontier-pool", "simple-pool"] :
-            apiKey.client == "kalino" ? json(request.body).model in ["frontier-pool", "simple-pool"] :
             apiKey.client == "model-router" ? json(request.body).model == "decisions-pool" : false)
     rateLimit:
       local:

@@ -16,7 +16,6 @@ spec:
         hermes: '{"key":"{{ .HERMES_API_KEY }}","metadata":{"client":"hermes"}}'
         honcho: '{"key":"{{ .HONCHO_API_KEY }}","metadata":{"client":"honcho"}}'
         model-router: '{"key":"{{ .ROUTER_API_KEY }}","metadata":{"client":"model-router"}}'
-        kalino: '{"key":"{{ .KALINO_API_KEY }}","metadata":{"client":"kalino"}}'
         norish: '{"key":"{{ .NORISH_API_KEY }}","metadata":{"client":"norish"}}'
         paperless: '{"key":"{{ .PAPERLESS_API_KEY }}","metadata":{"client":"paperless"}}'
         vgc: '{"key":"{{ .VGC_API_KEY }}","metadata":{"client":"vgc"}}'
