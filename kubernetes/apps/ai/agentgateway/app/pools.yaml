@@ -152,7 +152,7 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
-  name: hermes-pool
+  name: kanban-pool
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
@@ -165,7 +165,7 @@ spec:
       backendRef:
         group: ""
         kind: Service
-        name: jev-router
+        name: model-router
         namespace: ai
         port: 8080
       transformation:

@@ -14,7 +14,7 @@ resources:
   - ./hermes/ks.yaml
   - ./hermes/rbac-ks.yaml
   - ./honcho/ks.yaml
-  - ./jev-router/ks.yaml
   - ./degoog/ks.yaml
   - ./llmkube/ks.yaml
+  - ./model-router/ks.yaml
   - ./toolhive/ks.yaml

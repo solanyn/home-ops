@@ -19,13 +19,13 @@ spec:
         matchExpressions:
           - >-
             request.method != "POST" ||
-            (apiKey.client == "hermes" ? json(request.body).model in ["cron-pool", "decisions-pool", "frontier-pool", "hermes-pool", "simple-pool"] :
+            (apiKey.client == "hermes" ? json(request.body).model in ["cron-pool", "decisions-pool", "frontier-pool", "kanban-pool", "simple-pool"] :
             apiKey.client == "honcho" ? json(request.body).model in ["cron-pool", "embedding-pool", "frontier-pool"] :
             apiKey.client == "norish" ? json(request.body).model == "simple-pool" :
             apiKey.client == "paperless" ? json(request.body).model == "simple-pool" :
             apiKey.client == "vgc" ? json(request.body).model in ["frontier-pool", "simple-pool"] :
             apiKey.client == "kalino" ? json(request.body).model in ["frontier-pool", "simple-pool"] :
-            apiKey.client == "jev-router" ? json(request.body).model == "decisions-pool" : false)
+            apiKey.client == "model-router" ? json(request.body).model == "decisions-pool" : false)
 ---
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
