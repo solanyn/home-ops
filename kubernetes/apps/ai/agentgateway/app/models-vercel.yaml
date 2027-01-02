@@ -24,6 +24,28 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
+  name: vercel-deepseek-v41-flash
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      sectionName: llm
+  provider: OpenAI
+  baseURL: https://ai-gateway.vercel.sh/v1
+  visibility: Internal
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-providers
+        key: VERCEL_AI_GATEWAY_API_KEY
+    transformations:
+      - field: model
+        expression: '"deepseek/deepseek-v4.1-flash"'
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
   name: vercel-glm-53-flash
 spec:
   parentRefs:

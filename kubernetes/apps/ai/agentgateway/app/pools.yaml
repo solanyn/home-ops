@@ -73,14 +73,17 @@ spec:
     failover:
       targets:
         - modelRef:
-            name: go-muse-ember-11
+            name: vercel-deepseek-v41-flash
           priority: 0
         - modelRef:
             name: vercel-glm-53-flash
           priority: 1
         - modelRef:
-            name: openrouter-hy41-flash
+            name: go-muse-ember-11
           priority: 2
+        - modelRef:
+            name: openrouter-hy41-flash
+          priority: 3
 
 ---
 apiVersion: agentgateway.dev/v1alpha1
@@ -146,5 +149,8 @@ spec:
             name: vercel-glm-53-flash
           priority: 1
         - modelRef:
-            name: openrouter-hy41-flash
+            name: vercel-deepseek-v41-flash
           priority: 2
+        - modelRef:
+            name: openrouter-hy41-flash
+          priority: 3
