@@ -81,9 +81,6 @@ spec:
         - modelRef:
             name: vercel-glm-53-flash
           priority: 2
-        - modelRef:
-            name: vercel-deepseek-v41-flash
-          priority: 3
 ---
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
@@ -150,6 +147,3 @@ spec:
         - modelRef:
             name: vercel-glm-53-flash
           priority: 2
-        - modelRef:
-            name: vercel-deepseek-v41-flash
-          priority: 3
