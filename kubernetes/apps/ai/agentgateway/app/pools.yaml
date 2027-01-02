@@ -19,7 +19,7 @@ spec:
     failover:
       targets:
         - modelRef:
-            name: go-glm-53
+            name: go-glm-53-flash
           priority: 0
         - modelRef:
             name: vercel-glm-53
