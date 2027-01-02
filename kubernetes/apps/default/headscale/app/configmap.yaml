@@ -73,7 +73,7 @@ data:
       ]
     }
   extra_records.json: |
-    [{"name":"nas.internal","type":"A","value":"192.168.42.9"}]
+    [{"name":"nas.internal","type":"A","value":"192.168.42.9"},{"name":"aurora.internal","type":"A","value":"192.168.10.30"}]
   derp-map.json: |
     {
       "Regions": {
