@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: model-router
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: model-router
+  interval: 10m
+  values:
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      model-router:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: docker.io/library/node
+              tag: 26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
+            command:
+              - node
+              - /config/router.mjs
+            env:
+              AGENTGATEWAY_URL: http://agentgateway.ai.svc.cluster.local:4000
+              DECISIONS_MODEL: decisions-pool
+              NODE_ENV: production
+            envFrom:
+              - secretRef:
+                  name: model-router
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 128Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
+    persistence:
+      config:
+        type: configMap
+        name: model-router
+        globalMounts:
+          - path: /config/router.mjs
+            subPath: router.mjs
+            readOnly: true
+    service:
+      app:
+        controller: model-router
+        ports:
+          http:
+            port: 8080

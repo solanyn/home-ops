@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./clientkeys.yaml
+  - ./externalsecret.yaml
+  - ./gateway.yaml
+  - ./grafanadashboard.yaml
+  - ./helmrelease.yaml
+  - ./httproute.yaml
+  - ./models-go.yaml
+  - ./models-openrouter.yaml
+  - ./models-vercel.yaml
+  - ./monitoring.yaml
+  - ./ocirepository.yaml
+  - ./parameters.yaml
+  - ./policies.yaml
+  - ./pools.yaml
+configMapGenerator:
+  - name: agentgateway
+    files:
+      - agentgateway.json=./dashboard/agentgateway.json
+generatorOptions:
+  disableNameSuffixHash: true

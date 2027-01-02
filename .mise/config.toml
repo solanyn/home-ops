@@ -61,15 +61,6 @@ echo "mount: /mnt/world/media present"
 nas 'sudo -n midclt call docker.status'
 '''
 
-[tasks.ssh-cert]
-description = "Mint a short-lived OpenBao SSH certificate and connect"
-usage = '''
-arg "<role>"
-arg "<target>"
-arg "[command]" var=#true
-'''
-run = "scripts/bao-ssh-cert.sh $usage_role $usage_target ${usage_command:-}"
-
 [task_config]
 cascade = true
 shell = "bash -euo pipefail -c"

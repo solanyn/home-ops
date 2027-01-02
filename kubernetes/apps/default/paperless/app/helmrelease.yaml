@@ -50,9 +50,10 @@ spec:
               PAPERLESS_AI_ENABLED: true
               PAPERLESS_AI_LLM_BACKEND: openai-like
               PAPERLESS_AI_LLM_MODEL: simple-pool
-              PAPERLESS_AI_LLM_ENDPOINT: https://litellm.goyangi.io/v1
+              PAPERLESS_AI_LLM_ENDPOINT: http://agentgateway.ai.svc.cluster.local:4000/v1
               PAPERLESS_AI_LLM_EMBEDDING_BACKEND: openai-like
               PAPERLESS_AI_LLM_EMBEDDING_MODEL: bge-small-en
+              PAPERLESS_AI_LLM_EMBEDDING_ENDPOINT: http://bge-small-en.ai.svc.cluster.local:8080/v1
               PAPERLESS_AI_LLM_OUTPUT_LANGUAGE: en
               USERMAP_UID: 1000
               USERMAP_GID: 1000
@@ -60,7 +61,7 @@ spec:
               - secretRef:
                   name: paperless-secret
               - secretRef:
-                  name: paperless-litellm
+                  name: paperless-agentgateway
             probes:
               liveness:
                 enabled: true

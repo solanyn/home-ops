@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: agentgateway
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  target:
+    name: agentgateway
+    creationPolicy: Owner
+    template:
+      data:
+        hermes: '{"key":"{{ .HERMES_API_KEY }}","metadata":{"client":"hermes"}}'
+        honcho: '{"key":"{{ .HONCHO_API_KEY }}","metadata":{"client":"honcho"}}'
+        model-router: '{"key":"{{ .ROUTER_API_KEY }}","metadata":{"client":"model-router"}}'
+        kalino: '{"key":"{{ .KALINO_API_KEY }}","metadata":{"client":"kalino"}}'
+        norish: '{"key":"{{ .NORISH_API_KEY }}","metadata":{"client":"norish"}}'
+        paperless: '{"key":"{{ .PAPERLESS_API_KEY }}","metadata":{"client":"paperless"}}'
+        vgc: '{"key":"{{ .VGC_API_KEY }}","metadata":{"client":"vgc"}}'
+  dataFrom:
+    - extract:
+        key: agentgateway
