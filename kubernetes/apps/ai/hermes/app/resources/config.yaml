@@ -1,4 +1,4 @@
-_config_version: 55
+_config_version: 56
 model:
   default: frontier-pool
   provider: agentgateway
@@ -32,6 +32,9 @@ terminal:
 cron:
   preflight: false
   wrap_response: false
+# Two concurrent workers; heavier fan-out quota-walls the Go Plus allowance.
+kanban:
+  max_in_progress: 2
 context:
   engine: lcm
 compression:
