@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: ghcr.io/athuld/goandbypasscloudflare
-              tag: 3.0.12@sha256:13ca1d0df6d52550219378aa7a479c276ab2ab065eacf0bcc75463b483b8e34c
+              tag: 3.0.13@sha256:2c21b7c6acfd8045d19623b253fb93d851dd32e0ffdac9e5461a0a995b3d98be
             env:
               CF_BROWSERS: "2"
               CF_CACHE_ENABLED: "true"
