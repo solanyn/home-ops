@@ -8,7 +8,8 @@ spec:
     spec:
       replicas: 1
   rawConfig:
-    adminAddr: 0.0.0.0:15000
+    config:
+      adminAddr: 0.0.0.0:15000
   resources:
     requests:
       cpu: 10m
