@@ -96,14 +96,8 @@ spec:
             name: go-jev-116
           priority: 0
         - modelRef:
-            name: go-jev-114
-          priority: 1
-        - modelRef:
             name: go-gemini-decision-2
-          priority: 2
-        - modelRef:
-            name: go-gpt-6-luna-decision
-          priority: 3
+          priority: 1
 ---
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
