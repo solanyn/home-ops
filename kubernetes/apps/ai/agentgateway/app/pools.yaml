@@ -19,7 +19,7 @@ spec:
     failover:
       targets:
         - modelRef:
-            name: go-muse-ember-11
+            name: go-glm-53
           priority: 0
         - modelRef:
             name: vercel-glm-53
@@ -137,19 +137,14 @@ spec:
       sectionName: llm
   visibility: Public
   virtualModel:
-    callout:
-      backendRef:
-        group: ""
-        kind: Service
-        name: model-router
-        namespace: ai
-        port: 8080
-      transformation:
-        model: callout.body.model
-      fallback:
-        modelRef:
-          name: frontier-pool
-      cache:
-        key:
-          - request.headers["x-opencode-session"]
-        ttl: 10m
+    failover:
+      targets:
+        - modelRef:
+            name: go-muse-ember-11
+          priority: 0
+        - modelRef:
+            name: vercel-glm-53-flash
+          priority: 1
+        - modelRef:
+            name: openrouter-hy41-flash
+          priority: 2
