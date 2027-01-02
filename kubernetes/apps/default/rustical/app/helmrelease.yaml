@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/lennart-k/rustical
-              tag: 0.21.0@sha256:64ecf55e7ea33d06836cbffcc2a22763b9a437e612e42d13dcc5331c27ba0ee7
+              tag: 0.21.1@sha256:1e7d603f513b466eb838342fba67708b016605f9ff2e97f02797b7b0bb0a0b7c
             env:
               TZ: Australia/Sydney
               RUSTICAL_HTTP__BIND: "0.0.0.0:4000"
