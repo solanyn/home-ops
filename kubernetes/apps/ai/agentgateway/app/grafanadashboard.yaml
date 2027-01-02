@@ -13,5 +13,5 @@ spec:
     - datasourceName: prometheus
       inputName: DS_PROMETHEUS
   configMapRef:
-    name: agentgateway
+    name: agentgateway-dashboard
     key: agentgateway.json

@@ -10,12 +10,10 @@ spec:
     name: agentgateway
   interval: 30m
   values:
+    fullnameOverride: agentgateway-controller
     rbac:
       gatewayNamespaces:
         - ai
-    serviceAccount:
-      create: true
-      name: agentgateway-controller
     monitoring:
       enabled: true
       grafanaDashboard:

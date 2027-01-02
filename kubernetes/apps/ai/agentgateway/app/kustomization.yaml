@@ -18,7 +18,7 @@ resources:
   - ./policies.yaml
   - ./pools.yaml
 configMapGenerator:
-  - name: agentgateway
+  - name: agentgateway-dashboard
     files:
       - agentgateway.json=./dashboard/agentgateway.json
 generatorOptions:
