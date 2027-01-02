@@ -54,3 +54,16 @@ resource "vault_ssh_secret_backend_role" "ucg_root" {
   ttl                     = 600
   max_ttl                 = 1800
 }
+
+resource "vault_ssh_secret_backend_role" "aurora_andrewc" {
+  backend                 = vault_mount.ssh.path
+  name                    = "aurora-andrewc"
+  key_type                = "ca"
+  allow_user_certificates = true
+  allowed_users           = "andrewc@aurora"
+  default_user            = "andrewc@aurora"
+  allowed_extensions      = "permit-pty"
+  allow_user_key_ids      = true
+  ttl                     = 600
+  max_ttl                 = 1800
+}
