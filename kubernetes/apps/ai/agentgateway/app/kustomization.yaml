@@ -14,9 +14,11 @@ resources:
   - ./models-vercel.yaml
   - ./monitoring.yaml
   - ./ocirepository.yaml
+  - ./oidc.yaml
   - ./parameters.yaml
   - ./policies.yaml
   - ./pools.yaml
+  - ./securitypolicy.yaml
   - ./ui.yaml
 configMapGenerator:
   - name: agentgateway-dashboard

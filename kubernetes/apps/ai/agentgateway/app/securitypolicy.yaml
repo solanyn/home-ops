@@ -1,0 +1,24 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: agentgateway-ui
+spec:
+  oidc:
+    clientID: agentgateway
+    clientSecret:
+      name: agentgateway-oidc
+    logoutPath: /logout
+    provider:
+      issuer: https://id.goyangi.io
+    redirectURL: https://agentgateway.goyangi.io/oauth2/callback
+    refreshToken: true
+    scopes:
+      - openid
+      - profile
+      - email
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway
+      sectionName: ui

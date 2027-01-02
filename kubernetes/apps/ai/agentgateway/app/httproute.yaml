@@ -1,4 +1,5 @@
 ---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/gateway.networking.k8s.io/httproute_v1.json
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -11,6 +12,23 @@ spec:
       namespace: network
       sectionName: https
   rules:
+    - name: ui
+      matches:
+        - path:
+            type: PathPrefix
+            value: /ui
+        - path:
+            type: PathPrefix
+            value: /api
+        - path:
+            type: PathPrefix
+            value: /oauth2
+        - path:
+            type: PathPrefix
+            value: /logout
+      backendRefs:
+        - name: agentgateway-ui
+          port: 15000
     - backendRefs:
         - name: agentgateway
           port: 4000
