@@ -2,7 +2,7 @@
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
-  name: go-glm-53
+  name: go-muse-ember-11
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
@@ -19,7 +19,7 @@ spec:
         key: OPENCODE_API_KEY
     transformations:
       - field: model
-        expression: '"glm-5.3"'
+        expression: '"muse-ember-1.1"'
     health:
       unhealthyCondition: "response.code >= 500 || response.code == 429"
       eviction:
@@ -53,33 +53,6 @@ spec:
         duration: 60s
         consecutiveFailures: 1
 
----
-apiVersion: agentgateway.dev/v1alpha1
-kind: AgentgatewayModel
-metadata:
-  name: go-hy4-flash
-spec:
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: Gateway
-      name: agentgateway
-      sectionName: llm
-  provider: OpenAI
-  baseURL: https://opencode.ai/inference/go/openai/v1
-  visibility: Internal
-  policies:
-    auth:
-      secretRef:
-        name: agentgateway-providers
-        key: OPENCODE_API_KEY
-    transformations:
-      - field: model
-        expression: '"hy4-flash"'
-    health:
-      unhealthyCondition: "response.code >= 500 || response.code == 429"
-      eviction:
-        duration: 60s
-        consecutiveFailures: 1
 ---
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
